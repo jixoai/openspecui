@@ -122,7 +122,7 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
       windowsHide: true,
     }).trim()
 
-    expect(commit).toBe('579fcac57ae00c2dff38f971b6d88b6f1f098b8a')
+    expect(commit).toBe('1cd87c4e811dbfe6f3bd380fe111aafa2fee017e')
   })
 
   it('locks the 1.15 update dry-run UpdatePlan contract sources', () => {
