@@ -125,7 +125,7 @@ export interface AIToolOption {
 }
 
 /** Official OpenSpec CLI lines with distinct Agent inventories admitted by this release line. */
-export type AgentCliSeries = '1.17'
+export type AgentCliSeries = '2.3'
 
 /**
  * Historical provenance lines for registry facts that predate or retire out of the
@@ -144,12 +144,13 @@ export type AgentProvenanceCliSeries =
   | '1.14'
   | '1.15'
   | '1.16'
+  | '1.17'
   | AgentCliSeries
 
 /**
  * Per-series divergence applied when one admitted CLI line pins a different physical
  * reality than the newest line. The base registry always mirrors the newest admitted
- * line (1.17); an override replaces the listed fields for an older admitted line
+ * line (2.3); an override replaces the listed fields for an older admitted line
  * when a future release widens the window again. A field explicitly set to
  * `undefined` clears the newest-line value.
  */
@@ -182,6 +183,8 @@ function agentCliSeriesOrder(series: AgentProvenanceCliSeries): number {
       return 16
     case '1.17':
       return 17
+    case '2.3':
+      return 23
   }
 }
 
@@ -269,7 +272,7 @@ export function selectAgentDeliveryRegistry(cliVersion: string | null): ToolConf
 export function parseOpenSpecCliSeries(cliVersion: string | null): AgentCliSeries | null {
   const version = parseOpenSpecCliVersion(cliVersion ?? undefined)
   if (!version || version.prerelease !== null) return null
-  if (version.major === 1 && version.minor === 17) return '1.17'
+  if (version.major === 2 && version.minor === 3) return '2.3'
   return null
 }
 
