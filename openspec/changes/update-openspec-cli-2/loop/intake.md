@@ -36,13 +36,16 @@ a surface we hold no fixture for.
 1. **Skills become one shared global copy** with per-tool links (plain copies where links fail).
 2. **Command files are no longer generated** at all.
 3. **`delivery` is retired** — still accepted so old configs do not break, but it changes nothing.
-4. **Amazon Q Developer retires** (50 → 49 tools) with a `kiro` successor and cleanup of `.amazonq/`.
+4. **Amazon Q Developer retires** with a `kiro` successor and cleanup of `.amazonq/`; separately the
+   admitted inventory nearly doubles, 1.17.0's **50** → 2.3.0's **87** (49 literal + 38 synthesized from
+   the `skills@1.9.0` installer catalog, which arrived in 2.1).
 5. **`lifecycle` / `actions`** are new commands; `instructions ... --json` gains an optional `lifecycle`
    field; `validate --all` checks the `lifecycle:` block.
 6. **`skillsScope: project`** lets a project keep its own copy, recorded in `openspec/config.yaml`.
 
-Our `agent-delivery-registry.ts` models "one skill dir + one command artifact per tool", 51 entries.
-That model now describes a layout upstream no longer produces. The work is a model rewrite, not a
+Our `agent-delivery-registry.ts` holds **50 entries** (49 with a `skillsDir`, 1 `globalSkillsDir`, 34 with
+a `command` artifact, 16 commandless). It models "one skill dir + one command artifact per tool", a layout
+upstream no longer produces — and the inventory must roughly double. The work is a model rewrite, not a
 constant rotation.
 
 ## Detection defect (recorded because it cost five cycles)

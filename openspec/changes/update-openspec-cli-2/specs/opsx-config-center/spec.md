@@ -19,20 +19,22 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 `/config/agents` SHALL select the official Agent inventory and command capabilities from the admitted running
 OpenSpec CLI version, not from one fixed registry. For the v18 line it SHALL project the supported 2.3 physical
 delivery metadata — the complete 2.2 inventory carried forward unchanged (upstream `AI_TOOLS` is
-byte-identical across the 2.3 line except Amazon Q Developer retiring): current/legacy project roots, shared and project skill roots,
+byte-identical from 2.2 to 2.3, with Amazon Q Developer retired at 2.0 and 38 installer-catalog tools
+entering at 2.1): current/legacy project roots, shared and project skill roots,
 detection paths, command paths, delivery capability, generated version, migration/cleanup evidence, and IDE
 restart requirements where that CLI declares them. A tool absent from the admitted CLI line SHALL be unavailable
 for that line, not falsely stale or present. A session running a retired CLI line SHALL project no inventory
 for the v18 registry rather than the retired line's snapshot.
 
-Scenario titles below are inherited scenario identity: a title that names an older line names the era that introduced the check, while every scenario body states the OpenSpecUI 17 classification.
+Scenario titles below are inherited scenario identity: a title that names an older line names the era that introduced the check, while every scenario body states the OpenSpecUI 18 classification.
 
 #### Scenario: Series rotation carries the physical inventory forward
 
 - **GIVEN** the admitted OpenSpec CLI is stable 2.3.x
 - **WHEN** the Agent inventory is listed
-- **THEN** the projected inventory SHALL equal the inherited 2.2 physical inventory minus Amazon Q
-  Developer (49 admitted tools)
+- **THEN** the projected inventory SHALL equal the 2.3 admitted inventory: 49 registry-declared tools
+  plus the 38 installer-catalog tools, minus the retired Amazon Q Developer, for **87** admitted entries
+- **AND** each entry's provenance SHALL be distinguishable (registry-declared vs installer-catalog)
 - **AND** generator-version evidence SHALL reflect the 2.3.0 pinned baseline
 
 #### Scenario: A retired-line session projects no v15 inventory

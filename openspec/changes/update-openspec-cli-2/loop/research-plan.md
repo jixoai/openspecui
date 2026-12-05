@@ -19,9 +19,9 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
    `global` (shared `~/.agents/skills/`, per-tool link or copy) and `project`
    (`skillsScope: project`, project-local copy). `ToolSkillsScope` gains the global case without
    collapsing it into `user-global` (MiniMax keeps its own dedicated global dir).
-3. **S3 — command artifacts become legacy evidence.** The 51 `command:` entries stop being "where
-   this tool's commands live" and become cleanup/retirement evidence. `amazon-q` moves to a retired
-   set with `kiro` as successor.
+3. **S3 — command artifacts become legacy evidence.** The 34 `command:` entries (of 50) stop being "where this tool's commands live" and become
+   cleanup/retirement evidence; the 16 already-commandless entries need no retyping. `amazon-q` moves to a retired
+   set with `kiro` as successor, and the 38 installer-catalog tools must be added or explicitly scoped out.
 4. **S4 — lifecycle typed contract.** Gate `lifecycleActions` behind a capability, decode
    `lifecycle actions [--at] --json` (`{root, hooks:[{hook, actions:[{id,mode,title,description?,
 instructions}]}]}` and the `--at` variant), and decode the optional `lifecycle` member on
@@ -65,7 +65,7 @@ instructions}]}]}` and the `--at` variant), and decode the optional `lifecycle` 
 ## Correction found after the first pass (recorded so it is not lost)
 
 Upstream 2.3.0 **still ships** `src/core/command-generation/` (35 adapters) and still exports
-`getCommandContents`/`generateCommands`; `init`/`update` simply stop *writing* command files. Consequence
+`getCommandContents`/`generateCommands`; `init`/`update` simply stop _writing_ command files. Consequence
 for us:
 
 - `packages/core/src/agent-command-content.ts` still loads and still returns a catalog — it is not broken,

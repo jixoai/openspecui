@@ -34,6 +34,8 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): pin + version assertion rotate to v1.17.0 (579fcac5)
+ * Original request (2026-12-05): "我看到的上游已经到 v2.3.0" — pin + version assertion rotate to
+ *   v2.3.0 (1cd87c4e)
  *   opening the OpenSpecUI 17 line.
  */
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
@@ -52,7 +54,7 @@ const TSX_CLI = join(REPO_ROOT, 'packages/web/node_modules/tsx/dist/cli.mjs')
 const VITE_CLI = join(REPO_ROOT, 'packages/web/node_modules/vite/bin/vite.js')
 const PINNED_OPENSPEC_ROOT = join(REPO_ROOT, 'references/openspec')
 const PINNED_OPENSPEC_BIN = join(PINNED_OPENSPEC_ROOT, 'bin/openspec.js')
-const PINNED_OPENSPEC_COMMIT = '579fcac57ae00c2dff38f971b6d88b6f1f098b8a'
+const PINNED_OPENSPEC_COMMIT = '1cd87c4e811dbfe6f3bd380fe111aafa2fee017e'
 const BACKEND_PORT = 14_236
 const WEB_PORT = 14_237
 const STARTUP_TIMEOUT_MS = 30_000
@@ -144,7 +146,7 @@ async function assertPinnedCli(env: NodeJS.ProcessEnv): Promise<void> {
     throw new Error(`Pinned OpenSpec SHA mismatch: ${stdout.trim()}`)
   }
   const version = await runPinnedCli(['--version'], REPO_ROOT, env)
-  if (version.exitCode !== 0 || version.stdout.trim() !== '1.17.0') {
+  if (version.exitCode !== 0 || version.stdout.trim() !== '2.3.0') {
     throw new Error(`Pinned OpenSpec version check failed: ${version.stdout}\n${version.stderr}`)
   }
 }

@@ -72,7 +72,11 @@ Measured on the real binaries, a fresh `init --tools=claude`:
 
 ### P2 — new command surface (project it or record why not)
 
-`src/cli/index.ts` grows from 26 to 28 registered commands: **`lifecycle`** and **`actions`**. Measured
+`src/cli/index.ts` grows from 26 to 28 `.command(` registrations, but the user-facing surface grows by
+**one** top-level command group: `lifecycle`, with `actions` nested beneath it (`openspec actions` is
+not addressable at top level; `openspec lifecycle --help` lists it). Verified on the installed
+`dist/cli/index.js` (the entry `bin/openspec.js` actually runs), so the 26 → 28 count is right while
+"two new commands" is not. Measured
 shape (`openspec lifecycle actions --json`, exit 0):
 
 ```json
@@ -84,10 +88,21 @@ shape (`openspec lifecycle actions --json`, exit 0):
 (`invalid_lifecycle_config`, exit 1) and never blocks commands that do not read it — the reader is
 deliberately separate from the forgiving `readProjectConfig`, and unknown keys fail closed.
 
-Note for the implementer: the config shape is `lifecycle: { actions: { <id>: {title, description,
-instructions} }, triggers: [{ on: <hook>, action: <id>, mode: suggest|auto }] }`. Three probe attempts
-failed before that shape was confirmed; each failure was a typed `invalid_lifecycle_config` naming the
-offending key, which is why the errors are usable as documentation.
+Note for the implementer — two shapes must not be conflated:
+
+- **Authored** (`openspec/config.yaml`): `lifecycle: { actions: { <id>: { title, description,
+instructions } }, triggers: [ { on: <hook>, action: <id>, mode: suggest|auto } ] }`. `mode` is
+  **required on the trigger** (omitting it fails with `lifecycle.triggers[n].mode is required`), and
+  unknown keys fail closed. Action keys are only `instructions | title | description` — a `mode` on the
+  action is rejected.
+- **Resolved** (`lifecycle actions --json`): the action object carries `id`, `mode`, `title`,
+  `instructions` (and `description` when authored). The snippet above is this projection, not the config.
+
+Two distinct failure codes, both exit 1 and both wrapping `hook` when `--at` is given:
+`invalid_lifecycle_config` for a bad block, `invalid_lifecycle_hook` for an unknown hook name.
+
+Probe history: three attempts failed before the authored shape was confirmed; each failure was a typed
+error naming the offending key, which is why the errors are usable as documentation.
 
 ### P3 — carried-forward behavior (prove, don't re-derive)
 
@@ -99,11 +114,20 @@ that wrap across lines are read as one task (1.17.0 cut them at the first line b
 The router skill (`openspec`) ships with every profile and reads `references/` siblings; skills now
 carry a `references/` folder.
 
-### P4 — parity (verified by probe)
+### P4 — parity (verified by probe), with two exceptions that are NOT parity
 
-`config list`, `list`, `validate --all`, `doctor`, `context`, `status` and `update --dry-run --json`
-keep their JSON shapes (`{changes, notes, failures}` with the same action/note enums). `init
---tools=none` still writes the same `openspec/` tree.
+`config list`, `list`, `doctor`, `context` and `status` keep their JSON shapes. `init --tools=none`
+still writes the same `openspec/` tree. **Two surfaces move and must be treated as P1:**
+
+- **`validate --all` gains a `config` item type.** Measured: an invalid `lifecycle:` block yields
+  `{items:[{id:'lifecycle', type:'config', valid:false, issues:[…]}], summary.byType.config{…}}` at exit 1.
+  Our `CliValidateItemSchema` closes `type` to `z.enum(['change','spec'])`, so a real payload **fails
+  to decode** — and a decode failure surfaces as "no evidence", not as an error.
+- **`update --dry-run --json` widens its note-code enum.** `UpdatePlanNoteCode` goes from
+  `legacy-tool-directories | legacy-artifacts` to six values, adding `edited-skills | global-skills |
+removed-skills | left-alone-skills`. Our decode is still the two-value `z.enum`, so any real plan
+  carrying a new code fails closed the same silent way. (The empty-plan probe does not exercise this;
+  the type definition is the evidence, and a fixture must construct a plan that carries one.)
 
 ### P5 — no local surface
 

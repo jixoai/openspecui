@@ -13,31 +13,46 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 
 - [ ] `OPENSPECUI_TARGET_MAJOR = 18`; series `['2.3']`; min/target/recommended `2.3.0`; next gate `2.4.0`;
       range `>=2.3.0 <2.4.0`; tag pattern `v2.3.*`.
-- [ ] Alias `openspec-cli-2` = 2.3.0 prints `2.3.0`; both `EXPECTED_COMMIT` guards = `1cd87c4e…`; gitlink =
-      `1cd87c4e…`.
+- [ ] Alias `openspec-cli-2` = 2.3.0 prints `2.3.0`; **all four** commit guards
+      (`prepare-openspec-reference`, `upstream-contract-regression`, `root-context-cold-start`,
+      `w2-project-binding-playwright`) = `1cd87c4e…`; gitlink = `1cd87c4e…`.
+- [ ] Root `engines.node` floor tracks the pinned package (`>=22.20.0`), contributor-only (published
+      packages unchanged).
 - [ ] `classifyOpenSpecCliVersion('2.3.0')` is `current`; `'1.17.0'` and `'2.0.0'` are `unsupported`.
 - [ ] Mechanical sweep: no current-line literal in `packages/*/src` still claims 1.17.
 
 ## CP2 — Skills-scope model
 
-- [ ] An admitted 2.3.0 session projects the shared-global scope (`~/.agents/skills/`) with per-tool
-      link/copy evidence — never a per-tool project skills dir as the primary location.
-- [ ] `skillsScope: project` projects the project-local scope instead, and the two are distinguishable.
+- [ ] An admitted 2.3.0 session projects the shared-global scope (`~/.agents/skills/`) **and** the
+      per-tool link tree (`$HOME/<tool>/skills/*` → `../../…/.agents/skills/*`), never a per-tool project
+      skills dir as the primary location.
+- [ ] `--scope project` projects the project-local topology (project `.agents/skills` +
+      `.openspec-target` + per-tool links, no commands); `skillsScope: project` alone is **not** a lever
+      before `init` and the fixture must show that.
 - [ ] MiniMax's dedicated global dir is not collapsed into the shared root.
 
 ## CP3 — Command artifacts and retirement
 
 - [ ] `command:` entries are typed as legacy/cleanup evidence, not as the current delivery location.
-- [ ] Tool inventory is 49 admitted entries plus `amazon-q` in a retired set with `kiro` successor.
+- [ ] Tool inventory is **87** admitted entries (49 registry-declared + 38 installer-catalog), with
+      `amazon-q` in a retired set carrying a `kiro` successor.
 - [ ] A 1.17-origin project's command files are reported as removable evidence, not as "current".
 
 ## CP4 — lifecycle contract
 
 - [ ] `lifecycleActions` capability gates the typed decode; `lifecycle actions [--at] --json` decodes
       `{root, hooks|actions}` with `description` preserved when present and absent when not.
-- [ ] Invalid `lifecycle:` yields the typed `invalid_lifecycle_config` failure envelope verbatim, never a
-      synthesized empty list.
+- [ ] The authored config shape (`actions{title,description,instructions}` + `triggers[{on,action, mode}]`,
+      mode **required on the trigger**) is distinguished from the resolved JSON projection.
+- [ ] Invalid `lifecycle:` yields `invalid_lifecycle_config`; an invalid `--at` hook yields
+      `invalid_lifecycle_hook`; both are verbatim, never a synthesized empty list.
 - [ ] `instructions create|apply|archive --json` carries the optional `lifecycle` member.
+
+## CP4b — Widened decoders (silent-zero traps)
+
+- [ ] `validate --all` accepts a `type: 'config'` item and a `summary.byType.config` bucket; a real
+      invalid-lifecycle payload decodes instead of failing closed.
+- [ ] `UpdatePlanNoteCode` admits all six values; a plan carrying a 2.3-only note code decodes.
 
 ## CP5 — Config Agents truthfulness
 
