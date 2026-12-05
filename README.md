@@ -1,5 +1,5 @@
 <!--
-Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+Orthogonal intents (updated 2026-12-05 Asia/Shanghai):
 1. Document the current OpenSpec compatibility and project workflow.
 2. Document serve, App-daemon, Direct Web, and static-export commands.
 3. Document project hooks without hiding OpenSpec CLI authority.
@@ -13,6 +13,7 @@ Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，�
 Original request (2026-10-25): "开工" — the OpenSpecUI 15 line for OpenSpec CLI 1.15.x (standalone distribution line).
 Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。" — the OpenSpecUI 16 line for OpenSpec CLI 1.16.x.
 Original request (2026-11-11): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" — the OpenSpecUI 17 line for OpenSpec CLI 1.17.x.
+Original request (2026-12-05): "我们不用做 18.0.0，直接一步到位，做 23.0.0+" / "18 是一个错误的版本号，你要理解我们版本映射关系" — OpenSpecUI 23 for OpenSpec CLI 2.3.x (the major encodes CLI major+minor).
 -->
 
 # OpenSpec UI
@@ -25,7 +26,8 @@ OpenSpecUI is a web interface for OpenSpec workflows (live mode + static export)
 
 | OpenSpecUI         | OpenSpec CLI line                                          |
 | ------------------ | ---------------------------------------------------------- |
-| `@latest` / `@^17` | current + supported: `>=1.17.0 <1.18.0`                    |
+| `@latest` / `@^23` | current + supported: `>=2.3.0 <2.4.0`                      |
+| `@^17` (legacy)    | current + supported: `>=1.17.0 <1.18.0`                    |
 | `@^16` (legacy)    | current + supported: `>=1.16.0 <1.17.0`                    |
 | `@^15` (legacy)    | current + supported: `>=1.15.0 <1.16.0`                    |
 | `@^14` (legacy)    | current + supported: `>=1.14.0 <1.15.0`                    |
@@ -41,11 +43,11 @@ OpenSpecUI is a web interface for OpenSpec workflows (live mode + static export)
 | `@^2`              | `>=1.2.0 <1.3.0`                                           |
 | `@^1`              | `>=1.0.0 <1.2.0`                                           |
 
-OpenSpecUI major versions ordinarily track OpenSpec CLI minor lines. OpenSpecUI 17 adapts OpenSpec
-CLI 1.17.x as a single-series line: stable 1.17.x is current and recommended, and `1.18` is not
-pre-claimed — when it ships, admission is a separately verified decision (a 17.x window widening or
-a new major). OpenSpecUI 16 remains the historical 1.16.x product line, OpenSpecUI 15 the historical
-1.15.x line, OpenSpecUI 14 the historical 1.14.x line, OpenSpecUI 13 the historical 1.13.x line.
+OpenSpecUI major versions encode OpenSpec CLI's major and minor: `1.7 -> 7`, `1.13 -> 13`,
+`1.17 -> 17`, and now `2.3 -> 23`. OpenSpecUI 23 adapts OpenSpec CLI 2.3.x as a single-series line:
+stable 2.3.x is current and recommended, and `2.4` is not pre-claimed — when it ships, admission is a
+separately verified decision. OpenSpecUI 17 remains the historical 1.17.x product line, OpenSpecUI 16
+the historical 1.16.x line, OpenSpecUI 15 the historical 1.15.x line.
 
 Legacy docs:
 
@@ -78,10 +80,10 @@ Direct Project Web defaults to `http://localhost:3100` when that presentation is
 
 ## OpenSpec CLI Compatibility
 
-- OpenSpecUI 17 accepts stable OpenSpec CLI `>=1.17.0 <1.18.0` and recommends the 1.17 line.
-- Stable 1.17.x is identified as the current line; this is a single-series window.
-- OpenSpec CLI 1.16.x (the OpenSpecUI 16 window), older lines, CLI `>=1.18.0`, and every
-  prerelease are unsupported by OpenSpecUI 17 and blocked by default.
+- OpenSpecUI 23 accepts stable OpenSpec CLI `>=2.3.0 <2.4.0` and recommends the 2.3 line.
+- Stable 2.3.x is identified as the current line; this is a single-series window.
+- OpenSpec CLI `<2.3.0` (including the whole 1.x history and the 2.0-2.2 lines below this floor),
+  CLI `>=2.4.0`, and every prerelease are unsupported by OpenSpecUI 23 and blocked by default.
 - The upstream npm package now requires Node.js `>=22.12.0`; the standalone binary does not use
   Node. The repository root declares the same floor for contributors and fixtures.
 - If an incompatible CLI executable is available, the mismatch Dialog offers **Skip version check**.

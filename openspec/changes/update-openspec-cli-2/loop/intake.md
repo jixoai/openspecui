@@ -20,7 +20,8 @@ document is narrative prose upstream did not refresh for 2.0.
 
 ## Admission decision
 
-OpenSpecUI 18, window `>=2.3.0 <2.4.0`. Not opened at `2.0.0` because 2.1–2.3 deliver the capabilities
+OpenSpecUI **23**, window `>=2.3.0 <2.4.0`. The major encodes the CLI major+minor (`2.3 -> 23`),
+following every prior line (`1.7 -> 7`, `1.13 -> 13`, `1.17 -> 17`); it is not a generic "next major". Not opened at `2.0.0` because 2.1–2.3 deliver the capabilities
 this line must project (global skills, the router skill, lifecycle actions); admitting 2.0 would promise
 a surface we hold no fixture for.
 

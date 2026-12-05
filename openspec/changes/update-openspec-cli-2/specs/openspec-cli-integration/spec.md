@@ -1,8 +1,8 @@
 <!--
 Orthogonal intents (created 2026-12-05 Asia/Shanghai):
-1. The admitted window rotates to OpenSpecUI 18: stable >=2.3.0 <2.4.0 current/recommended.
+1. The admitted window rotates to OpenSpecUI 23: stable >=2.3.0 <2.4.0 current/recommended.
 2. 1.17 (the whole v17 window) joins the retired lines; >=2.4.0 is blocked; 2.0-2.2 stay below the floor.
-3. Every inherited scenario body states the v18 classification.
+3. Every inherited scenario body states the v23 classification.
 
 Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 -->
@@ -11,7 +11,7 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 
 ### Requirement: CLI Discovery and Version Enforcement
 
-OpenSpecUI 18 SHALL classify stable OpenSpec CLI `>=2.3.0 <2.4.0` as supported, current, and recommended.
+OpenSpecUI 23 SHALL classify stable OpenSpec CLI `>=2.3.0 <2.4.0` as supported, current, and recommended.
 OpenSpec CLI `<2.3.0` (including the whole 1.x history and the 2.0-2.2 lines below this floor),
 every prerelease, `>=2.4.0`, and an unparseable version SHALL be incompatible and blocked by default.
 When an incompatible executable is available, the mismatch Dialog MAY expose `Skip version check`; that
@@ -19,126 +19,126 @@ action SHALL bypass only the current Web page runtime's admission gate and SHALL
 version, compatibility evidence, CLI payloads, downstream errors, or product support claim.
 
 Scenario titles below are inherited scenario identity: an "Accept ..." title names that line's historical
-admission era, while every scenario body states the OpenSpecUI 18 classification (retired and blocked).
+admission era, while every scenario body states the OpenSpecUI 23 classification (retired and blocked).
 
 #### Scenario: Accept the current 1.14 line
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.14.x executable that OpenSpecUI 14 admitted
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.14.x executable that OpenSpecUI 14 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.14 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges `>=2.3.0 <2.4.0`
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges `>=2.3.0 <2.4.0`
 
 #### Scenario: Retire the v15 admission window
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.15.x executable that OpenSpecUI 15 admitted
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.15.x executable that OpenSpecUI 15 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.15 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Retire the pre-2.3 majors
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 2.0.x, 2.1.x, or 2.2.x executable
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 2.0.x, 2.1.x, or 2.2.x executable
 - **WHEN** admission is evaluated
 - **THEN** the line SHALL be blocked by default as below the admitted floor
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges `>=2.3.0 <2.4.0`
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges `>=2.3.0 <2.4.0`
 
 #### Scenario: Retire the v16 admission window
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.17.x executable that OpenSpecUI 17 admitted
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.17.x executable that OpenSpecUI 17 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.17 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges `>=2.3.0 <2.4.0`
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges `>=2.3.0 <2.4.0`
 
 #### Scenario: Block unsupported version forms
 
-- **GIVEN** OpenSpecUI 18 detects CLI 2.3.0-beta.1, the stable upper bound 2.4.0, or an unparseable version
+- **GIVEN** OpenSpecUI 23 detects CLI 2.3.0-beta.1, the stable upper bound 2.4.0, or an unparseable version
 - **WHEN** admission is evaluated
 - **THEN** the mismatch Dialog SHALL block normal interactions
 - **AND** the mismatch evidence SHALL name the accepted and recommended ranges
 
 #### Scenario: Retire the v13 admission window
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.13.x executable that OpenSpecUI 13 admitted
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.13.x executable that OpenSpecUI 13 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Accept the current 1.13 line
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.13.x executable that OpenSpecUI 13 admitted
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.13.x executable that OpenSpecUI 13 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.13 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges `>=2.3.0 <2.4.0`
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges `>=2.3.0 <2.4.0`
 
 #### Scenario: Retire the v12 admission window
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.12.x executable that OpenSpecUI 12 admitted
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.12.x executable that OpenSpecUI 12 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Accept the current 1.12 line
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.12.x executable that OpenSpecUI 12 admitted as its
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.12.x executable that OpenSpecUI 12 admitted as its
   current and recommended line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.12 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Retire the v11 admission window
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.10.x or 1.11.x executable that OpenSpecUI 11
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.10.x or 1.11.x executable that OpenSpecUI 11
   admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Accept the supported non-current 1.10 line
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.10.x executable that OpenSpecUI 11 admitted as its
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.10.x executable that OpenSpecUI 11 admitted as its
   supported non-current line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.10 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Accept the current 1.11 line
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.11.x executable that OpenSpecUI 11 admitted as its
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.11.x executable that OpenSpecUI 11 admitted as its
   current and recommended line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.11 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Accept the supported non-current 1.8 line
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.8.x executable that OpenSpecUI 9 admitted as its
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.8.x executable that OpenSpecUI 9 admitted as its
   supported non-current line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.8 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Accept the current 1.9 line
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.9.x executable that OpenSpecUI 9 admitted as its
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.9.x executable that OpenSpecUI 9 admitted as its
   current and recommended line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.9 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Accept the adapted 1.7 line
 
-- **GIVEN** OpenSpecUI 18 detects a stable OpenSpec CLI 1.7.x executable that OpenSpecUI 7 admitted as its
+- **GIVEN** OpenSpecUI 23 detects a stable OpenSpec CLI 1.7.x executable that OpenSpecUI 7 admitted as its
   adapted line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.7 line SHALL remain blocked by default
-- **AND** the mismatch evidence SHALL name the v18 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v23 accepted and recommended ranges
 
 #### Scenario: Block OpenSpec CLI 1.6
 
-- **GIVEN** OpenSpecUI 18 detects an available OpenSpec CLI 1.6.x executable
+- **GIVEN** OpenSpecUI 23 detects an available OpenSpec CLI 1.6.x executable
 - **WHEN** admission is evaluated
 - **THEN** the mismatch Dialog SHALL block normal interactions
-- **AND** SHALL identify the v18 accepted and recommended ranges
+- **AND** SHALL identify the v23 accepted and recommended ranges
 
 #### Scenario: Bypass only the current page runtime
 

@@ -24,14 +24,16 @@
  *   — open the OpenSpecUI 17 admission window: single-series >=1.17.0 <1.18.0,
  *   the command surface and Agent contract are byte-identical to 1.16, and the
  *   1.16 line becomes below-admitted.
+ * Version mapping law: OpenSpecUI's major encodes the admitted CLI major+minor — 1.7 -> 7,
+ *   1.13 -> 13, 1.17 -> 17, so the 2.3 line is OpenSpecUI 23 (not "the next major").
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
- *   — open the OpenSpecUI 18 admission window on a new major: >=2.3.0 <2.4.0. Upstream 2.0 is a
+ *   — open the OpenSpecUI 23 admission window on a new major: >=2.3.0 <2.4.0. Upstream 2.0 is a
  *   declared breaking release (skills become one shared global copy with per-tool links, command
  *   files stop being generated, `delivery` retires, Amazon Q Developer retires), so this line
  *   rewrites the Agent delivery model rather than rotating constants; 2.1-2.3 add the router skill
  *   and lifecycle actions this line must project, which is why the floor opens at 2.3.0.
  */
-export const OPENSPECUI_TARGET_MAJOR = 18
+export const OPENSPECUI_TARGET_MAJOR = 23
 // Browser-safe contract schemas this surface re-exports for renderer evidence boundaries.
 // Both modules import only zod, so this subpath stays free of Node-only module graphs
 // (the Core barrel re-exports Node-bound values like reactive-fs and must not be imported
@@ -44,7 +46,7 @@ export {
   isCliValidateFindings,
 } from './cli-contracts/workflow.js'
 
-// OpenSpecUI 18 opens a single-series window on a new major: only stable CLI 2.3.x is published and
+// OpenSpecUI 23 opens a single-series window on a new major: only stable CLI 2.3.x is published and
 // fixture-verified today. There is no admitted non-current series; 2.4 is not pre-claimed, and
 // widening to it is a separately verified decision, so OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION keeps
 // >=2.4.0 blocked by default. The floor opens at 2.3.0 rather than 2.0.0 because 2.1-2.3 deliver the

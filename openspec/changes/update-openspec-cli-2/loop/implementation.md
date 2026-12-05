@@ -13,7 +13,7 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 The scheduled probe (`git tag --list 'v1.*'`) excluded the entire 2.x line because upstream publishes
 both `v2.3.0` and `@fission-ai/openspec@2.3.0`. Five cycles reported "no newer tag" while 2.3.0 was
 out. The repo's own reference guard was series-scoped by design, so it could not catch a wrong probe —
-but see the review finding below: it was also *itself* fake-green.
+but see the review finding below: it was also _itself_ fake-green.
 
 ### 2026-12-05 — adversarial review, folded
 
@@ -29,13 +29,13 @@ factual errors of mine, both arithmetic, both now corrected against measurement:
   commandless (49 `skillsDir`, 1 `globalSkillsDir`). S3 is therefore ~34 retypings plus 16 untouched
   entries, not a uniform rewrite.
 
-Two HIGH findings changed the *classification*, not just the numbers:
+Two HIGH findings changed the _classification_, not just the numbers:
 
 - **`validate --all` and `update --dry-run` are NOT parity.** `validate --all` gains a `type: 'config'`
   item and a `summary.byType.config` bucket (measured on a real invalid-lifecycle payload at exit 1);
   our `CliValidateItemSchema` closes `type` to `change|spec`, so the payload fails to decode.
   `UpdatePlanNoteCode` widens from two values to six (`edited-skills | global-skills | removed-skills |
-  left-alone-skills`), while our decode stays a two-value enum. Both failures are silent-zero traps:
+left-alone-skills`), while our decode stays a two-value enum. Both failures are silent-zero traps:
   a decode failure reads as "no evidence". They moved from P4 parity to P1 and gained CP4b.
 - **The flagship pin guard was fake-green.** `check-openspec-reference.mjs` asserted a `v1.17.` prefix on
   `git describe`; on the v2.3.0 checkout it answered `v1.17.0-46-g1cd87c4e` and exited **0**. The guard

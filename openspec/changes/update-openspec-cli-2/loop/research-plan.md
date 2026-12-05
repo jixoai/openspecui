@@ -7,11 +7,11 @@ Orthogonal intents (created 2026-12-05 Asia/Shanghai):
 Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 -->
 
-# Research plan — v18 line
+# Research plan — v23 line
 
 ## Slices
 
-1. **S1 — production window (serial first).** `openspec-compat.ts`: target major 18, series `'2.3'`,
+1. **S1 — production window (serial first).** `openspec-compat.ts`: target major 23, series `'2.3'`,
    min/target/recommended `2.3.0`, next-series gate `2.4.0`, range `>=2.3.0 <2.4.0`, tag pattern
    `v2.3.*`. `agent-delivery-registry.ts`: series `'2.3'`, `'1.17'` joins the provenance union.
    `tool-init-state.ts`: generator baseline `'2.3.0'`.

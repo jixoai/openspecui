@@ -11,7 +11,7 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 
 ## CP1 — Window and identity
 
-- [ ] `OPENSPECUI_TARGET_MAJOR = 18`; series `['2.3']`; min/target/recommended `2.3.0`; next gate `2.4.0`;
+- [ ] `OPENSPECUI_TARGET_MAJOR = 23`; series `['2.3']`; min/target/recommended `2.3.0`; next gate `2.4.0`;
       range `>=2.3.0 <2.4.0`; tag pattern `v2.3.*`.
 - [ ] Alias `openspec-cli-2` = 2.3.0 prints `2.3.0`; **all four** commit guards
       (`prepare-openspec-reference`, `upstream-contract-regression`, `root-context-cold-start`,
@@ -63,5 +63,5 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 
 - [ ] Living-spec deltas validate strict with every carried-forward scenario intact.
 - [ ] READMEs/AGENTS state 2.3; changeset is major.
-- [ ] Full gates green; PR merged with `mergedAt`; archive applied; release 18.0.0 with four facts and an
+- [ ] Full gates green; PR merged with `mergedAt`; archive applied; release 23.0.0 with four facts and an
       unchanged gitlink.

@@ -1,6 +1,6 @@
 <!--
 Orthogonal intents (created 2026-12-05 Asia/Shanghai):
-1. The Agent delivery inventory requirement rotates to the v18 line.
+1. The Agent delivery inventory requirement rotates to the v23 line.
 2. Amazon Q Developer retires, so the admitted inventory is 49 tools, not 50.
 3. The v17 line becomes the below-admitted boundary.
 
@@ -10,23 +10,23 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 ## RENAMED Requirements
 
 - FROM: `### Requirement: OpenSpecUI 17 Agent Delivery Inventory`
-- TO: `### Requirement: OpenSpecUI 18 Agent Delivery Inventory`
+- TO: `### Requirement: OpenSpecUI 23 Agent Delivery Inventory`
 
 ## MODIFIED Requirements
 
-### Requirement: OpenSpecUI 18 Agent Delivery Inventory
+### Requirement: OpenSpecUI 23 Agent Delivery Inventory
 
 `/config/agents` SHALL select the official Agent inventory and command capabilities from the admitted running
-OpenSpec CLI version, not from one fixed registry. For the v18 line it SHALL project the supported 2.3 physical
+OpenSpec CLI version, not from one fixed registry. For the v23 line it SHALL project the supported 2.3 physical
 delivery metadata — the complete 2.2 inventory carried forward unchanged (upstream `AI_TOOLS` is
 byte-identical from 2.2 to 2.3, with Amazon Q Developer retired at 2.0 and 38 installer-catalog tools
 entering at 2.1): current/legacy project roots, shared and project skill roots,
 detection paths, command paths, delivery capability, generated version, migration/cleanup evidence, and IDE
 restart requirements where that CLI declares them. A tool absent from the admitted CLI line SHALL be unavailable
 for that line, not falsely stale or present. A session running a retired CLI line SHALL project no inventory
-for the v18 registry rather than the retired line's snapshot.
+for the v23 registry rather than the retired line's snapshot.
 
-Scenario titles below are inherited scenario identity: a title that names an older line names the era that introduced the check, while every scenario body states the OpenSpecUI 18 classification.
+Scenario titles below are inherited scenario identity: a title that names an older line names the era that introduced the check, while every scenario body states the OpenSpecUI 23 classification.
 
 #### Scenario: Series rotation carries the physical inventory forward
 
@@ -39,7 +39,7 @@ Scenario titles below are inherited scenario identity: a title that names an old
 
 #### Scenario: A retired-line session projects no v15 inventory
 
-- **GIVEN** the running OpenSpec CLI is stable 1.17.x after the v18 admission gate
+- **GIVEN** the running OpenSpec CLI is stable 1.17.x after the v23 admission gate
 - **WHEN** the Agent inventory is evaluated
 - **THEN** the v17 registry selection SHALL be empty for that session
 - **AND** the UI SHALL NOT present the retired line's snapshot as the current inventory

@@ -1,7 +1,7 @@
 /**
  * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
  * 1. Prove parsing of real OpenSpec CLI version output.
- * 2. Prove OpenSpecUI 18 admits only the single 2.3 series and recommends that line.
+ * 2. Prove OpenSpecUI 23 admits only the single 2.3 series and recommends that line.
  * 3. Prove older lines (including the retired 1.17 v17 window, the 1.16 v16 window, the
  *    1.15 v15 window, the 1.14 v14 window, the 1.13 v13 window, the 1.12 v12 window, and the
  *    1.10/1.11 v11 window), the future 2.4 series, prereleases, and unknown CLI versions remain
@@ -65,8 +65,8 @@ describe('openspec CLI compatibility law', () => {
     })
   })
 
-  it('anchors the OpenSpecUI 18 single-series range constants verbatim', () => {
-    expect(OPENSPECUI_TARGET_MAJOR).toBe(18)
+  it('anchors the OpenSpecUI 23 single-series range constants verbatim', () => {
+    expect(OPENSPECUI_TARGET_MAJOR).toBe(23)
     expect(OPENSPEC_CLI_TARGET_SERIES).toBe('2.3')
     expect([...OPENSPEC_CLI_SUPPORTED_SERIES]).toEqual(['2.3'])
     expect(OPENSPEC_CLI_ACCEPTED_RANGE).toBe('>=2.3.0 <2.4.0')
@@ -77,7 +77,7 @@ describe('openspec CLI compatibility law', () => {
     expect(OPENSPEC_CLI_REFERENCE_TAG_PATTERN).toBe('v2.3.*')
   })
 
-  it('classifies the 2.3 line as the current recommended OpenSpecUI 18 target line', () => {
+  it('classifies the 2.3 line as the current recommended OpenSpecUI 23 target line', () => {
     for (const version of ['2.3.0', '2.3.1', 'openspec 2.3.2']) {
       expect(classifyOpenSpecCliVersion(version)).toMatchObject({
         status: 'current',
@@ -88,7 +88,7 @@ describe('openspec CLI compatibility law', () => {
     }
   })
 
-  it('blocks the retired 1.13/1.14/1.15/1.16/1.17 windows with actionable v18 range copy', () => {
+  it('blocks the retired 1.13/1.14/1.15/1.16/1.17 windows with actionable v23 range copy', () => {
     for (const version of [
       '1.13.0',
       '1.13.2',
@@ -193,9 +193,9 @@ describe('openspec CLI compatibility law', () => {
       supported: false,
       blocksCoreInteractions: true,
     })
-    // The stable next-series boundary: 1.18.0 is outside the accepted range and not
+    // The stable next-series boundary: 2.4.0 is outside the accepted range and not
     // pre-claimed — blocked as a stable release, not only as an alpha.
-    expect(classifyOpenSpecCliVersion('1.18.0')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.4.0')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
@@ -209,19 +209,19 @@ describe('openspec CLI compatibility law', () => {
   })
 
   it('blocks every prerelease, including prereleases inside the accepted range', () => {
-    expect(classifyOpenSpecCliVersion('1.17.0-rc.1')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.3.0-rc.1')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
       blocksCoreInteractions: true,
     })
-    expect(classifyOpenSpecCliVersion('1.17.1-beta.2')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.3.1-beta.2')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
       blocksCoreInteractions: true,
     })
-    expect(classifyOpenSpecCliVersion('1.18.0-alpha')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.4.0-alpha')).toMatchObject({
       status: 'unsupported',
       supported: false,
       blocksCoreInteractions: true,

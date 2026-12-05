@@ -13,7 +13,7 @@ Original request (2026-12-04): "我看到的上游已经到 v2.3.0"
 
 ## Decision
 
-**New major line: OpenSpecUI 18**, window `>=2.3.0 <2.4.0`.
+**New major line: OpenSpecUI 23**, window `>=2.3.0 <2.4.0`.
 
 This is not an in-window patch rotation. Upstream 2.0 is a declared breaking release, and it changes
 the physical artifact model OpenSpecUI projects:
@@ -165,7 +165,7 @@ series prefix.
 
 ## Release gate
 
-Major release (`18.0.0`). Delivery: merge the change, archive it through the official CLI, then release.
+Major release (`23.0.0`, following the major-tracks-CLI-minor law: `2.3` -> `23`). Delivery: merge the change, archive it through the official CLI, then release.
 Four independent facts: main head, remote tags, GitHub Release, per-package npm; plus the submodule
 gitlink unchanged by the version commit. Owner visual acceptance is **required** for the Config Agents
 surface, because the skills-scope and delivery changes alter what that page can truthfully show.
