@@ -61,3 +61,17 @@ instructions}]}]}` and the `--at` variant), and decode the optional `lifecycle` 
 - **`skills@1.9.0` dependency.** New runtime dependency upstream; it must not leak into our published
   manifests.
 - **Lockfile churn.** One alias add plus upstream dependency movement.
+
+## Correction found after the first pass (recorded so it is not lost)
+
+Upstream 2.3.0 **still ships** `src/core/command-generation/` (35 adapters) and still exports
+`getCommandContents`/`generateCommands`; `init`/`update` simply stop *writing* command files. Consequence
+for us:
+
+- `packages/core/src/agent-command-content.ts` still loads and still returns a catalog — it is not broken,
+  it is **semantically dead**. Its whole purpose is "is this tool's command file current", which no longer
+  describes any file the CLI produces.
+- Therefore S3 must not merely retype `command:` entries: it must stop treating the catalog as delivery
+  evidence, or the projection will keep manufacturing a confident answer about files that never exist.
+- A regression guard is still worthwhile: the runtime import path must keep failing closed
+  (`null`/`unavailableTools`) rather than throwing when a future line drops the module.
