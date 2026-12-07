@@ -59,12 +59,16 @@ const WORKFLOWS = ['apply', 'explore'] as const
 const roots: string[] = []
 const previousHome = process.env.HOME
 const previousUserProfile = process.env.USERPROFILE
+const previousSettlementIntervalMs = process.env.OPENSPECUI_SETTLEMENT_INTERVAL_MS
 
 afterEach(async () => {
   if (previousHome === undefined) delete process.env.HOME
   else process.env.HOME = previousHome
   if (previousUserProfile === undefined) delete process.env.USERPROFILE
   else process.env.USERPROFILE = previousUserProfile
+  if (previousSettlementIntervalMs === undefined)
+    delete process.env.OPENSPECUI_SETTLEMENT_INTERVAL_MS
+  else process.env.OPENSPECUI_SETTLEMENT_INTERVAL_MS = previousSettlementIntervalMs
   for (const root of roots.splice(0)) await cleanupTempDir(root)
 })
 
@@ -202,6 +206,10 @@ describe('OpenSpec 2.3 skills delivery root', () => {
 
   it('keeps watching the shared global tree so a later install converges', async () => {
     const { home, projectDir } = await scene('retained')
+    // This scene depends on the pooled settlement net, whose production cadence is 20 s plus up
+    // to 5 s of jitter — longer than the convergence budget. The seam is read when the interval
+    // starts, so shorten it before the first lease instead of waiting on production timing.
+    process.env.OPENSPECUI_SETTLEMENT_INTERVAL_MS = '1000'
     const environment = new ReactiveObservationEnvironment()
     const releaseProject = await environment.acquireRoot(projectDir)
     const releaseHome = await environment.acquireRoot(home)
@@ -250,6 +258,7 @@ describe('OpenSpec 2.3 skills delivery root', () => {
       releaseProject()
       releaseHome()
       await environment.dispose()
+      delete process.env.OPENSPECUI_SETTLEMENT_INTERVAL_MS
     }
   }, 30_000)
 
