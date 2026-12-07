@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
- * 1. Fail CI unless the OpenSpec reference checkout resolves to the 1.17 line.
+ * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * 1. Fail CI unless the OpenSpec reference checkout resolves to the exact pinned commit.
  * 2. Invoke Git through a shell-independent argument vector.
  *
  * Original request (2026-07-14): "Update references/openspec."
