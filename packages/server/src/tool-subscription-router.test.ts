@@ -54,7 +54,7 @@ import {
 import { OPENSPEC_CLI_TARGET_SERIES } from '@openspecui/core/openspec-compat'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import type { ZodType } from 'zod'
 import { appRouter } from './router.js'
@@ -77,10 +77,6 @@ const REACTIVE_MISSING_PATH_FALLBACK_MS = Number(process.env.CI_TOOL_WAIT_MS ?? 
 // macOS) past the 25-cycle budget 2-of-3 PR Quality runs (2026-10-06); raised again.
 const PUBLIC_TOOL_SETTLEMENT_BUDGET_MS =
   REACTIVE_MISSING_PATH_FALLBACK_MS * (process.env.CI ? 40 : 4)
-const PINNED_OPENSPEC_BIN = resolve(
-  import.meta.dirname,
-  '../../../references/openspec/bin/openspec.js'
-)
 
 function commandResult<T>(data: T, schema: ZodType<T>): CliCommandResult<T> {
   return parseCliCommandResult(
