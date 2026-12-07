@@ -54,3 +54,29 @@ root `engines.node` floor moves to `>=22.20.0` to track the pinned package.
 
 One earlier reading of mine was also corrected: `src/index.ts` is a library barrel (`bin/openspec.js`
 runs `dist/cli/index.js`), so its stability was never evidence of anything.
+
+### 2026-12-07 — implementation corrections that only a real install could reveal
+
+Two production claims in the plan were wrong, and both were caught by running the pinned binary with an
+isolated `HOME` instead of reasoning from the registry.
+
+- **The canonical tree is not delivery.** `init --tools=claude` writes 7 `SKILL.md` under
+  `~/.agents/skills/` **and** 7 relative symlinks under `~/.claude/skills/`. A projection that counts the
+  canonical tree reports a tool as installed while its own tree is empty and the tool can see nothing.
+  The delivery root is now `<home>/<tool.skillsDir>/skills`, and only a universal `.agents` target reads
+  the canonical tree directly. Red proof: with the old root the fixture reads 2/2 on an empty tool tree.
+  Copy fallback matters too — upstream copies where links cannot be made, so the check must not require
+  a symlink.
+- **`generatedBy` no longer exists.** None of the 7 real `SKILL.md` files carries a stamp; provenance moved
+  to the skills installer lock (`~/.agents/.skill-lock.json`, `ref: v2.3.0`, or its `XDG_STATE_HOME`
+  relocation). Reading the frontmatter alone left **every** genuine 2.3.0 install unprovenanced, which
+  the readiness rule turned into a false `stale-version` issue immediately after a successful init. My
+  first fixture used a `generatedBy` frontmatter that upstream never writes — a fixture fiction — and was
+  rewritten to model the lock. Verified end to end: a real `--tools=claude` project projects 6/6
+  core-profile skills, `generatedBy 2.3.0`, `status: initialized`, no issues.
+
+Also measured and folded here: the instruction `lifecycle` member is `{before?, completed?, handling}`
+(`create` is a schema artifact name, not a fourth operation; custom `custom.*` hooks are addressable via
+`--at` but never folded into the operation projection; a phase is absent rather than empty); and
+`lifecycle actions --at` answers `invalid_lifecycle_hook` naming the six built-in hooks. The gated
+executor method was red-proved by deleting the gate: the refusal test then sees an executed result.

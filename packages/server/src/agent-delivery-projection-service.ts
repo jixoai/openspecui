@@ -192,8 +192,7 @@ interface AgentGeneratorEvidence {
 async function resolveGeneratorEvidence(
   cliExecutor: Pick<CliExecutor, 'checkAvailability'>,
   cliCommandAuthority: { getCliCommand(): Promise<readonly string[]> },
-  workflows: readonly string[],
-  delivery: AgentDeliveryPolicy['delivery']
+  workflows: readonly string[]
 ): Promise<AgentGeneratorEvidence> {
   const availability = await cliExecutor.checkAvailability()
   // Version identity for inventory selection comes only from a live, available CLI. An
@@ -202,12 +201,13 @@ async function resolveGeneratorEvidence(
   // stays in use only where Core compares on-disk generated-by evidence.
   const version = availability.available && availability.version ? availability.version : null
   // A retired `delivery` value is no longer a lever, and the commission to load command contents
-  // is the CLI series' physical behavior, not a project's leftover policy. Only lines that still
-  // emit command files commission a catalog; 2.3 never does.
+  // is the CLI series' physical behavior, not a project's leftover policy. Only a line that still
+  // emits command files commissions a catalog; the admitted 2.3 never does, so the loader (which
+  // still imports upstream's private generators) is retained but not reached.
   const generatesCommands =
     version !== null && !openSpecCliSeriesGeneratesCommands(parseOpenSpecCliSeries(version))
   const commandContents =
-    availability.available && generatesCommands && delivery !== 'skills'
+    availability.available && generatesCommands
       ? await loadOpenSpecAgentCommandContents(await cliCommandAuthority.getCliCommand(), workflows)
       : null
   return { version, commandContents }
@@ -277,8 +277,7 @@ class RetainedAgentDeliveryProjection implements AgentDeliveryProjectionSubscrip
           return resolveGeneratorEvidence(
             this.options.cliExecutor,
             this.options.cliCommandAuthority,
-            environment.profileState.workflows,
-            environment.profileState.delivery ?? 'skills'
+            environment.profileState.workflows
           ).then((generatorEvidence) => {
             if (this.disposed || generation !== this.authorityGeneration) return
             this.startPhysicalProjection(resolvePolicy(environment), generatorEvidence, false)
@@ -302,8 +301,7 @@ class RetainedAgentDeliveryProjection implements AgentDeliveryProjectionSubscrip
       resolveGeneratorEvidence(
         this.options.cliExecutor,
         this.options.cliCommandAuthority,
-        policy.workflows,
-        policy.delivery
+        policy.workflows
       ),
     ])
       .then(([, generatorEvidence]) => {
@@ -395,8 +393,7 @@ export class AgentDeliveryProjectionService {
     const generatorEvidence = await resolveGeneratorEvidence(
       this.options.cliExecutor,
       this.options.cliCommandAuthority,
-      policy.workflows,
-      policy.delivery
+      policy.workflows
     )
     const states = await getToolInitStates(this.options.projectDir, {
       ...policy,

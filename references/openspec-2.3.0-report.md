@@ -114,6 +114,30 @@ that wrap across lines are read as one task (1.17.0 cut them at the first line b
 The router skill (`openspec`) ships with every profile and reads `references/` siblings; skills now
 carry a `references/` folder.
 
+### P3b — the delivery model measured on a real install (corrects the P1 rows)
+
+Two facts only became clear by running a real `init --tools=claude` with an isolated `HOME`:
+
+1. **The canonical copy is not the tool's delivery.** 2.3.0 writes 7 `SKILL.md` under
+   `~/.agents/skills/` **and** 7 per-tool entries under `~/.claude/skills/`, each a relative
+   symlink into the canonical tree (`openspec`, 6 workflow skills, plus `references/`). A
+   projection that counts only the canonical tree reports a tool as fully installed while its
+   link tree is missing — the tool cannot see any of it. The delivery root is therefore
+   `<home>/<tool.skillsDir>/skills` for a tool folder tool, and the canonical root only for a
+   universal `.agents` tool. Plain directories are legal there too: upstream falls back to
+   copying where links cannot be made, so the check must not require a symlink.
+2. **`generatedBy` no longer exists.** SKILL.md carries no generator stamp (verified on all 7
+   files). Provenance moved to the `skills` installer lock:
+   `~/.agents/.skill-lock.json` (or `$XDG_STATE_HOME/skills/.skill-lock.json`), version 3,
+   `skills.<name>.ref = "v2.3.0"`. Reading frontmatter alone therefore leaves **every** real
+   2.3.0 install unprovenanced, and the readiness rule turns that into a false
+   `stale-version` issue on a freshly initialized project. The lock is shared state, so it is
+   read once per projection and applied only to a shared-global tool that actually delivers
+   skills.
+
+End-to-end check on the pinned binary: a project initialized with `--tools=claude` projects
+`6/6` core-profile skills, `generatedBy 2.3.0`, `status: initialized`, no issues.
+
 ### P4 — parity (verified by probe), with two exceptions that are NOT parity
 
 `config list`, `list`, `doctor`, `context` and `status` keep their JSON shapes. `init --tools=none`
@@ -157,6 +181,8 @@ series prefix.
 | `instructions ... lifecycle` field  | `cli-contracts/workflow.ts`                        | **yes — optional member**              |
 | global skills layout                | `agent-delivery-registry.ts`, `tool-init-state.ts` | **yes — model rewrite**                |
 | `delivery` retirement               | `packages/web/src/routes/config-agents.tsx`        | **yes — control demoted to evidence**  |
+| per-tool link tree                  | `packages/core/src/tool-init-state.ts`             | **yes — tool tree is the delivery root** |
+| skills installer lock provenance    | `packages/core/src/tool-init-state.ts`             | **yes — `generatedBy` frontmatter retired** |
 | amazon-q retirement                 | `agent-delivery-registry.ts`                       | **yes — 49 tools + retired set**       |
 | `skillsScope: project`              | `tool-init-state.ts`                               | **yes — two-scope projection**         |
 | validate/list/doctor/context/status | `cli-contracts/*`                                  | no (shapes proven identical)           |

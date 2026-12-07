@@ -222,6 +222,13 @@ export interface ToolInitProjectionOptions {
    * defaults to the 2.3 default, the one shared global copy.
    */
   projectKeepsOwnSkills?: boolean
+  /**
+   * The authored delivery policy.
+   *
+   * Accepted for shape compatibility only: OpenSpec 2.0 retired the key, so `skills` and
+   * `commands` no longer select different artifacts. It must not be used to decide expected
+   * counts — the CLI series owns that fact.
+   */
   delivery: ToolInitDelivery
   workflows: readonly string[]
   generatorVersion?: string

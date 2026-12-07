@@ -16,15 +16,12 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 
 ### Requirement: OpenSpecUI 23 Agent Delivery Inventory
 
-`/config/agents` SHALL select the official Agent inventory and command capabilities from the admitted running
-OpenSpec CLI version, not from one fixed registry. For the v23 line it SHALL project the supported 2.3 physical
-delivery metadata — the complete 2.2 inventory carried forward unchanged (upstream `AI_TOOLS` is
-byte-identical from 2.2 to 2.3, with Amazon Q Developer retired at 2.0 and 38 installer-catalog tools
-entering at 2.1): current/legacy project roots, shared and project skill roots,
-detection paths, command paths, delivery capability, generated version, migration/cleanup evidence, and IDE
-restart requirements where that CLI declares them. A tool absent from the admitted CLI line SHALL be unavailable
-for that line, not falsely stale or present. A session running a retired CLI line SHALL project no inventory
-for the v23 registry rather than the retired line's snapshot.
+`/config/agents` SHALL select the official Agent inventory from the admitted running OpenSpec CLI version and
+SHALL report delivery where that line actually writes it. The v23 line carries the 2.2 inventory forward
+unchanged (Amazon Q Developer retired at 2.0, 38 installer-catalog tools added at 2.1) and delivers skills
+through one shared `~/.agents/skills` copy linked into each tool's own skills tree, with no command files at
+all. Registry metadata SHALL remain distinguishable from delivered state, and a retired line SHALL project no
+v23 inventory.
 
 Scenario titles below are inherited scenario identity: a title that names an older line names the era that introduced the check, while every scenario body states the OpenSpecUI 23 classification.
 
@@ -46,11 +43,34 @@ Scenario titles below are inherited scenario identity: a title that names an old
 
 #### Scenario: Project and global roots remain distinct
 
-- **GIVEN** MiniMax Code declares a global skills root and Codex declares a project skills root
+- **GIVEN** MiniMax Code declares a dedicated global skills root and Codex declares a project-relative
+  skills folder
+- **WHEN** Agent delivery is projected for a 2.3 session
+- **THEN** MiniMax evidence SHALL identify its dedicated user-global root
+- **AND** Codex SHALL be reported as shared-global, delivered through `<home>/.codex/skills`
+- **AND** the canonical `~/.agents/skills` copy SHALL NOT be reported as Codex's delivery
+
+#### Scenario: A broken link tree is not a complete install
+
+- **GIVEN** the canonical `~/.agents/skills` tree holds every commissioned skill
+- **AND** the tool's own `skills/` tree is missing those entries
 - **WHEN** Agent delivery is projected
-- **THEN** MiniMax evidence SHALL identify the user-global root
-- **AND** Codex evidence SHALL identify the project-local root
-- **AND** the UI SHALL NOT present either root as the other scope
+- **THEN** that tool SHALL report the missing workflows rather than the canonical tree's contents
+- **AND** a universal `.agents` target, which reads the canonical tree directly, SHALL still report complete
+
+#### Scenario: A copied tool tree is delivery
+
+- **GIVEN** upstream linked the shared skills into a tool tree, or fell back to copying where links cannot be made
+- **WHEN** Agent delivery is projected
+- **THEN** either form SHALL satisfy delivery
+- **AND** the projection SHALL NOT require a symlink to prove installation
+
+#### Scenario: A project may keep its own skills
+
+- **GIVEN** a project sets `skillsScope: project` (or was initialized with `--scope project`)
+- **WHEN** Agent delivery is projected
+- **THEN** that project's own skills tree SHALL be the delivery root for shared-global tools
+- **AND** the shared global tree SHALL NOT be counted as its delivery
 
 #### Scenario: Zed is a 1.10-line skills-only target
 
@@ -100,8 +120,8 @@ Scenario titles below are inherited scenario identity: a title that names an old
 
 - **GIVEN** the admitted OpenSpec CLI is stable 2.3.x
 - **WHEN** the Agent inventory is listed
-- **THEN** SourceCraft Code Assistant SHALL appear with skills at `.codeassistant/skills` and commands at
-  `.codeassistant/commands/opsx-<id>.md`
+- **THEN** SourceCraft Code Assistant SHALL appear with its declared skills root `.codeassistant/skills` and
+  declared command path `.codeassistant/commands/opsx-<id>.md` as registry metadata, not as a 2.3 write target
 - **AND** its skills SHALL be presented as natural-language referenced with no slash-command surface for
   skills
 - **AND** it SHALL NOT declare an IDE restart requirement or any migration
@@ -145,9 +165,17 @@ Scenario titles below are inherited scenario identity: a title that names an old
 - **WHEN** the Agent inventory is listed
 - **THEN** no 1.14-line target SHALL appear as stale, missing, or generated for that session
 
+#### Scenario: Command metadata does not imply command delivery
+
+- **GIVEN** the v23 registry still declares command paths for many tools
+- **WHEN** Agent delivery is projected
+- **THEN** those paths SHALL appear as registry metadata or legacy evidence
+- **AND** no tool SHALL be reported as expecting a command file from that line
+- **AND** a project's leftover pre-2.0 command files SHALL be presented as removable evidence
+
 #### Scenario: One missing adapter does not invalidate unrelated command evidence
 
-- **GIVEN** the admitted CLI line has no command adapter for one registry entry
+- **GIVEN** a CLI line that still generates command files has no adapter for one registry entry
 - **WHEN** OpenSpecUI loads generated command evidence
 - **THEN** that entry SHALL be unavailable with version-scoped evidence
 - **AND** command evidence for every independently supported adapter SHALL remain available
@@ -168,10 +196,38 @@ Scenario titles below are inherited scenario identity: a title that names an old
 - **AND** SHALL preserve the CLI-owned literal `tools: 'all'` without rewriting it from the projected
   inventory
 
+#### Scenario: Generator provenance comes from the installer lock
+
+- **GIVEN** a 2.3 install wrote no `generatedBy` stamp into any `SKILL.md`
+- **AND** the skills installer recorded `ref: v2.3.0` in `.agents/.skill-lock.json`
+- **WHEN** Agent delivery is projected
+- **THEN** the delivered skills SHALL read as generated by 2.3.0
+- **AND** they SHALL NOT be reported `stale-version` for lacking a frontmatter stamp
+- **AND** `XDG_STATE_HOME` SHALL relocate the lock exactly as upstream resolves it
+
+#### Scenario: An uninstalled tool inherits no provenance
+
+- **GIVEN** a shared-global tool delivers no skills
+- **WHEN** Agent delivery is projected
+- **THEN** its generator version SHALL be absent
+- **AND** it SHALL NOT inherit the lock provenance of another tool's install
+
 #### Scenario: Update repairs drifted command files through the CLI
 
-- **GIVEN** the admitted OpenSpec CLI is stable 2.3.x and a generated command file was hand-edited or
-  truncated while its skill files carry the current `generatedBy`
+The title is inherited scenario identity from the era that introduced the check; 2.3 generates no
+command files, so the check now reads as reconcile-by-fingerprint with no command output.
+
+- **GIVEN** the admitted OpenSpec CLI is stable 2.3.x and a project holds generated artifacts from an older release
 - **WHEN** the Agent Update action runs the official `openspec update`
-- **THEN** the CLI SHALL detect and repair the drifted command file
-- **AND** OpenSpecUI SHALL present the CLI's own repair evidence without introducing parallel drift detection
+- **THEN** the CLI SHALL upgrade artifacts from any release since 0.12 in one run
+- **AND** it SHALL remove only unedited generated files and list edited ones it keeps
+- **AND** it SHALL NOT write command files, because that line generates none
+- **AND** OpenSpecUI SHALL present the CLI's own reconcile evidence without parallel drift detection
+
+#### Scenario: Retired delivery is evidence, not a lever
+
+- **GIVEN** a project config still carries `delivery: both|skills|commands`
+- **WHEN** `/config/agents` renders it
+- **THEN** the value SHALL appear as retired evidence explaining that 2.0 ignores it
+- **AND** it SHALL NOT be presented as a control that changes what gets written
+- **AND** saving the policy SHALL still preserve the key so older configs keep parsing
