@@ -324,11 +324,18 @@ function copyPolicy(policy: AgentDeliveryPolicy): AgentDeliveryPolicy {
   return { ...policy, workflows: [...policy.workflows] }
 }
 
+/**
+ * Whether two policies agree on everything this page can mutate.
+ *
+ * `delivery` is excluded on purpose: 2.0 retired it, the page shows it as read-only evidence,
+ * and the structured update payload does not carry it. Comparing it would raise a conflict
+ * banner for an external edit the user cannot act on — and could tempt a stale draft to write
+ * back a key it never displayed a control for.
+ */
 function isSamePolicy(left: AgentDeliveryPolicy | null, right: AgentDeliveryPolicy): boolean {
   return (
     left !== null &&
     left.profile === right.profile &&
-    left.delivery === right.delivery &&
     left.workflows.length === right.workflows.length &&
     left.workflows.every((workflow) => right.workflows.includes(workflow))
   )
@@ -456,9 +463,9 @@ export function ConfigAgents() {
     setPolicyPending(true)
     setPolicyError(null)
     try {
+      // Only still-mutable keys: `delivery` is retired and preserved verbatim by the server.
       const next = await trpcClient.agentIntegrations.updatePolicy.mutate({
         profile,
-        delivery,
         workflows,
       })
       const nextBaseline = copyPolicy(next.policy)
@@ -563,7 +570,8 @@ export function ConfigAgents() {
                 <div>
                   <h2 className="text-sm font-semibold">Delivery Policy</h2>
                   <p className="text-muted-foreground mt-1 text-xs">
-                    Writes only official profile, delivery, and workflow fields. Raw Environment
+                    Writes only the official profile and workflow fields; the retired delivery key
+                    stays untouched. Raw Environment
                     JSON remains the escape hatch for team extensions.
                   </p>
                 </div>
