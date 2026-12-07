@@ -943,7 +943,7 @@ function statusFields(changeName, batch) {
 }
 
 if (args.includes('--version')) {
-  console.log('1.17.0')
+  console.log('2.3.0')
   process.exit(0)
 }
 
