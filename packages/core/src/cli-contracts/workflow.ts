@@ -624,6 +624,83 @@ export const CliUpdatePlanChangeSchema = z
   })
   .passthrough()
 
+/**
+ * One lifecycle action resolved for one workflow hook (`openspec lifecycle actions --json`).
+ *
+ * This is the **resolved projection**, not the authored config: upstream puts `mode` on the
+ * trigger and allows only `instructions|title|description` on the action, then answers this shape
+ * with `mode` moved onto the action. `description` is present only when the project authored it.
+ */
+export const CliLifecycleActionSchema = z
+  .object({
+    id: z.string(),
+    mode: z.enum(['suggest', 'auto']),
+    title: z.string(),
+    description: z.string().optional(),
+    instructions: z.string(),
+  })
+  .passthrough()
+
+/** One hook and the actions attached to it, in authored trigger order. */
+export const CliLifecycleHookSchema = z
+  .object({
+    hook: z.string(),
+    actions: z.array(CliLifecycleActionSchema),
+  })
+  .passthrough()
+
+/**
+ * The `lifecycle actions --json` document: every configured hook with its resolved actions.
+ *
+ * A project without a `lifecycle:` block answers `hooks: []`; a broken or unknown value answers the
+ * shared diagnostic envelope instead, so this union is what callers discriminate.
+ */
+export const CliLifecycleActionsSchema = z
+  .object({
+    root: CliRootSchema.optional(),
+    hooks: z.array(CliLifecycleHookSchema),
+  })
+  .passthrough()
+
+/** The `--at <hook>` variant: the one hook's resolved actions. */
+export const CliLifecycleHookActionsSchema = z
+  .object({
+    hook: z.string(),
+    root: CliRootSchema.optional(),
+    actions: z.array(CliLifecycleActionSchema),
+  })
+  .passthrough()
+
+/** Typed lifecycle answer, or the shared failure envelope (invalid config / invalid hook). */
+export const CliLifecycleActionsResultSchema = z.union([
+  CliLifecycleActionsSchema,
+  CliLifecycleHookActionsSchema,
+  CliDiagnosticFailureSchema,
+])
+
+/**
+ * Whether a lifecycle result is the hook list rather than a failure envelope.
+ *
+ * `CliDiagnosticFailureSchema` is passthrough, so a failure envelope may legally carry unknown keys;
+ * discriminating on key presence alone is not enough, hence the explicit `hooks` array check.
+ */
+export function isCliLifecycleActions(
+  result: unknown
+): result is z.infer<typeof CliLifecycleActionsSchema> {
+  if (typeof result !== 'object' || result === null) return false
+  const hooks = (result as { hooks?: unknown }).hooks
+  return Array.isArray(hooks)
+}
+
+/**
+ * The failure codes this transport can answer. Both are exit-1 typed failures that wrap the hook
+ * when `--at` was supplied; neither is ever a synthesized empty list.
+ */
+export const CliLifecycleFailureCodes = {
+  invalidConfig: 'invalid_lifecycle_config',
+  invalidHook: 'invalid_lifecycle_hook',
+} as const
+
 /** One non-interactive-consent advisory from the dry-run plan. */
 export const CliUpdatePlanNoteSchema = z
   .object({

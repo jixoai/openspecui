@@ -71,17 +71,55 @@ export type ToolInitIssue = 'stale-version' | 'cleanup-needed' | 'migration-requ
 /** Pinned source version used when a runtime CLI version is not supplied by the Server owner. */
 export const PINNED_AGENT_GENERATOR_VERSION = '2.3.0'
 
-/** Physical delivery scope of one tool's skills inventory. */
+/**
+ * Physical delivery scope of one tool's skills inventory.
+ *
+ * OpenSpec 2.0 changed this model twice over: skills are written **once** to a shared
+ * `~/.agents/skills/` copy and each tool's own folder becomes a link to it (a plain copy where a
+ * link cannot be made), while a project may still opt into keeping its own copy (`--scope project`,
+ * or `skillsScope: project` once the project already holds skills). So "shared global" and
+ * "dedicated global" are different facts: MiniMax keeps a real folder of its own, every other tool
+ * reads the shared one, and `project` is a per-project choice rather than a per-tool constant.
+ */
 export type ToolSkillsScope =
+  | { kind: 'shared-global'; sharedSkillsRoot: string }
+  | { kind: 'dedicated-global'; globalSkillsDir: string }
   | { kind: 'project'; skillsDir: string }
-  | { kind: 'user-global'; globalSkillsDir: string }
   | { kind: 'none' }
 
-/** Resolve the physical skills inventory scope for one registry entry. */
+/** The shared skills root every vendor-neutral reader uses (upstream `~/.agents/skills`). */
+export const SHARED_GLOBAL_SKILLS_ROOT = '.agents'
+
+/**
+ * Resolve the skills scope for one registry entry under the **2.3 model**.
+ *
+ * Unlike the pre-2.0 model this is not a per-tool constant: an admitted 2.3 session writes to the
+ * shared root unless the project opted into keeping its own copy. `resolveProjectSkillsScope`
+ * applies that project-level choice; this function answers only the tool's own capability.
+ */
 export function resolveToolSkillsScope(tool: ToolConfig): ToolSkillsScope {
-  if (tool.globalSkillsDir) return { kind: 'user-global', globalSkillsDir: tool.globalSkillsDir }
-  if (tool.skillsDir) return { kind: 'project', skillsDir: tool.skillsDir }
+  if (tool.globalSkillsDir) {
+    // A tool that declares a dedicated global folder reads its own, never the shared copy.
+    return { kind: 'dedicated-global', globalSkillsDir: tool.globalSkillsDir }
+  }
+  if (tool.skillsDir) return { kind: 'shared-global', sharedSkillsRoot: SHARED_GLOBAL_SKILLS_ROOT }
   return { kind: 'none' }
+}
+
+/**
+ * Apply the project's skills-scope choice on top of a tool's capability.
+ *
+ * A project that keeps its own skills writes them under `<skillsDir>/skills`; otherwise every
+ * shared-capable tool reads the one global copy. Dedicated-global tools are unaffected either way,
+ * because upstream never moves their folder.
+ */
+export function resolveProjectSkillsScope(
+  tool: ToolConfig,
+  projectKeepsOwnSkills: boolean
+): ToolSkillsScope {
+  const scope = resolveToolSkillsScope(tool)
+  if (scope.kind !== 'shared-global' || !projectKeepsOwnSkills || !tool.skillsDir) return scope
+  return { kind: 'project', skillsDir: tool.skillsDir }
 }
 
 /** Resolve the home directory the same way the official CLI resolves user-global roots. */
@@ -92,6 +130,15 @@ function resolveAgentHome(): string {
 /** Resolve the absolute user-global skills inventory directory for a global root (e.g. `.minimax`). */
 export function resolveGlobalSkillsInventoryDir(globalSkillsDir: string): string {
   return resolve(resolveAgentHome(), globalSkillsDir, 'skills')
+}
+
+/**
+ * The absolute shared global skills directory (`<home>/.agents/skills`).
+ *
+ * Distinct from `resolveGlobalSkillsInventoryDir`, which answers a *dedicated* tool root.
+ */
+export function resolveSharedGlobalSkillsDir(): string {
+  return resolve(resolveAgentHome(), SHARED_GLOBAL_SKILLS_ROOT, 'skills')
 }
 
 /** External user-global skills inventory roots observed by the Agent delivery projection. */
@@ -168,6 +215,12 @@ interface MigrationEvidence {
 }
 
 export interface ToolInitProjectionOptions {
+  /**
+   * Whether this project keeps its own skills (`--scope project`, or `skillsScope: project` on a
+   * project that already held skills). Omitted means "detect it from `openspec/config.yaml`";
+   * defaults to the 2.3 default, the one shared global copy.
+   */
+  projectKeepsOwnSkills?: boolean
   delivery: ToolInitDelivery
   workflows: readonly string[]
   generatorVersion?: string
@@ -605,6 +658,23 @@ function resolveSummaryStatus(
   return readiness
 }
 
+/**
+ * Whether this project asked to keep its own skills copy.
+ *
+ * OpenSpec records the choice as `skillsScope: project` in `openspec/config.yaml`. This is a
+ * read-only single-key peek, not a config parser: anything unreadable (missing file, bad YAML, a
+ * different value) means "no, use the shared copy", which is also the upstream default.
+ */
+async function projectKeepsOwnSkills(projectDir: string): Promise<boolean> {
+  try {
+    const config = await reactiveReadFile(join(projectDir, 'openspec', 'config.yaml'))
+    if (config === null) return false
+    return /^skillsScope:\s*project\s*$/m.test(config)
+  } catch {
+    return false
+  }
+}
+
 async function projectToolInitStates(
   projectDir: string,
   options: ToolInitProjectionOptions
@@ -612,11 +682,12 @@ async function projectToolInitStates(
   const desiredWorkflows = toKnownWorkflows(options.workflows)
   const desiredWorkflowSet = new Set(desiredWorkflows)
   const projectRootEntries = await readArtifactDirectory(projectDir)
+  const keepsOwnSkills = options.projectKeepsOwnSkills ?? (await projectKeepsOwnSkills(projectDir))
 
   const officialRegistry = options.registry ?? AI_TOOLS
   return Promise.all(
     officialRegistry.map(async (tool) => {
-      const skillsScope = resolveToolSkillsScope(tool)
+      const skillsScope = resolveProjectSkillsScope(tool, keepsOwnSkills)
       if (!tool.available || skillsScope.kind === 'none') {
         return {
           toolId: tool.value,
@@ -646,29 +717,32 @@ async function projectToolInitStates(
         } satisfies ToolInitState
       }
 
-      const shouldGenerateSkills =
-        options.delivery !== 'commands' || tool.capability === 'skills-invocable'
-      const shouldGenerateCommands =
-        options.delivery !== 'skills' && tool.capability === 'adapter-backed'
+      // OpenSpec 2.0 retired `delivery`: every admitted tool now gets skills, and no tool gets
+      // command files. The policy value is kept only so pre-2.0 projects keep parsing; it must not
+      // gate what we report as expected. Command artifacts survive as legacy evidence, which is
+      // exactly what `shouldInspectCommands` now asks: is there anything old on disk to explain.
+      const shouldGenerateSkills = true
+      const shouldGenerateCommands = false
       const inventoryRoot =
-        skillsScope.kind === 'user-global'
+        skillsScope.kind === 'dedicated-global'
           ? resolveGlobalSkillsInventoryDir(skillsScope.globalSkillsDir)
-          : resolve(projectDir, skillsScope.skillsDir, 'skills')
+          : skillsScope.kind === 'shared-global'
+            ? resolveSharedGlobalSkillsDir()
+            : resolve(projectDir, skillsScope.skillsDir, 'skills')
       const skillArtifacts = getSkillArtifactsFromInventory(inventoryRoot)
-      // A skills-only projection has no command surface to inspect. Avoid touching command
-      // directories in that mode so the first retained snapshot is bounded by its real owner.
-      const shouldInspectCommands =
-        options.delivery !== 'skills' && skillsScope.kind !== 'user-global'
+      // Legacy command files can only exist in a project, and only from a pre-2.0 run; a
+      // global-scope entry has no project folder of its own to inspect.
+      const shouldInspectCommands = skillsScope.kind === 'project'
       const commandArtifacts = shouldInspectCommands ? getCommandArtifacts(projectDir, tool) : []
       const existingSkillPaths =
-        skillsScope.kind === 'user-global'
-          ? await getExistingInventorySkillPaths(inventoryRoot, skillArtifacts)
-          : await getExistingSkillPaths(
+        skillsScope.kind === 'project'
+          ? await getExistingSkillPaths(
               projectDir,
-              (skillsScope as { kind: 'project'; skillsDir: string }).skillsDir,
+              skillsScope.skillsDir,
               skillArtifacts,
               projectRootEntries
             )
+          : await getExistingInventorySkillPaths(inventoryRoot, skillArtifacts)
       const existingCommandPaths = shouldInspectCommands
         ? await getExistingCommandPaths(commandArtifacts)
         : new Set<string>()

@@ -78,6 +78,11 @@ export interface OpenSpecCliCapabilities {
   findingsReport: boolean
   /** `openspec update --dry-run --json` plans artifacts without writing (OpenSpec 1.15+; the admitted 2.3 line). */
   updateDryRun: boolean
+  /**
+   * `openspec lifecycle actions [--at <hook>] --json` resolves which named in-project actions attach
+   * to workflow hooks (OpenSpec 2.3+; read-only, runs nothing).
+   */
+  lifecycleActions: boolean
 }
 
 /**
@@ -100,6 +105,7 @@ export function deriveOpenSpecCliCapabilities(
       requirementDiff: false,
       findingsReport: false,
       updateDryRun: false,
+      lifecycleActions: false,
     }
   }
   const onTargetSeries = isSeries(version, OPENSPEC_CLI_TARGET_SERIES)
@@ -111,6 +117,9 @@ export function deriveOpenSpecCliCapabilities(
     requirementDiff: onTargetSeries,
     findingsReport: onTargetSeries,
     updateDryRun: onTargetSeries,
+    // 2.3 grew this surface: verified on the pinned executable (`openspec lifecycle --help` lists
+    // `actions`, and a project without a `lifecycle:` block answers `{root, hooks: []}`).
+    lifecycleActions: onTargetSeries,
   }
 }
 
