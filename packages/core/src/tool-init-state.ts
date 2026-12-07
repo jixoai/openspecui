@@ -174,11 +174,27 @@ export function resolveSharedGlobalSkillsDir(): string {
 
 /** External user-global skills inventory roots observed by the Agent delivery projection. */
 export function getExternalAgentSkillsObservationRoots(): string[] {
-  return AI_TOOLS.flatMap((tool) => {
-    if (!tool.globalSkillsDir) return []
-    const root = resolveGlobalSkillsInventoryDir(tool.globalSkillsDir)
-    return root === getExternalCodexCommandObservationRoot() ? [] : [root]
-  })
+  const home = resolveAgentHome()
+  const codexRoot = getExternalCodexCommandObservationRoot()
+  // The shared tree and the installer lock live directly under `~/.agents`, and neither is a
+  // `ToolConfig.globalSkillsDir`; without them a shared-root install or a lock rewrite is never
+  // observed, so a retained projection cannot converge.
+  const roots = new Set<string>([
+    resolve(home, SHARED_GLOBAL_SKILLS_ROOT),
+    resolveSharedGlobalSkillsDir(),
+  ])
+  for (const tool of AI_TOOLS) {
+    // The installer facts carry the full root (already ending in `skills`); a registry-declared
+    // tool only carries the parent. Both conventions are honored, never re-derived by appending.
+    const facts = INSTALLER_AGENT_FACTS[tool.value]
+    const root = facts?.globalSkillsDir
+      ? resolve(home, facts.globalSkillsDir)
+      : tool.globalSkillsDir
+        ? resolveGlobalSkillsInventoryDir(tool.globalSkillsDir)
+        : null
+    if (root !== null && root !== codexRoot) roots.add(root)
+  }
+  return [...roots]
 }
 
 export interface ToolInitCleanupState {
@@ -1000,6 +1016,7 @@ export function createToolInitStateProjection(
   const projectionOptions = {
     delivery: options.delivery,
     workflows: [...options.workflows],
+    projectKeepsOwnSkills: options.projectKeepsOwnSkills,
     generatorVersion: options.generatorVersion,
     commandContents: options.commandContents,
     unavailableCommandTools: options.unavailableCommandTools ?? null,

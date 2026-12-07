@@ -18,8 +18,10 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { ReactiveContext, ReactiveObservationEnvironment } from './reactive-fs/index.js'
 import type { ToolConfig } from './tool-config.js'
-import { getToolInitStates } from './tool-init-state.js'
+import { getDetectedProjectTools } from './tool-config.js'
+import { createToolInitStateProjection, getToolInitStates } from './tool-init-state.js'
 
 const CLAUDE: ToolConfig = {
   name: 'Claude Code',
@@ -195,6 +197,68 @@ describe('OpenSpec 2.3 skills delivery root', () => {
     const agents = (await project(projectDir, [SHARED_AGENTS])).get('agents')
     expect(agents?.skillsScope).toEqual({ kind: 'project', skillsDir: '.agents' })
     expect(agents?.presentExpectedSkillCount).toBe(2)
+  })
+
+  it('keeps watching the shared global tree so a later install converges', async () => {
+    const { home, projectDir } = await scene('retained')
+    const environment = new ReactiveObservationEnvironment()
+    const releaseProject = await environment.acquireRoot(projectDir)
+    const releaseHome = await environment.acquireRoot(home)
+    const context = new ReactiveContext()
+    const controller = new AbortController()
+    const emissions: number[] = []
+    const iterator = context
+      .stream(
+        createToolInitStateProjection(projectDir, {
+          delivery: 'skills',
+          workflows: ['apply'],
+          registry: [SHARED_AGENTS],
+        }),
+        controller.signal
+      )
+      [Symbol.asyncIterator]()
+
+    try {
+      const first = await iterator.next()
+      expect(first.done).toBe(false)
+      emissions.push(first.value?.[0]?.presentExpectedSkillCount ?? -1)
+
+      // Nothing was observed under `~/.agents` beyond a negative read; the retained projection
+      // must still learn about a skill installed afterwards.
+      await writeSkill(join(home, '.agents', 'skills'), 'openspec-apply-change')
+
+      const deadline = Date.now() + 15_000
+      let converged = false
+      while (!converged && Date.now() < deadline) {
+        const raced = await Promise.race([
+          iterator.next(),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_000)),
+        ])
+        if (raced === null) continue
+        if (raced.done) break
+        const present = raced.value?.[0]?.presentExpectedSkillCount ?? -1
+        emissions.push(present)
+        converged = present === 1
+      }
+      expect(emissions[0]).toBe(0)
+      expect(converged).toBe(true)
+    } finally {
+      controller.abort()
+      await iterator.return?.(undefined)
+      releaseProject()
+      releaseHome()
+      await environment.dispose()
+    }
+  }, 30_000)
+
+  it('detects a dedicated global install at its real root', async () => {
+    const { home, projectDir } = await scene('detect')
+    // AiderDesk's installer root already ends in `skills`; a parent-convention helper that
+    // appends another one looks at `~/.aider-desk/skills/skills` and detects nothing.
+    await writeSkill(join(home, '.aider-desk', 'skills'), 'openspec-apply-change')
+
+    const detected = await getDetectedProjectTools(projectDir)
+    expect(detected.map((tool) => tool.value)).toContain('aider-desk')
   })
 
   it('treats a tool the installer cannot deliver globally as project-only', async () => {

@@ -100,13 +100,22 @@ function installerFacts(value) {
   }
 }
 
+/** One ToolConfig convention: `globalSkillsDir` is the parent of the tool's `skills/` folder. */
+function homeRelativeParent(globalSkillsDir) {
+  const full = homeRelative(globalSkillsDir)
+  return full === null ? null : path.posix.dirname(full)
+}
+
 const entries = agents
   .filter((agent) => !covered.has(agent.id) && agent.id !== 'windsurf')
   .map((agent) => ({
     value: agent.id,
     name: agent.name,
     skillsDir: agent.projectSkillsDir ? path.posix.dirname(agent.projectSkillsDir) : null,
-    globalSkillsDir: homeRelative(agent.globalSkillsDir),
+    // `ToolConfig.globalSkillsDir` means "parent of `skills/`" everywhere else (registry rows use
+    // `.minimax`, not `.minimax/skills`). The installer reports the full folder, so strip one level
+    // here; `INSTALLER_AGENT_FACTS` keeps the full root for runtime scope resolution.
+    globalSkillsDir: homeRelativeParent(agent.globalSkillsDir),
     detectionPaths: agent.projectSkillsDir ? [agent.projectSkillsDir] : [],
   }))
   .sort((left, right) => left.value.localeCompare(right.value))
