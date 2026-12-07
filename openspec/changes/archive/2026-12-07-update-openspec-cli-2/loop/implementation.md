@@ -124,3 +124,45 @@ The settlement ordering test's default 5 s budget was therefore structurally too
 its first pass deliberately and arms the whole root set — and now carries an explicit 30 s budget
 naming the topology (64 global roots + 87 tool folders), not a padded timeout over a timing flake.
 The live surface is unaffected: 645 ms is the real first-emission cost.
+
+### 2026-12-07 — Delivery and release evidence
+
+- **Rotation PR #338** merged 2026-12-07T08:59:25Z as `b6464e13`. The final head `22f10f7a` passed
+  Fast Gate, Windows Portability Gate, Browser Gate and all three browser shards. Two CI rounds
+  before it failed on fixture truth, not product behavior: the first Windows run expected the
+  POSIX folder-link plan for a deleted tool skill, but upstream's `shared-skill-install.ts` copies
+  files on win32, so the same repair is `.claude/skills/<skill>/SKILL.md` there; a later Linux run
+  lost the native watcher event and the retained-global-tree scene's 15 s budget could not reach the
+  documented backstop (20 s pooled cadence + up to 5 s jitter), so the scene now shortens the
+  `OPENSPECUI_SETTLEMENT_INTERVAL_MS` seam before its first lease. Local final-head core suite:
+  100 files / 949 passed / 13 skipped.
+- **Archive PR #339** merged 2026-12-07T09:02:47Z as `3c4f00cd`. The archive moved the change to
+  `openspec/changes/archive/2026-12-07-update-openspec-cli-2` and applied +1 added, 3 modified and
+  1 requirement rename across the three living specs. Post-archive `validate --specs` is 20/20;
+  strict mode still reports the pre-existing placeholder-Purpose warnings that 12 legacy specs
+  already carried on the merged base, which a delta cannot replace.
+- **Release PR #340** merged 2026-12-07T09:04:58Z as `68decfea`; release workflow `47786379815`
+  published all five packages and pushed all five tags.
+- **Base-version publication.** The `22.0.0` base consumed by the major changeset landed on `main`
+  in PR #338, so the release workflow also published it (run `47785469842`, GitHub Release
+  `openspecui@22.0.0` at 09:05:39Z). This matches the v11 line's `10.0.0` precedent; `latest` moved
+  to `23.0.0` when this line published, and the base version is not a line release.
+
+Four independent release facts, each verified separately:
+
+| Fact           | Value                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Main head      | `68decfea`                                                                                   |
+| Remote tags    | `openspecui@23.0.0`, `@openspecui/{core,server,web,search}@23.0.0`, all peeled to `68decfea` |
+| GitHub Release | `openspecui@23.0.0`, not draft, not prerelease, published 2026-12-07T09:11:35Z               |
+| npm            | `latest` = `23.0.0` for all five packages; each `@23.0.0` manifest resolves                  |
+
+The submodule gitlink is unchanged at `1cd87c4e` (v2.3.0) in the version commit `abb4aaed` and on
+`main` at `68decfea`.
+
+The local release run had to park the pre-existing Agent-delivery working-tree state first: the
+primary checkout's `.claude/skills` entries are installer-created symlinks, and `git stash` refuses
+tracked paths sitting beyond a symlink. The state was archived to a tar, the worktree normalized,
+the release completed, and the exact tree (symlinks included) restored afterwards. The drifted
+`references/openspec` submodule working tree (v1.17.0 while the gitlink was v2.3.0) was normalized
+to the recorded gitlink by the release script and stays normalized.
