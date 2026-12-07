@@ -131,7 +131,7 @@ function createFindingsCallerFixture(
 
 describe('cli.validate findings transport', () => {
   it('runs the findings report through the real contract executor on an admitted 1.17 session', async () => {
-    const fixture = createFindingsCallerFixture('1.17.0', () => ({
+    const fixture = createFindingsCallerFixture('2.3.0', () => ({
       stdout: JSON.stringify(findingsPayload()),
       exitCode: 0,
     }))
@@ -166,7 +166,7 @@ describe('cli.validate findings transport', () => {
   })
 
   it('maps the archived findings scope onto the archived bulk flag', async () => {
-    const fixture = createFindingsCallerFixture('1.17.0', () => ({
+    const fixture = createFindingsCallerFixture('2.3.0', () => ({
       stdout: JSON.stringify(findingsPayload()),
       exitCode: 0,
     }))
@@ -179,7 +179,7 @@ describe('cli.validate findings transport', () => {
   })
 
   it('passes the typed request-error envelope through without rewriting it as a thrown error', async () => {
-    const fixture = createFindingsCallerFixture('1.17.0', () => ({
+    const fixture = createFindingsCallerFixture('2.3.0', () => ({
       stdout: JSON.stringify(requestErrorPayload()),
       exitCode: 1,
     }))
@@ -200,7 +200,7 @@ describe('cli.validate findings transport', () => {
   })
 
   it('refuses findings on a non-admitted CLI session before any argv is constructed', async () => {
-    const fixture = createFindingsCallerFixture('1.16.0', () => ({
+    const fixture = createFindingsCallerFixture('1.17.0', () => ({
       stdout: JSON.stringify(findingsPayload()),
       exitCode: 0,
     }))
@@ -209,7 +209,7 @@ describe('cli.validate findings transport', () => {
       fixture.caller.cli.validate({ kind: 'findings', scope: 'changes' })
     ).rejects.toMatchObject({
       code: 'PRECONDITION_FAILED',
-      message: expect.stringContaining('>=1.17.0 <1.18.0'),
+      message: expect.stringContaining('>=2.3.0 <2.4.0'),
     })
     // The findings report flag never reaches a spawned CLI process on a retired session.
     expect(fixture.executedArgv).toEqual([])
