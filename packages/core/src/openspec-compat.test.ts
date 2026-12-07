@@ -264,7 +264,6 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
       requirementDiff: true,
       findingsReport: true,
       updateDryRun: true,
-      updateDryRun: true,
       lifecycleActions: true,
     })
     expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.3.5'))).toEqual({
@@ -274,7 +273,6 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
       batchStatus: true,
       requirementDiff: true,
       findingsReport: true,
-      updateDryRun: true,
       updateDryRun: true,
       lifecycleActions: true,
     })
@@ -308,7 +306,6 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
         requirementDiff: false,
         findingsReport: false,
         updateDryRun: false,
-        updateDryRun: false,
         lifecycleActions: false,
       })
     }
@@ -319,7 +316,6 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
       batchStatus: false,
       requirementDiff: false,
       findingsReport: false,
-      updateDryRun: false,
       updateDryRun: false,
       lifecycleActions: false,
     })
