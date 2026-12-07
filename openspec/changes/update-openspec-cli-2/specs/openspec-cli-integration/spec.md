@@ -164,3 +164,51 @@ admission era, while every scenario body states the OpenSpecUI 23 classification
 - **AND** it SHALL NOT select line-specific capability facts or a fallback inventory
 - **AND** downstream execution SHALL fail through its typed availability boundary rather than a simulated
   supported CLI
+
+## ADDED Requirements
+
+### Requirement: OpenSpec 2.3 Typed Decode Surface
+
+OpenSpecUI SHALL decode the 2.3 command surfaces it reads as typed contracts, and SHALL widen the two
+decoders whose closed shapes would otherwise reject a real 2.3 payload. A failed decode reads as "no
+evidence", so a shape mismatch is a correctness defect even when no surface displays the value.
+
+#### Scenario: The lifecycle action list is typed and gated
+
+- **GIVEN** the admitted OpenSpec CLI implements `lifecycle actions [--at <hook>] --json`
+- **WHEN** OpenSpecUI asks for the hook list
+- **THEN** the answer SHALL decode into typed hooks with resolved `mode`, `title`, `description?`, and
+  `instructions`
+- **AND** a non-admitted session SHALL receive the typed capability refusal before any argv exists
+
+#### Scenario: Lifecycle failures stay failures
+
+- **GIVEN** a project with a broken `lifecycle:` block, or an unknown `--at` hook
+- **WHEN** the lifecycle action list is read
+- **THEN** the CLI's `invalid_lifecycle_config` / `invalid_lifecycle_hook` envelope SHALL be preserved
+- **AND** it SHALL NOT be presented as an empty hook list
+
+#### Scenario: Instruction lifecycle evidence is optional
+
+- **GIVEN** a project with lifecycle triggers configured for apply or archive
+- **WHEN** `instructions apply|archive --json` is read
+- **THEN** the optional `lifecycle` member SHALL decode with its `before`/`completed` phases and the
+  CLI-authored `handling` text
+- **AND** the member SHALL be absent, not empty, when nothing is configured
+- **AND** it SHALL never gate apply state or task progress
+
+#### Scenario: Bulk validation accepts a config item
+
+- **GIVEN** a real `validate --all --json` payload carrying a `type: 'config'` item and a
+  `summary.byType.config` bucket (measured at exit 1 for a broken lifecycle block)
+- **WHEN** OpenSpecUI decodes it
+- **THEN** the item type and summary bucket SHALL be accepted
+- **AND** the report SHALL NOT fail closed into "no evidence"
+
+#### Scenario: Update plans accept every 2.3 note code
+
+- **GIVEN** a real `update --dry-run --json` plan carrying `edited-skills`, `global-skills`,
+  `removed-skills`, or `left-alone-skills`
+- **WHEN** OpenSpecUI decodes the plan
+- **THEN** all six note codes SHALL be accepted
+- **AND** the plan's arrays SHALL stay arrays even when empty
