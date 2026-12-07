@@ -92,11 +92,7 @@ describe('pinned OpenSpec 1.17 boundary fixtures', () => {
     const env = pinnedFixtureEnv(fixtureRoot)
     await mkdir(project, { recursive: true })
 
-    const lifecycle = await runRetiredV17Openspec(
-      ['lifecycle', 'actions', '--json'],
-      project,
-      env
-    )
+    const lifecycle = await runRetiredV17Openspec(['lifecycle', 'actions', '--json'], project, env)
     expect(lifecycle.exitCode).not.toBe(0)
     expect(`${lifecycle.stdout}${lifecycle.stderr}`).toMatch(/unknown command/i)
   }, 60_000)
@@ -126,8 +122,6 @@ describe('pinned OpenSpec 1.17 boundary fixtures', () => {
     ])
     // The 2.3 installer lock, which records the shared global install, does not exist here.
     const { access } = await import('node:fs/promises')
-    await expect(
-      access(join(env.HOME ?? '', '.agents', '.skill-lock.json'))
-    ).rejects.toThrow()
+    await expect(access(join(env.HOME ?? '', '.agents', '.skill-lock.json'))).rejects.toThrow()
   }, 60_000)
 })

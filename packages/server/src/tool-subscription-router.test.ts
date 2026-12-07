@@ -43,7 +43,6 @@ import {
   clearCache,
   CliContextSchema,
   CliDoctorSchema,
-  loadOpenSpecAgentCommandContents,
   parseCliCommandResult,
   type AIToolOption,
   type CliCommandResult,
@@ -411,7 +410,9 @@ describe('public tool subscriptions', { timeout: SERVER_FIXTURE_TEST_TIMEOUT_MS 
           detectedCommandCount: 1,
         })
         // The leftover reads as unexpected current-path content, never as a satisfied expectation.
-        expect(findToolState(withLeftover, 'claude')?.unexpectedCommandWorkflows).toEqual(['update'])
+        expect(findToolState(withLeftover, 'claude')?.unexpectedCommandWorkflows).toEqual([
+          'update',
+        ])
 
         const removedStart = emissions.length
         await rm(legacyUpdate)
