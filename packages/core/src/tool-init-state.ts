@@ -46,6 +46,7 @@ import {
   type AgentProjectCleanup,
   type ToolConfig,
 } from './agent-delivery-registry.js'
+import { parseOpenSpecCliVersion } from './openspec-compat.js'
 import {
   OPSX_ALL_WORKFLOWS,
   OPSX_WORKFLOW_TO_SKILL_DIR as TOOL_WORKFLOW_TO_SKILL_DIR,
@@ -457,6 +458,43 @@ function extractGeneratedByVersion(content: string | null): string | null {
   return content.match(/^\s*generatedBy:\s*["']?([^"'\n]+)["']?\s*$/m)?.[1]?.trim() ?? null
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/**
+ * Generator provenance recorded by the 2.x skills installer.
+ *
+ * 2.0 stopped stamping `generatedBy` into SKILL.md and instead records the release tag in the
+ * `skills` package's lock file — the same provenance `npx skills` uses for its own bookkeeping.
+ * Reading the frontmatter alone therefore reports every real 2.3.0 install as unprovenanced,
+ * which the readiness rule turns into a false `stale-version` issue.
+ *
+ * The lock is shared state, not a per-tool fact: upstream writes it once for the whole
+ * `~/.agents/skills` install. `XDG_STATE_HOME` relocates it exactly as upstream resolves it.
+ */
+async function readSkillsLockProvenance(): Promise<string | null> {
+  const stateHome = process.env.XDG_STATE_HOME
+  const lockPath = stateHome
+    ? resolve(stateHome, 'skills', '.skill-lock.json')
+    : resolve(resolveAgentHome(), '.agents', '.skill-lock.json')
+  const raw = await reactiveReadFile(lockPath)
+  if (raw === null) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!isRecord(parsed) || !isRecord(parsed.skills)) return null
+    for (const entry of Object.values(parsed.skills)) {
+      if (!isRecord(entry) || typeof entry.ref !== 'string') continue
+      // Upstream records `ref: v<version>`; the CLI version parser wants the bare version.
+      const ref = entry.ref.trim().replace(/^v/, '')
+      if (parseOpenSpecCliVersion(ref)) return ref
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
 async function readGeneratedByVersion(
   entries: readonly ArtifactEntry[],
   existingPaths: ReadonlySet<string>
@@ -683,6 +721,8 @@ async function projectToolInitStates(
   const desiredWorkflowSet = new Set(desiredWorkflows)
   const projectRootEntries = await readArtifactDirectory(projectDir)
   const keepsOwnSkills = options.projectKeepsOwnSkills ?? (await projectKeepsOwnSkills(projectDir))
+  // One shared install, one lock: read it once for every shared-global tool instead of per tool.
+  const sharedSkillsProvenance = await readSkillsLockProvenance()
 
   const officialRegistry = options.registry ?? AI_TOOLS
   return Promise.all(
@@ -730,6 +770,22 @@ async function projectToolInitStates(
             ? resolveSharedGlobalSkillsDir()
             : resolve(projectDir, skillsScope.skillsDir, 'skills')
       const skillArtifacts = getSkillArtifactsFromInventory(inventoryRoot)
+      /**
+       * Where this tool actually reads its skills.
+       *
+       * A shared-global tool that owns a folder (`.claude`, `.cursor`, …) reads its own
+       * `skills/` tree, which 2.3 fills with links to the canonical copy — or plain copies
+       * where links cannot be made. The canonical tree in `~/.agents/skills` is not that
+       * tool's delivery, so counting it alone would report a broken link tree as fully
+       * installed. A universal tool (`.agents`) reads the canonical tree directly.
+       */
+      const deliveryRoot =
+        skillsScope.kind === 'shared-global' &&
+        tool.skillsDir &&
+        tool.skillsDir !== SHARED_GLOBAL_SKILLS_ROOT
+          ? resolveGlobalSkillsInventoryDir(tool.skillsDir)
+          : inventoryRoot
+      const deliveredSkillArtifacts = getSkillArtifactsFromInventory(deliveryRoot)
       // Legacy command files can only exist in a project, and only from a pre-2.0 run; a
       // global-scope entry has no project folder of its own to inspect.
       const shouldInspectCommands = skillsScope.kind === 'project'
@@ -742,13 +798,13 @@ async function projectToolInitStates(
               skillArtifacts,
               projectRootEntries
             )
-          : await getExistingInventorySkillPaths(inventoryRoot, skillArtifacts)
+          : await getExistingInventorySkillPaths(deliveryRoot, deliveredSkillArtifacts)
       const existingCommandPaths = shouldInspectCommands
         ? await getExistingCommandPaths(commandArtifacts)
         : new Set<string>()
 
       const expectedSkillArtifacts = shouldGenerateSkills
-        ? skillArtifacts.filter((entry) => desiredWorkflowSet.has(entry.workflow))
+        ? deliveredSkillArtifacts.filter((entry) => desiredWorkflowSet.has(entry.workflow))
         : []
       const expectedCommandArtifacts = shouldGenerateCommands
         ? commandArtifacts.filter((entry) => desiredWorkflowSet.has(entry.workflow))
@@ -762,7 +818,7 @@ async function projectToolInitStates(
         existingCommandPaths
       )
       const unexpectedSkillWorkflows = collectUnexpectedWorkflows(
-        skillArtifacts,
+        deliveredSkillArtifacts,
         shouldGenerateSkills ? desiredWorkflowSet : new Set<ToolWorkflowId>(),
         existingSkillPaths
       )
@@ -771,7 +827,10 @@ async function projectToolInitStates(
         shouldGenerateCommands ? desiredWorkflowSet : new Set<ToolWorkflowId>(),
         existingCommandPaths
       )
-      const installedSkillWorkflows = collectExistingWorkflows(skillArtifacts, existingSkillPaths)
+      const installedSkillWorkflows = collectExistingWorkflows(
+        deliveredSkillArtifacts,
+        existingSkillPaths
+      )
       const installedCommandWorkflows = collectExistingWorkflows(
         commandArtifacts,
         existingCommandPaths
@@ -780,7 +839,13 @@ async function projectToolInitStates(
       const migrationEvidence = await collectMigrationEvidence(projectDir, tool, projectRootEntries)
       const cleanup = await collectCleanup(projectDir, tool, projectRootEntries)
       const skillGeneratedByVersion =
-        (await readGeneratedByVersion(skillArtifacts, existingSkillPaths)) ??
+        (await readGeneratedByVersion(deliveredSkillArtifacts, existingSkillPaths)) ??
+        // 2.x global skills are not stamped in SKILL.md; their provenance is the installer lock.
+        // Applying it only when something is actually delivered keeps an uninstalled tool
+        // unprovenanced rather than inheriting another tool's install.
+        (skillsScope.kind === 'shared-global' && installedSkillWorkflows.length > 0
+          ? sharedSkillsProvenance
+          : null) ??
         (migrationEvidence
           ? await readGeneratedByVersion(
               migrationEvidence.skillArtifacts,

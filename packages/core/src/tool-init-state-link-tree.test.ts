@@ -1,0 +1,168 @@
+/**
+ * Orthogonal intents (created 2026-12-07 Asia/Shanghai):
+ * 1. Prove a shared-global tool's delivery is its own `skills/` tree, not the canonical
+ *    `~/.agents/skills` copy: a broken link tree must read as 0/2, never 2/2.
+ * 2. Prove a universal `.agents` tool reads the canonical tree directly, so the same
+ *    on-disk state answers a different, correct result for it.
+ * 3. Prove the project scope still reads the project tree.
+ * 4. Prove plain copies satisfy delivery, because 2.3 falls back to copying where links
+ *    cannot be made — the projection must not insist on a symlink.
+ *
+ * Each scene builds its own HOME: the reactive reader caches a missing directory, and this
+ * fixture reads disk state per scene rather than one path across two states.
+ *
+ * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
+ * 2026-12-07 (target/openspec-cli-2): CP3 link-tree fixture.
+ */
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
+import { getToolInitStates } from './tool-init-state.js'
+import type { ToolConfig } from './tool-config.js'
+
+const CLAUDE: ToolConfig = {
+  name: 'Claude Code',
+  value: 'claude',
+  available: true,
+  skillsDir: '.claude',
+  capability: 'skills-invocable',
+  command: null,
+}
+
+const SHARED_AGENTS: ToolConfig = {
+  name: 'Shared .agents skills',
+  value: 'agents',
+  available: true,
+  skillsDir: '.agents',
+  capability: 'skills-invocable',
+  command: null,
+}
+
+/** The two workflows this fixture commissions, so the counts stay readable. */
+const WORKFLOWS = ['apply', 'explore'] as const
+
+const roots: string[] = []
+const previousHome = process.env.HOME
+const previousUserProfile = process.env.USERPROFILE
+
+afterEach(async () => {
+  if (previousHome === undefined) delete process.env.HOME
+  else process.env.HOME = previousHome
+  if (previousUserProfile === undefined) delete process.env.USERPROFILE
+  else process.env.USERPROFILE = previousUserProfile
+  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true })
+})
+
+interface Scene {
+  home: string
+  projectDir: string
+}
+
+async function scene(name: string): Promise<Scene> {
+  const root = await mkdtemp(join(tmpdir(), `osui-linktree-${name}-`))
+  roots.push(root)
+  const home = join(root, 'home')
+  const projectDir = join(root, 'project')
+  await mkdir(home, { recursive: true })
+  await mkdir(join(projectDir, 'openspec'), { recursive: true })
+  process.env.HOME = home
+  delete process.env.USERPROFILE
+  return { home, projectDir }
+}
+
+async function writeSkill(base: string, skillDir: string) {
+  const dir = join(base, skillDir)
+  await mkdir(dir, { recursive: true })
+  // 2.3.0 writes no `generatedBy` frontmatter (measured on the pinned binary); provenance
+  // lives in the installer lock, so this fixture models the skill file exactly as upstream does.
+  await writeFile(join(dir, 'SKILL.md'), `---\nname: ${skillDir}\n---\n# ${skillDir}\n`)
+}
+
+/** The lock the 2.x skills installer writes beside the shared tree. */
+async function writeSkillsLock(home: string, version: string, skillDirs: readonly string[]) {
+  const skills = Object.fromEntries(
+    skillDirs.map((name) => [
+      name,
+      {
+        source: 'Fission-AI/OpenSpec',
+        sourceType: 'github',
+        sourceUrl: 'https://github.com/Fission-AI/OpenSpec.git',
+        ref: `v${version}`,
+        skillPath: `skills/${name}/SKILL.md`,
+        skillFolderHash: '0'.repeat(40),
+        installedAt: '2026-12-07T00:00:00.000Z',
+        updatedAt: '2026-12-07T00:00:00.000Z',
+      },
+    ])
+  )
+  await writeFile(
+    join(home, '.agents', '.skill-lock.json'),
+    JSON.stringify({ version: 3, skills, dismissed: {} }, null, 2)
+  )
+}
+
+async function project(
+  projectDir: string,
+  registry: readonly ToolConfig[],
+  projectKeepsOwnSkills?: boolean
+) {
+  const states = await getToolInitStates(projectDir, {
+    delivery: 'skills',
+    workflows: [...WORKFLOWS],
+    ...(projectKeepsOwnSkills === undefined ? {} : { projectKeepsOwnSkills }),
+    registry,
+  })
+  return new Map(states.map((state) => [state.toolId, state]))
+}
+
+describe('OpenSpec 2.3 skills delivery root', () => {
+  it('counts a tool folder tool by its own skills tree, not the canonical copy', async () => {
+    const { home, projectDir } = await scene('canonical-only')
+    // Complete canonical copy; the tool's own tree does not exist.
+    await writeSkill(join(home, '.agents', 'skills'), 'openspec-apply-change')
+    await writeSkill(join(home, '.agents', 'skills'), 'openspec-explore')
+    await writeSkillsLock(home, '2.3.0', ['openspec-apply-change', 'openspec-explore'])
+
+    const states = await project(projectDir, [CLAUDE, SHARED_AGENTS])
+    const claude = states.get('claude')
+    expect(claude?.skillsScope).toEqual({ kind: 'shared-global', sharedSkillsRoot: '.agents' })
+    expect(claude?.expectedSkillCount).toBe(2)
+    expect(claude?.presentExpectedSkillCount).toBe(0)
+    expect([...(claude?.missingSkillWorkflows ?? [])].sort()).toEqual(['apply', 'explore'])
+    // No delivery means no generator provenance to claim, whatever the canonical copy says.
+    expect(claude?.generatedByVersion).toBeNull()
+
+    // A universal tool reads the canonical tree directly, so the same disk state is complete.
+    const agents = states.get('agents')
+    expect(agents?.presentExpectedSkillCount).toBe(2)
+    expect(agents?.missingSkillWorkflows).toEqual([])
+    // The lock is the provenance for a shared-global delivery.
+    expect(agents?.generatedByVersion).toBe('2.3.0')
+  })
+
+  it('accepts a copied (non-symlink) tool tree as delivery', async () => {
+    const { home, projectDir } = await scene('copied')
+    await writeSkill(join(home, '.agents', 'skills'), 'openspec-apply-change')
+    await writeSkill(join(home, '.agents', 'skills'), 'openspec-explore')
+    await writeSkillsLock(home, '2.3.0', ['openspec-apply-change', 'openspec-explore'])
+    // Real directories rather than links: the documented fallback when linking fails.
+    await writeSkill(join(home, '.claude', 'skills'), 'openspec-apply-change')
+    await writeSkill(join(home, '.claude', 'skills'), 'openspec-explore')
+
+    const claude = (await project(projectDir, [CLAUDE])).get('claude')
+    expect(claude?.presentExpectedSkillCount).toBe(2)
+    expect(claude?.missingSkillWorkflows).toEqual([])
+    expect(claude?.generatedByVersion).toBe('2.3.0')
+  })
+
+  it('keeps reading the project tree when the project opts out of the shared copy', async () => {
+    const { projectDir } = await scene('project-scope')
+    await writeSkill(join(projectDir, '.claude', 'skills'), 'openspec-apply-change')
+
+    const claude = (await project(projectDir, [CLAUDE], true)).get('claude')
+    expect(claude?.skillsScope).toEqual({ kind: 'project', skillsDir: '.claude' })
+    expect(claude?.presentExpectedSkillCount).toBe(1)
+    expect([...(claude?.missingSkillWorkflows ?? [])].sort()).toEqual(['explore'])
+  })
+})
