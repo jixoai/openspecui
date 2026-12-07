@@ -70,7 +70,10 @@ Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
 
 ## CP6 — Truth surfaces and delivery
 
-- [ ] Living-spec deltas validate strict with every carried-forward scenario intact.
-- [ ] READMEs/AGENTS state 2.3; changeset is major.
+- [x] Delta specs validate strict (`Change 'update-openspec-cli-2' is valid`). After archive,
+      `validate --specs` reports 20/20 passed; `--strict` still reports the pre-existing
+      placeholder-Purpose warnings already present on the merged base (12 legacy specs, the three
+      touched ones included), which a delta cannot replace.
+- [x] READMEs/AGENTS state 2.3; changeset is major.
 - [ ] Full gates green; PR merged with `mergedAt`; archive applied; release 23.0.0 with four facts and an
       unchanged gitlink.
