@@ -14,10 +14,11 @@
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
  * 2026-12-07 (target/openspec-cli-2): CP3 link-tree fixture.
  */
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { cleanupTempDir, waitForWatcherSettlement } from './__tests__/test-utils.js'
 import { ReactiveContext, ReactiveObservationEnvironment } from './reactive-fs/index.js'
 import type { ToolConfig } from './tool-config.js'
 import { getDetectedProjectTools } from './tool-config.js'
@@ -64,7 +65,7 @@ afterEach(async () => {
   else process.env.HOME = previousHome
   if (previousUserProfile === undefined) delete process.env.USERPROFILE
   else process.env.USERPROFILE = previousUserProfile
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true })
+  for (const root of roots.splice(0)) await cleanupTempDir(root)
 })
 
 interface Scene {
@@ -225,6 +226,7 @@ describe('OpenSpec 2.3 skills delivery root', () => {
 
       // Nothing was observed under `~/.agents` beyond a negative read; the retained projection
       // must still learn about a skill installed afterwards.
+      await waitForWatcherSettlement()
       await writeSkill(join(home, '.agents', 'skills'), 'openspec-apply-change')
 
       const deadline = Date.now() + 15_000
