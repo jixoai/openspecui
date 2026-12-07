@@ -30,6 +30,7 @@
  * Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。"
  *   — rotate the mirrored CLI target series to 1.16 (update-openspec-cli-16-line Slice 1).
  * 2026-11-11 (update-openspec-cli-17): rotate the mirrored CLI target series to 1.17
+ * 2026-12-07 (target/openspec-cli-2): rotate the mirror to 2.3 (OpenSpecUI 23).
  *   (update-openspec-cli-17 Slice 1); fallback probes keep resolving the admitted series.
  */
 import { execFile, spawn } from 'node:child_process'
@@ -46,8 +47,8 @@ const SHELL_RESOLVE_TIMEOUT_MS = 5_000
 
 // Mirror of packages/core OPENSPEC_CLI_TARGET_SERIES: fallback probes must resolve the series
 // the release line admits, never an unversioned @latest the gate can block.
-// Keep in sync with packages/core/src/openspec-compat.ts (OpenSpecUI 17 -> 1.17).
-const OPENSPEC_CLI_TARGET_SERIES = '1.17'
+// Keep in sync with packages/core/src/openspec-compat.ts (OpenSpecUI 23 -> 2.3).
+const OPENSPEC_CLI_TARGET_SERIES = '2.3'
 const OPENSPEC_CLI_FALLBACK_SPEC = `@fission-ai/openspec@${OPENSPEC_CLI_TARGET_SERIES}`
 
 const PACKAGE_MANAGER_RUNNERS = [
