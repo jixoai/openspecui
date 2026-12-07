@@ -148,13 +148,13 @@ without any config key (because `eve` cannot be delivered globally). Reading onl
 
 End-to-end checks on the pinned binary, each against a real `init` with an isolated `HOME`:
 
-| tool         | scope                                   | projected |
-| ------------ | --------------------------------------- | --------- |
-| `claude`     | dedicated global `~/.claude/skills`      | 6/6, gen 2.3.0, initialized |
-| `cursor`     | shared global `~/.agents/skills`         | 6/6, gen 2.3.0, initialized |
-| `eve`        | project `agent`                          | 6/6, initialized |
-| `promptscript` | project `.agents`                      | 6/6, initialized |
-| `agents` (in a project-scope project) | project `.agents` | 6/6, initialized |
+| tool                                  | scope                               | projected                   |
+| ------------------------------------- | ----------------------------------- | --------------------------- |
+| `claude`                              | dedicated global `~/.claude/skills` | 6/6, gen 2.3.0, initialized |
+| `cursor`                              | shared global `~/.agents/skills`    | 6/6, gen 2.3.0, initialized |
+| `eve`                                 | project `agent`                     | 6/6, initialized            |
+| `promptscript`                        | project `.agents`                   | 6/6, initialized            |
+| `agents` (in a project-scope project) | project `.agents`                   | 6/6, initialized            |
 
 ### P4 — parity (verified by probe), with two exceptions that are NOT parity
 
@@ -193,19 +193,19 @@ series prefix.
 
 ## Owner map (for review)
 
-| Upstream surface                    | Local production owner                             | Touched?                               |
-| ----------------------------------- | -------------------------------------------------- | -------------------------------------- |
-| `lifecycle` / `actions` command     | `packages/core/src/cli-contracts/*` (new decode)   | **yes — new typed contract**           |
-| `instructions ... lifecycle` field  | `cli-contracts/workflow.ts`                        | **yes — optional member**              |
-| global skills layout                | `agent-delivery-registry.ts`, `tool-init-state.ts` | **yes — model rewrite**                |
-| `delivery` retirement               | `packages/web/src/routes/config-agents.tsx`        | **yes — control demoted to evidence**  |
-| per-tool link tree                  | `packages/core/src/tool-init-state.ts`             | **yes — tool tree is the delivery root** |
+| Upstream surface                    | Local production owner                             | Touched?                                    |
+| ----------------------------------- | -------------------------------------------------- | ------------------------------------------- |
+| `lifecycle` / `actions` command     | `packages/core/src/cli-contracts/*` (new decode)   | **yes — new typed contract**                |
+| `instructions ... lifecycle` field  | `cli-contracts/workflow.ts`                        | **yes — optional member**                   |
+| global skills layout                | `agent-delivery-registry.ts`, `tool-init-state.ts` | **yes — model rewrite**                     |
+| `delivery` retirement               | `packages/web/src/routes/config-agents.tsx`        | **yes — control demoted to evidence**       |
+| per-tool link tree                  | `packages/core/src/tool-init-state.ts`             | **yes — tool tree is the delivery root**    |
 | skills installer lock provenance    | `packages/core/src/tool-init-state.ts`             | **yes — `generatedBy` frontmatter retired** |
-| amazon-q retirement                 | `agent-delivery-registry.ts`                       | **yes — 49 tools + retired set**       |
-| `skillsScope: project`              | `tool-init-state.ts`                               | **yes — two-scope projection**         |
-| validate/list/doctor/context/status | `cli-contracts/*`                                  | no (shapes proven identical)           |
-| `update --dry-run` plan             | `cli-contracts/workflow.ts`                        | no (shape proven identical)            |
-| command-generation adapters         | `agent-delivery-registry.ts`                       | no (upstream no longer emits commands) |
+| amazon-q retirement                 | `agent-delivery-registry.ts`                       | **yes — 49 tools + retired set**            |
+| `skillsScope: project`              | `tool-init-state.ts`                               | **yes — two-scope projection**              |
+| validate/list/doctor/context/status | `cli-contracts/*`                                  | no (shapes proven identical)                |
+| `update --dry-run` plan             | `cli-contracts/workflow.ts`                        | no (shape proven identical)                 |
+| command-generation adapters         | `agent-delivery-registry.ts`                       | no (upstream no longer emits commands)      |
 
 ## Release gate
 
