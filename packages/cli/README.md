@@ -11,21 +11,22 @@ Original request (2026-09-12): "Openspec 1.13.0 释放了，你更新一下，�
 Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关 issue"
 2026-10-25 (target-openspec-cli-15-line Slice 4): package README re-scoped to the v15 release line per the release README law.
 2026-11-11 (update-openspec-cli-17): package README re-scoped to the v17 release line per the release README law.
+2026-12-05 (update-openspec-cli-2): package README re-scoped to the v23 release line per the release README law.
 -->
 
 # OpenSpecUI
 
 A visual interface for [OpenSpec](https://openspec.dev) — the visual projection and operator for spec-driven development with AI agents.
 
-OpenSpecUI 17 gives OpenSpec projects a reactive dashboard, an objective change workflow, a config workbench, real terminals, and static export — while the OpenSpec CLI stays the source of truth for every workflow fact.
+OpenSpecUI 23 gives OpenSpec projects a reactive dashboard, an objective change workflow, a config workbench, real terminals, and static export — while the OpenSpec CLI stays the source of truth for every workflow fact.
 
 ## Requirements
 
-- **OpenSpec CLI**: `>=1.17.0 <1.18.0` — the stable 1.17 line is current and recommended (single-series window). Older lines (including the 1.16.x OpenSpecUI 16 window), prereleases, and `>=1.18.0` are blocked by default.
+- **OpenSpec CLI**: `>=2.3.0 <2.4.0` — the stable 2.3 line is current and recommended (single-series window). Older lines (including the whole 1.x history), prereleases, and `>=2.4.0` are blocked by default.
 - **Node.js**: `>= 22.12.0` (the upstream npm package's floor; the standalone binary does not use Node)
 
 ```bash
-npm install -g @fission-ai/openspec@1.17
+npm install -g @fission-ai/openspec@2.3
 ```
 
 ## Quick start
@@ -90,7 +91,7 @@ URL-valued App mode is not supported: the daemon always serves the App shell bun
 - **Change evidence** — MODIFIED deltas can present the CLI's own requirement diff and warning evidence (`show --diff`) beside the local delta projection, validation findings reports (`validate --report findings`) with informational merge-conflict findings, `status` advisory warnings as a collapsed direct-plane summary row, Apply task `sourcePath`/`line` source locations, spec requirement/scenario names from `show --type spec`, and per-entry `archived` inventory facts from `list --archived`/`--all`
 - **Dashboard** — active changes with CLI-owned applying progress and a curated Code Git snapshot
 - **Config workbench** — route-backed owners for project binding, active root, environment globals, and schemas, plus an adaptive setup guide and `init --language` on the admitted CLI line
-- **Agent delivery** — the CLI-owned registry projects per-version agent commands and skills across fifty tools on the 1.15 series with every 1.14 physical fact carried forward (no new tools upstream this line), SourceCraft Code Assistant (from 1.12, `.codeassistant`), Zed, and the Antigravity `.agent` → `.agents` migration
+- **Agent delivery** — the CLI-owned registry projects 87 tools on the 2.3 line (49 registry-declared plus 38 from the upstream installer catalog); skills come from one global install (the shared `~/.agents/skills` tree for universal tools, each other tool's own catalogued folder), command files no longer exist as a delivery target, `delivery` is a retired key shown as evidence, Amazon Q Developer is retired in favour of Kiro, and generator provenance is read from `~/.agents/.skill-lock.json`
 - **Terminals** — multi-tab PTY sessions (xterm and ghostty-web) with direct agent send
 - **Git view** — commits, patches, and worktrees with explicit code/planning scope
 - **Search** — reactive in live mode, worker-backed in static exports

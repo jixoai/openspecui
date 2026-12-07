@@ -55,7 +55,7 @@ import { resolvePnpmInvocation } from './lib/pnpm-invocation.mjs'
 
 const REPOSITORY_ROOT = process.cwd()
 const REFERENCE_PATH = resolve(REPOSITORY_ROOT, 'references/openspec')
-const EXPECTED_COMMIT = '579fcac57ae00c2dff38f971b6d88b6f1f098b8a'
+const EXPECTED_COMMIT = '1cd87c4e811dbfe6f3bd380fe111aafa2fee017e'
 const CLI_DIST_PATH = resolve(REFERENCE_PATH, 'dist/cli/index.js')
 
 function run(command, args, options = {}) {

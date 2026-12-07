@@ -320,6 +320,41 @@ export const CliArtifactInstructionsSchema = z.union([
   CliDiagnosticFailureSchema,
 ])
 
+/**
+ * One lifecycle action resolved for one workflow hook (`openspec lifecycle actions --json`).
+ *
+ * This is the **resolved projection**, not the authored config: upstream puts `mode` on the
+ * trigger and allows only `instructions|title|description` on the action, then answers this shape
+ * with `mode` moved onto the action. `description` is present only when the project authored it.
+ */
+export const CliLifecycleActionSchema = z
+  .object({
+    id: z.string(),
+    mode: z.enum(['suggest', 'auto']),
+    title: z.string(),
+    description: z.string().optional(),
+    instructions: z.string(),
+  })
+  .passthrough()
+
+/**
+ * The `lifecycle` member on `instructions apply|archive --json`.
+ *
+ * Measured on 2.3.0: the member groups resolved actions by operation phase (`before`,
+ * `completed`) and adds CLI-authored `handling` text. Custom hooks (`custom.*`) are addressable
+ * through `lifecycle actions --at` but never appear here, and a phase with no actions is absent
+ * rather than an empty array.
+ */
+export const CliInstructionLifecycleSchema = z
+  .object({
+    before: z.array(CliLifecycleActionSchema).optional(),
+    completed: z.array(CliLifecycleActionSchema).optional(),
+    handling: z.string(),
+  })
+  .passthrough()
+
+export type CliInstructionLifecycle = z.infer<typeof CliInstructionLifecycleSchema>
+
 const CliApplyTaskSchema = z
   .object({
     id: z.string(),
@@ -366,6 +401,9 @@ export const CliApplyInstructionsSuccessSchema = z
     references: z.array(CliReferenceIndexEntrySchema).optional(),
     context: z.string().optional(),
     operationGuidance: z.array(z.string()).optional(),
+    // OpenSpec 2.3: resolved lifecycle actions for this operation. Evidence only — it never
+    // gates apply state or progress, and it is absent when nothing is configured.
+    lifecycle: CliInstructionLifecycleSchema.optional(),
     root: CliRootSchema,
   })
   .passthrough()
@@ -382,6 +420,8 @@ export const CliArchiveInstructionsSuccessSchema = z
     changeName: z.string(),
     context: z.string().optional(),
     operationGuidance: z.array(z.string()).optional(),
+    // OpenSpec 2.3: same resolved-action evidence as Apply, scoped to archive hooks.
+    lifecycle: CliInstructionLifecycleSchema.optional(),
     root: CliRootSchema,
   })
   .passthrough()
@@ -414,7 +454,10 @@ const CliValidationTotalsSchema = z
 export const CliValidateItemSchema = z
   .object({
     id: z.string(),
-    type: z.enum(['change', 'spec']),
+    // OpenSpec 2.3 adds a `config` item (its id names the checked block, e.g. `lifecycle`) and
+    // a matching `summary.byType.config` bucket. Closing this enum to change|spec made a real
+    // 2.3.0 payload fail to decode, which surfaces as "no evidence" rather than an error.
+    type: z.enum(['change', 'spec', 'config']),
     valid: z.boolean(),
     issues: z.array(CliValidationIssueSchema),
     durationMs: z.number(),
@@ -621,10 +664,82 @@ export const CliUpdatePlanChangeSchema = z
   })
   .passthrough()
 
-/** One non-interactive-consent advisory from the dry-run plan (closed two-code enum). */
+/** One hook and the actions attached to it, in authored trigger order. */
+export const CliLifecycleHookSchema = z
+  .object({
+    hook: z.string(),
+    actions: z.array(CliLifecycleActionSchema),
+  })
+  .passthrough()
+
+/**
+ * The `lifecycle actions --json` document: every configured hook with its resolved actions.
+ *
+ * A project without a `lifecycle:` block answers `hooks: []`; a broken or unknown value answers the
+ * shared diagnostic envelope instead, so this union is what callers discriminate.
+ */
+export const CliLifecycleActionsSchema = z
+  .object({
+    root: CliRootSchema.optional(),
+    hooks: z.array(CliLifecycleHookSchema),
+  })
+  .passthrough()
+
+/** The `--at <hook>` variant: the one hook's resolved actions. */
+export const CliLifecycleHookActionsSchema = z
+  .object({
+    hook: z.string(),
+    root: CliRootSchema.optional(),
+    actions: z.array(CliLifecycleActionSchema),
+  })
+  .passthrough()
+
+/** Typed lifecycle answer, or the shared failure envelope (invalid config / invalid hook). */
+export const CliLifecycleActionsResultSchema = z.union([
+  CliLifecycleActionsSchema,
+  CliLifecycleHookActionsSchema,
+  CliDiagnosticFailureSchema,
+])
+
+export type CliLifecycleActionsResult = z.infer<typeof CliLifecycleActionsResultSchema>
+
+/**
+ * Whether a lifecycle result is the hook list rather than a failure envelope.
+ *
+ * `CliDiagnosticFailureSchema` is passthrough, so a failure envelope may legally carry unknown keys;
+ * discriminating on key presence alone is not enough, hence the explicit `hooks` array check.
+ */
+export function isCliLifecycleActions(
+  result: unknown
+): result is z.infer<typeof CliLifecycleActionsSchema> {
+  if (typeof result !== 'object' || result === null) return false
+  const hooks = (result as { hooks?: unknown }).hooks
+  return Array.isArray(hooks)
+}
+
+/**
+ * The failure codes this transport can answer. Both are exit-1 typed failures that wrap the hook
+ * when `--at` was supplied; neither is ever a synthesized empty list.
+ */
+export const CliLifecycleFailureCodes = {
+  invalidConfig: 'invalid_lifecycle_config',
+  invalidHook: 'invalid_lifecycle_hook',
+} as const
+
+/** One non-interactive-consent advisory from the dry-run plan. */
 export const CliUpdatePlanNoteSchema = z
   .object({
-    code: z.enum(['legacy-tool-directories', 'legacy-artifacts']),
+    // OpenSpec 2.3 widens this from two codes to six: the artifact reconcile reports what it did
+    // with skills (edited/global/removed/left-alone) as notes. A closed two-value enum dropped those
+    // plans the same silent way a failed decode always does.
+    code: z.enum([
+      'legacy-tool-directories',
+      'legacy-artifacts',
+      'edited-skills',
+      'global-skills',
+      'removed-skills',
+      'left-alone-skills',
+    ]),
     message: z.string(),
   })
   .passthrough()

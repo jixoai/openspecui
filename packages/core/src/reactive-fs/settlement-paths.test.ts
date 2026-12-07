@@ -15,6 +15,8 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the positive generatedBy sample rotates to the admitted
  *   1.17.0 line; identity literals rotate, no projection change.
+ * 2026-12-07 (target/openspec-cli-2): the fixture becomes a project-scope 2.3 install (marker,
+ *   no generatedBy stamp); the retained-convergence law is unchanged.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -100,10 +102,14 @@ describe('settlePaths: one-shot freshness without orphaning', () => {
       })
       expect(oneShot.find((entry) => entry.toolId === 'claude')?.status).toBe('uninitialized')
 
+      // Project-scope 2.3 install: the marker makes the project tree the delivery root, and the
+      // skill carries no `generatedBy` stamp (2.3 writes none).
+      await mkdir(join(tempDir, '.agents', 'skills'), { recursive: true })
+      await writeFile(join(tempDir, '.agents', 'skills', '.openspec-target'), 'claude\n', 'utf8')
       await mkdir(join(tempDir, '.claude', 'skills', 'openspec-explore'), { recursive: true })
       await writeFile(
         join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
-        '---\nmetadata:\n  generatedBy: "1.17.0"\n---\n',
+        '---\nname: openspec-explore\n---\n',
         'utf8'
       )
 

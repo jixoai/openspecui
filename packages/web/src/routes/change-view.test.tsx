@@ -29,6 +29,8 @@
  *   1.16.0 per the v16 window.
  * 2026-11-11 (update-openspec-cli-17): the admitted-session fixture sample rotates to 1.17.0
  *   per the v17 window.
+ * 2026-12-07 (target/openspec-cli-2): the admitted-session fixture sample rotates to 2.3.0 per
+ *   the v23 window (>=2.3.0 <2.4.0).
  */
 import type { RootActionState } from '@/lib/use-root-action-state'
 import type { ChangeStatus } from '@openspecui/core'
@@ -1044,10 +1046,10 @@ describe('ChangeView', () => {
         launchProject: { path: '/tmp/project' },
         planningRoot: { path: '/tmp/project', source: 'nearest', healthy: true, status: [] },
         storeId: null,
-        // Admitted-line CLI for the v17 window (>=1.17.0 <1.18.0): the diff-evidence
+        // Admitted-line CLI for the v23 window (>=2.3.0 <2.4.0): the diff-evidence
         // capability gate only fetches on the admitted series, so a retired 1.13 fixture
         // would leave the transport untouched and time out this test.
-        cli: { available: true, version: '1.17.0' },
+        cli: { available: true, version: '2.3.0' },
       },
     })
     statusMock.mockReturnValue({

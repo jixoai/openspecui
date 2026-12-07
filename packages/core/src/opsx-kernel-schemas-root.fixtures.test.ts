@@ -45,18 +45,20 @@
  *   imports, the local PINNED_BINS key and its version type move to the pinned 1.17.0
  *   executable (openspec-cli-117) through the v17 helper; the 1.16.1 bin stays with the
  *   boundary suite.
+ * 2026-12-07 (target/openspec-cli-2): rotates to the admitted 2.3 line (`openspec-cli-2`);
+ *   the 1.17 helper is retained only for the below-admitted boundary suite.
  */
 import { mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV17Version,
-} from './__tests__/official-cli-v17-fixtures.js'
+  type PinnedOpenspecV23Version,
+} from './__tests__/official-cli-v23-fixtures.js'
 import { cleanupTempDir } from './__tests__/test-utils.js'
 import { CliExecutor } from './cli-executor.js'
 import { CliProjectionCommandError } from './cli-projection.js'
@@ -65,8 +67,8 @@ import { OpsxKernel } from './opsx-kernel.js'
 import { RuntimeInvalidationIndex } from './runtime-invalidation.js'
 
 const PINNED_BINS = {
-  '1.17.0': resolve(import.meta.dirname, '../node_modules/openspec-cli-117/bin/openspec.js'),
-} satisfies Record<PinnedOpenspecV17Version, string>
+  '2.3.0': resolve(import.meta.dirname, '../node_modules/openspec-cli-2/bin/openspec.js'),
+} satisfies Record<PinnedOpenspecV23Version, string>
 
 const tempDirs: string[] = []
 
@@ -82,7 +84,7 @@ describe('OpsxKernel schemas selected-Root forwarding', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`forwards the Store selector to schemas on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `kernel-schemas-root-${version.replace(/\./g, '')}`

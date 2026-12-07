@@ -52,7 +52,7 @@ import type { ProjectionWorkSubscription } from './projection-work/index.js'
 
 const REACTIVE_MISSING_PATH_FALLBACK_MS = 1_000
 const cliExecutor = {
-  checkAvailability: async () => ({ available: true, version: '1.17.0' }),
+  checkAvailability: async () => ({ available: true, version: '2.3.0' }),
 }
 const cliCommandAuthority = {
   getCliCommand: async () => ['not-an-importable-openspec-runner'],
@@ -158,18 +158,24 @@ function findToolState(
   return projection.states.find((state) => state.toolId === toolId)
 }
 
+/**
+ * Write one skill the way a project-scope 2.3 install does.
+ *
+ * The project marker makes every tool read the project tree, and the skill file carries no
+ * `generatedBy` stamp — 2.3 stopped writing one. Global installs record provenance in the
+ * installer lock; a project-scope install has none, which must not read as stale.
+ */
 async function writeGeneratedSkill(
   projectDir: string,
   workflow: 'apply' | 'update'
 ): Promise<string> {
   const skillDirectory = workflow === 'apply' ? 'openspec-apply-change' : 'openspec-update-change'
+  const marker = join(projectDir, '.agents', 'skills', '.openspec-target')
+  await mkdir(dirname(marker), { recursive: true })
+  await writeFile(marker, 'claude\n', 'utf8')
   const path = join(projectDir, '.claude', 'skills', skillDirectory, 'SKILL.md')
   await mkdir(dirname(path), { recursive: true })
-  await writeFile(
-    path,
-    `---\nname: ${skillDirectory}\nmetadata:\n  generatedBy: 1.17.0\n---\n`,
-    'utf8'
-  )
+  await writeFile(path, `---\nname: ${skillDirectory}\n---\n`, 'utf8')
   return path
 }
 
@@ -229,7 +235,7 @@ describe('AgentDeliveryProjectionService', () => {
         delivery: 'skills',
         workflows: ['update'],
       })
-      expect(current.registry).toHaveLength(50)
+      expect(current.registry).toHaveLength(87)
       expect(current.registry.find((tool) => tool.value === 'agents')).toMatchObject({
         available: true,
         skillsDir: '.agents',
@@ -312,7 +318,9 @@ describe('AgentDeliveryProjectionService', () => {
       })
       expect(findToolState(current, 'claude')).toMatchObject({
         status: 'initialized',
-        generatedByVersion: '1.17.0',
+        // No stamp, and none is required: 2.3 writes provenance only for global installs.
+        generatedByVersion: null,
+        issues: [],
         installedSkillWorkflows: ['update'],
       })
 
@@ -354,7 +362,7 @@ describe('AgentDeliveryProjectionService', () => {
     try {
       const current = await service.getCurrent()
 
-      expect(current.registry).toHaveLength(50)
+      expect(current.registry).toHaveLength(87)
       expect(findToolState(current, 'claude')?.status).toBe('uninitialized')
       expect(getCliCommand).not.toHaveBeenCalled()
     } finally {
@@ -532,7 +540,7 @@ describe('AgentDeliveryProjectionService', () => {
     }
   })
 
-  it('selects the full inventory for an admitted 1.17 session and matches the Core selector', async () => {
+  it('selects the full inventory for an admitted 2.3 session and matches the Core selector', async () => {
     clearCache()
     const projectDir = await mkdtemp(join(tmpdir(), 'openspecui-agent-delivery-116-'))
     const environment = new EnvironmentAuthorityFixture(
@@ -545,7 +553,7 @@ describe('AgentDeliveryProjectionService', () => {
       observationEnvironment,
       cliExecutor: {
         ...cliExecutor,
-        checkAvailability: async () => ({ available: true, version: '1.17.0' }),
+        checkAvailability: async () => ({ available: true, version: '2.3.0' }),
       },
       cliCommandAuthority,
     })
@@ -558,12 +566,12 @@ describe('AgentDeliveryProjectionService', () => {
       // 1.15.0 adds no upstream tools), and the service projection agrees exactly with the
       // Core series selector over the same detected version (the service strips the
       // selector's internal provenance fields before publishing).
-      const admitted = selectAgentDeliveryRegistry('1.17.0')
+      const admitted = selectAgentDeliveryRegistry('2.3.0')
       expect(admitted.length).toBeGreaterThan(0)
       expect(current.registry.map((tool) => tool.value)).toEqual(admitted.map((tool) => tool.value))
       expect(findToolState(current, 'claude')).toMatchObject({
         status: 'initialized',
-        generatedByVersion: '1.17.0',
+        generatedByVersion: null,
       })
     } finally {
       await service.dispose()

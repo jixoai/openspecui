@@ -1,5 +1,5 @@
 <!--
-Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+Orthogonal intents (updated 2026-12-05 Asia/Shanghai):
 1. 说明当前 OpenSpec 兼容线与项目工作流。
 2. 说明 serve、App daemon、Direct Web 与静态导出命令。
 3. 说明项目 Hooks，同时保持 OpenSpec CLI 的事实权威。
@@ -12,6 +12,7 @@ Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
 原始需求（2026-10-25）："开工" —— OpenSpecUI 15 线，适配 OpenSpec CLI 1.15.x（standalone 发行线）。
 原始需求（2026-11-04）："后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。" —— OpenSpecUI 16 线，适配 OpenSpec CLI 1.16.x。
 原始需求（2026-11-11）："检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" —— OpenSpecUI 17 线，适配 OpenSpec CLI 1.17.x。
+原始需求（2026-12-05）："我们不用做 18.0.0，直接一步到位，做 23.0.0+" / "18 是一个错误的版本号，你要理解我们版本映射关系" —— OpenSpecUI 23 线，适配 OpenSpec CLI 2.3.x（major 编码 CLI 的 major+minor）。
 -->
 
 # OpenSpec UI
@@ -24,7 +25,8 @@ OpenSpecUI 是 OpenSpec 工作流的 Web 界面（动态模式 + 静态导出）
 
 | OpenSpecUI         | OpenSpec CLI 线                                      |
 | ------------------ | ---------------------------------------------------- |
-| `@latest` / `@^17` | 当前 + 已支持：`>=1.17.0 <1.18.0`                    |
+| `@latest` / `@^23` | 当前 + 已支持：`>=2.3.0 <2.4.0`                      |
+| `@^17`（历史）     | 当前 + 已支持：`>=1.17.0 <1.18.0`                    |
 | `@^16`（历史）     | 当前 + 已支持：`>=1.16.0 <1.17.0`                    |
 | `@^15`（历史）     | 当前 + 已支持：`>=1.15.0 <1.16.0`                    |
 | `@^14`（历史）     | 当前 + 已支持：`>=1.14.0 <1.15.0`                    |
@@ -40,9 +42,10 @@ OpenSpecUI 是 OpenSpec 工作流的 Web 界面（动态模式 + 静态导出）
 | `@^2`              | `>=1.2.0 <1.3.0`                                     |
 | `@^1`              | `>=1.0.0 <1.2.0`                                     |
 
-OpenSpecUI 的 major 版本通常跟随 OpenSpec CLI 的 minor 线。OpenSpecUI 17 以单系列线适配 OpenSpec
-CLI 1.17.x：稳定版 1.17.x 是当前推荐线；`1.18` 不做预先承诺——发布后另行验证决定（17.x 扩窗或新
-major）。OpenSpecUI 16 保留为历史 1.16.x 产品线，OpenSpecUI 15 保留为历史 1.15.x 产品线，OpenSpecUI 14 保留为历史 1.14.x 产品线，OpenSpecUI 13 保留为历史 1.13.x 产品线。
+OpenSpecUI 的 major 编码 OpenSpec CLI 的 major 与 minor：`1.7 → 7`、`1.13 → 13`、`1.17 → 17`，
+现在 `2.3 → 23`。OpenSpecUI 23 以单系列线适配 OpenSpec CLI 2.3.x：稳定版 2.3.x 是当前推荐线；
+`2.4` 不做预先承诺——发布后另行验证决定。OpenSpecUI 17 保留为历史 1.17.x 产品线，OpenSpecUI 16
+保留为历史 1.16.x 产品线，OpenSpecUI 15 保留为历史 1.15.x 产品线。
 
 历史文档：
 
@@ -75,25 +78,26 @@ openspecui
 
 ## OpenSpec CLI 兼容性
 
-- OpenSpecUI 17 接受稳定版 OpenSpec CLI `>=1.17.0 <1.18.0`，并推荐 1.17 线。
-- 稳定版 1.17.x 会被识别为当前线；这是单系列窗口。
-- OpenSpec CLI 1.16.x（OpenSpecUI 16 窗口）、更旧的 CLI 线、CLI `>=1.18.0` 以及所有预发布版均不受 OpenSpecUI 17 支持，并会被默认阻断。
-- 上游 npm 包现在要求 Node.js `>=22.12.0`；standalone 二进制不依赖 Node。仓库根为贡献者与 fixture 声明同一下限。
+- OpenSpecUI 23 接受稳定版 OpenSpec CLI `>=2.3.0 <2.4.0`，并推荐 2.3 线。
+- 稳定版 2.3.x 会被识别为当前线；这是单系列窗口。
+- OpenSpec CLI `<2.3.0`（含全部 1.x 历史线与低于本下限的 2.0-2.2 线）、CLI `>=2.4.0` 以及所有预发布版均不受 OpenSpecUI 23 支持，并会被默认阻断。
+- 上游 npm 包现在要求 Node.js `>=22.20.0`；standalone 二进制不依赖 Node。仓库根为贡献者与 fixture 声明同一下限。
 - 若不兼容的 CLI 可执行文件仍然存在，版本不匹配对话框会提供 **Skip version check**。该绕过只在当前页面运行期有效，刷新或重新打开后清除，也不构成兼容性承诺。
 
-OpenSpecUI 15 适配 standalone 发行线：`openspec version --json` 现在可能报告新的 `standalone`
-install scope，OpenSpecUI 将它与四个历史值并列解码，而不是让整个 envelope 解码失败。Agent 交付
-注册表轮换到 1.15 系列，1.14 物理事实全部前向继承（本线 upstream 没有新增或移除工具），pin 生成器
-基线移至 1.15.0。`status` 咨询级 warnings、Apply 就绪指引、校验 findings、批量状态、requirement
-diff 证据与 `init --language` 在已接受的 1.15 线上继续可用。新增的 `update --dry-run`/`--json`
-表面与 `openspec install` 命令在本发布中仍由 CLI 自己拥有；standalone CLI 安装的安装与升级都用
-`openspec install`——它是 standalone 的升级命令，会在原位重装二进制（`openspec update` 仍是项目
-指令文件更新器）。不要自行把安装切换到另一种方式。
+OpenSpecUI 23 适配 2.x 破坏性线。Agent 技能改为一次全局安装：universal 工具读共享的
+`~/.agents/skills`，其余工具读 installer catalog 声明的各自全局目录（项目仍可保留自己的一份）；命令
+文件彻底不再生成，因此 `delivery` 成为退休键——旧配置仍可携带，OpenSpecUI 只把它当证据展示，不再当开关。已接受清单为 87 个工具（49 个注册表声明 + 38 个来自上游
+installer catalog），Amazon Q Developer 退役并由 Kiro 接替。生成来源从 `SKILL.md` 的 `generatedBy`
+标记改为 installer 的 `~/.agents/.skill-lock.json`，OpenSpecUI 读取它，避免刚安装完就被误报为 stale。
+2.3 新增一个命令组 `lifecycle`，其解析后的动作挂在工作流钩子上；OpenSpecUI 将其解码为类型化证据，
+但不用它把关 apply 状态。`update --dry-run`/`--json` 与 `openspec install` 仍由 CLI 自己拥有；
+standalone CLI 的安装与升级都用 `openspec install`（`openspec update` 仍是项目指令文件更新器）。
+不要自行把安装切换到另一种方式。
 
 升级 CLI：
 
 ```bash
-npm install -g @fission-ai/openspec@1.15
+npm install -g @fission-ai/openspec@2.3
 ```
 
 standalone 安装则跟随 CLI 自己的发行命令：

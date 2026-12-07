@@ -112,7 +112,7 @@ async function createFixture() {
   })
   vi.spyOn(server.cliExecutor, 'checkAvailability').mockResolvedValue({
     available: true,
-    version: '1.17.0',
+    version: '2.3.0',
   })
   disposals.push(async () => {
     vi.restoreAllMocks()
@@ -144,7 +144,7 @@ describe('agentIntegrationsRouter', () => {
       .createCaller(fixture.server.createContext())
       .agentIntegrations.get()
 
-    expect(projection.registry).toHaveLength(50)
+    expect(projection.registry).toHaveLength(87)
     expect(projection.policy).toEqual({
       profile: 'core',
       delivery: 'both',
@@ -247,14 +247,15 @@ describe('agentIntegrationsRouter', () => {
       .createCaller(fixture.server.createContext())
       .agentIntegrations.updatePolicy({
         profile: 'custom',
-        delivery: 'skills',
         workflows: ['onboard', 'verify'],
       })
 
     expect(execute).toHaveBeenCalledWith(['config', 'path'])
     expect(JSON.parse(await readFile(fixture.configPath, 'utf8'))).toEqual({
       profile: 'custom',
-      delivery: 'skills',
+      // 2.0 retired the key: the authored value is preserved, never rewritten from a request
+      // that has no control for it.
+      delivery: 'both',
       workflows: ['verify', 'onboard'],
       teamExtension: { owner: 'platform' },
     })
@@ -271,7 +272,7 @@ describe('agentIntegrationsRouter', () => {
     vi.spyOn(fixture.server.agentDeliveryProjectionService, 'getCurrent').mockResolvedValue({
       // The admitted 1.17 fixture must offer the requested tool: explicit Init tools are
       // validated against the projection registry before any CLI spawn.
-      registry: selectAgentDeliveryRegistry('1.17.0'),
+      registry: selectAgentDeliveryRegistry('2.3.0'),
       policy: { profile: 'custom', delivery: 'commands', workflows: ['verify'] },
       states: [],
     })

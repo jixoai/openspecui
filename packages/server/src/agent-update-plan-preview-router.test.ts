@@ -106,8 +106,8 @@ function createPreviewCallerFixture(
 }
 
 describe('agentIntegrations.updatePlanPreview transport', () => {
-  it('previews the typed plan through the real contract executor on an admitted 1.17 session', async () => {
-    const fixture = createPreviewCallerFixture('1.17.0', () => ({
+  it('previews the typed plan through the real contract executor on an admitted 2.3 session', async () => {
+    const fixture = createPreviewCallerFixture('2.3.0', () => ({
       stdout: JSON.stringify(planPayload()),
       exitCode: 0,
     }))
@@ -124,7 +124,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
   })
 
   it('keeps non-empty failures plan data beside exit 0, never a route error', async () => {
-    const fixture = createPreviewCallerFixture('1.17.0', () => ({
+    const fixture = createPreviewCallerFixture('2.3.0', () => ({
       stdout: JSON.stringify(planPayload()),
       exitCode: 0,
     }))
@@ -134,7 +134,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
   })
 
   it('surfaces the failed-command envelope as executed evidence with diagnostics and a null plan', async () => {
-    const fixture = createPreviewCallerFixture('1.17.0', () => ({
+    const fixture = createPreviewCallerFixture('2.3.0', () => ({
       stdout: JSON.stringify(updateErrorEnvelope()),
       exitCode: 1,
     }))
@@ -155,7 +155,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
   })
 
   it('refuses the preview on a non-admitted session before any argv is constructed', async () => {
-    const fixture = createPreviewCallerFixture('1.16.0', () => ({
+    const fixture = createPreviewCallerFixture('1.17.0', () => ({
       stdout: JSON.stringify(planPayload()),
       exitCode: 0,
     }))
@@ -163,7 +163,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
     const result = await fixture.caller.agentIntegrations.updatePlanPreview(undefined)
     expect(result).toMatchObject({
       kind: 'unavailable',
-      reason: expect.stringContaining('>=1.17.0 <1.18.0'),
+      reason: expect.stringContaining('>=2.3.0 <2.4.0'),
     })
     expect(fixture.executedArgv).toEqual([])
   })

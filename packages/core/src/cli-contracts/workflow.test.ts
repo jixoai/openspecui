@@ -55,15 +55,19 @@
  * the older retained series keep proving capability-boundary rejections only.
  * Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。"
  *   — update-openspec-cli-16-line Slice 2 rotates the set to the v16 window (admitted
- *   1.16.0 as `capabilities116`; first below-window refusal 1.15.0); captured 1.14/1.15
+ *   1.16.0 as `capabilities117`; first below-window refusal 1.15.0); captured 1.14/1.15
  *   decode payloads keep their own version literals because they are executable evidence,
  *   not admission facts.
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the capability-transport fixture set rotates to the
- *   admitted 1.17 line (admitted 1.17.0 as `capabilities117`; first below-window refusal
+ *   admitted 1.17 line (admitted 1.17.0 as `capabilities23`; first below-window refusal
  *   1.16.0); captured 1.14/1.15 decode payloads keep their own version literals because they
  *   are executable evidence, not admission facts.
+ * 2026-12-07 (target/openspec-cli-2): the set rotates to OpenSpec 2.3 (admitted 2.3.0 as
+ *   `capabilities23`; first below-window refusal is now the retained 1.17.0 as
+ *   `capabilities117`). Lifecycle is the one 2.3-only reader: its gated method is proven to
+ *   refuse before any argv exists on a non-admitted session.
  */
 import { beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest'
 import { CliExecutor, type CliResult } from '../cli-executor.js'
@@ -334,12 +338,12 @@ describe('OpenSpec 1.8/1.9 workflow CLI contracts', () => {
   })
 })
 
-// Admitted-line capabilities under the OpenSpecUI 17 single-series window (Slice 2
-// rotation): stable 1.17.x derives the 1.11-introduced batch/diff, the 1.12 findings,
-// and the 1.15 update-dry-run transports; every retired line (1.16/1.15/1.14/1.13/1.12/
-// 1.11/1.10) derives none and proves capability-boundary rejections only.
+// Capabilities under the OpenSpecUI 23 single-series window: stable 2.3.x derives every
+// command-surface capability plus the 2.3-only lifecycle reader; every retired line
+// (1.17/1.15/1.14/1.13/1.12/1.11/1.10) derives none and proves capability-boundary
+// rejections only.
+const capabilities23 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.3.0'))
 const capabilities117 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.17.0'))
-const capabilities116 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.16.0'))
 const capabilities115 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.15.0'))
 const capabilities112 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.12.0'))
 const capabilities111 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.11.0'))
@@ -842,7 +846,7 @@ describe('OpenSpec 1.12 validate findings contract executor', () => {
   it('composes the findings argv only through the capability-gated findings method', async () => {
     const findings = await contracts.validateFindings({
       target: { kind: 'scope', scope: 'all' },
-      capabilities: capabilities117,
+      capabilities: capabilities23,
     })
 
     expect(findings.kind).toBe('executed')
@@ -862,7 +866,7 @@ describe('OpenSpec 1.12 validate findings contract executor', () => {
     // the retired 1.16/1.15/1.14/1.13/1.12/1.11 lines reject `--report` entirely, so no spawn may happen.
     const refused = await contracts.validateFindings({
       target: { kind: 'scope', scope: 'all' },
-      capabilities: capabilities116,
+      capabilities: capabilities117,
     })
     expect(refused).toEqual({ kind: 'unavailable', capability: 'findingsReport' })
     expect(
@@ -1077,7 +1081,7 @@ describe('capability-gated 1.11 command argv', () => {
 
   it('builds status --all --json argv only for the admitted batch capability', async () => {
     const admitted = await contracts.workflowStatusAll({
-      capabilities: capabilities117,
+      capabilities: capabilities23,
       schema: 'custom',
       store: 'shared',
     })
@@ -1089,7 +1093,7 @@ describe('capability-gated 1.11 command argv', () => {
 
     // Every line below the admitted 1.17 window derives no capability: the retained
     // 1.16/1.15/1.14/1.13/1.12/1.11/1.10 series prove capability-boundary rejections only.
-    const refused = await contracts.workflowStatusAll({ capabilities: capabilities116 })
+    const refused = await contracts.workflowStatusAll({ capabilities: capabilities117 })
     expect(refused).toEqual({ kind: 'unavailable', capability: 'batchStatus' })
     expect(await contracts.workflowStatusAll({ capabilities: capabilities115 })).toEqual({
       kind: 'unavailable',
@@ -1112,7 +1116,7 @@ describe('capability-gated 1.11 command argv', () => {
 
   it('builds show <change> --json --diff argv only for the admitted diff capability', async () => {
     const admitted = await contracts.showChangeDiff('add-auth', {
-      capabilities: capabilities117,
+      capabilities: capabilities23,
       store: 'shared',
     })
 
@@ -1122,7 +1126,7 @@ describe('capability-gated 1.11 command argv', () => {
     ])
 
     // Retained below-window series prove capability-boundary rejections only.
-    const refused = await contracts.showChangeDiff('add-auth', { capabilities: capabilities116 })
+    const refused = await contracts.showChangeDiff('add-auth', { capabilities: capabilities117 })
     expect(refused).toEqual({ kind: 'unavailable', capability: 'requirementDiff' })
     expect(await contracts.showChangeDiff('add-auth', { capabilities: capabilities115 })).toEqual({
       kind: 'unavailable',
@@ -1855,7 +1859,7 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     }))
     const contracts = new OpenSpecCliContractExecutor(execute)
 
-    const gated = await contracts.updatePlan({ capabilities: capabilities117 })
+    const gated = await contracts.updatePlan({ capabilities: capabilities23 })
     expect(gated.kind).toBe('executed')
     if (gated.kind !== 'executed') return
     expect(gated.result.exitCode).toBe(0)
@@ -1873,7 +1877,7 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     }))
     const contracts = new OpenSpecCliContractExecutor(execute)
 
-    const refused = await contracts.updatePlan({ capabilities: capabilities116 })
+    const refused = await contracts.updatePlan({ capabilities: capabilities117 })
     expect(refused).toEqual({ kind: 'unavailable', capability: 'updateDryRun' })
     expect(
       await contracts.updatePlan({
@@ -1882,11 +1886,40 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     ).toEqual({ kind: 'unavailable', capability: 'updateDryRun' })
     expect(execute).not.toHaveBeenCalled()
 
-    const admitted = await contracts.updatePlan({ capabilities: capabilities117 })
+    const admitted = await contracts.updatePlan({ capabilities: capabilities23 })
     expect(admitted.kind).toBe('executed')
     expect(execute.mock.calls[0]?.[0]).toEqual(['update', '--dry-run', '--json'])
 
-    await contracts.updatePlan({ capabilities: capabilities117, force: true })
+    await contracts.updatePlan({ capabilities: capabilities23, force: true })
     expect(execute.mock.calls[1]?.[0]).toEqual(['update', '--dry-run', '--json', '--force'])
+  })
+
+  it('builds lifecycle actions argv only for the 2.3 lifecycleActions capability', async () => {
+    const execute = vi.fn(async (_args: string[]) => ({
+      success: true,
+      stdout: JSON.stringify({ root: {}, hooks: [] }),
+      stderr: '',
+      exitCode: 0,
+    }))
+    const contracts = new OpenSpecCliContractExecutor(execute)
+
+    // No earlier line has the command at all, so the refusal must precede argv construction.
+    const refused = await contracts.lifecycleActions({ capabilities: capabilities117 })
+    expect(refused).toEqual({ kind: 'unavailable', capability: 'lifecycleActions' })
+    expect(refused.kind === 'unavailable' && refused.capability).not.toBe(undefined)
+    expect(execute).not.toHaveBeenCalled()
+
+    const listed = await contracts.lifecycleActions({ capabilities: capabilities23 })
+    expect(listed.kind).toBe('executed')
+    expect(execute.mock.calls[0]?.[0]).toEqual(['lifecycle', 'actions', '--json'])
+
+    await contracts.lifecycleActions({ capabilities: capabilities23, at: 'change.apply.before' })
+    expect(execute.mock.calls[1]?.[0]).toEqual([
+      'lifecycle',
+      'actions',
+      '--at',
+      'change.apply.before',
+      '--json',
+    ])
   })
 })

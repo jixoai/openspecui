@@ -15,10 +15,18 @@ export const AgentDeliveryProfileSchema = z.enum(['core', 'custom'])
 export const AgentDeliveryModeSchema = z.enum(['both', 'skills', 'commands'])
 export const AgentDeliveryWorkflowSchema = z.enum(OPSX_ALL_WORKFLOWS)
 
+/**
+ * The mutable structured policy.
+ *
+ * `delivery` is deliberately absent: OpenSpec 2.0 retired the key (it is still parsed so older
+ * configs keep working, but nothing reads it), so a surface that cannot edit it must not write
+ * it either. Writing a stale draft value back would silently revert an external edit to a key
+ * this page no longer shows a control for. The authored value therefore stays untouched, and
+ * changing it remains the raw Environment editor's job.
+ */
 export const AgentDeliveryPolicyUpdateSchema = z
   .object({
     profile: AgentDeliveryProfileSchema,
-    delivery: AgentDeliveryModeSchema,
     workflows: z.array(AgentDeliveryWorkflowSchema),
   })
   .superRefine((value, context) => {
@@ -37,7 +45,12 @@ export interface AgentDeliveryPolicy {
   workflows: (typeof OPSX_ALL_WORKFLOWS)[number][]
 }
 
-/** Normalize authored policy through official omitted-value defaults and Core workflow semantics. */
+/**
+ * Normalize authored policy for projection reads.
+ *
+ * `delivery` is still normalized here because the projection reports the authored value as
+ * evidence; it just never becomes a mutation target again.
+ */
 export function normalizeAgentDeliveryPolicy(input: {
   profile?: string | null
   delivery?: string | null
@@ -53,7 +66,12 @@ export function normalizeAgentDeliveryPolicy(input: {
   return { profile, delivery, workflows }
 }
 
-/** Update only official Agent policy keys while retaining every team-authored extension field. */
+/**
+ * Update only the still-mutable official Agent policy keys.
+ *
+ * Every other authored member — `delivery` included, since 2.0 retired it — is carried through
+ * untouched rather than normalized or re-defaulted.
+ */
 export function applyAgentDeliveryPolicy(
   config: Readonly<Record<string, CliJsonValue>> | null,
   update: AgentDeliveryPolicyUpdate
@@ -62,7 +80,6 @@ export function applyAgentDeliveryPolicy(
   return {
     ...config,
     profile: policy.profile,
-    delivery: policy.delivery,
     workflows: policy.workflows,
   }
 }

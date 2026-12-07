@@ -48,6 +48,7 @@ import {
   CliArchiveSchema,
   CliArtifactInstructionsSchema,
   CliChangeListSchema,
+  CliLifecycleActionsResultSchema,
   CliSchemaWhichSchema,
   CliShowSpecSchema,
   CliSpecListSchema,
@@ -62,6 +63,7 @@ import {
   type CliArchiveInstructions,
   type CliArtifactInstructions,
   type CliChangeList,
+  type CliLifecycleActionsResult,
   type CliSchemaWhich,
   type CliShowSpec,
   type CliSpecList,
@@ -97,7 +99,12 @@ export type CliGatedCommandResult<T> =
   | { kind: 'executed'; result: CliCommandResult<T> }
   | {
       kind: 'unavailable'
-      capability: 'batchStatus' | 'requirementDiff' | 'findingsReport' | 'updateDryRun'
+      capability:
+        | 'batchStatus'
+        | 'requirementDiff'
+        | 'findingsReport'
+        | 'updateDryRun'
+        | 'lifecycleActions'
     }
 
 /** Options for the OpenSpec 1.11 batch Status command. */
@@ -137,6 +144,14 @@ export interface CliUpdatePlanOptions {
   capabilities: Pick<OpenSpecCliCapabilities, 'updateDryRun'>
   /** Mirror the real update's `--force` semantics: legacy-artifact cleanup enters the plan. */
   force?: boolean
+}
+
+/** Options for the OpenSpec 2.3 lifecycle action list. */
+export interface CliLifecycleActionsOptions extends CliRootSelector {
+  /** Capabilities of the admitted CLI; `lifecycleActions` must be true to construct argv. */
+  capabilities: Pick<OpenSpecCliCapabilities, 'lifecycleActions'>
+  /** Restrict resolution to one hook; upstream answers `{hook, root, actions}`. */
+  at?: string
 }
 
 /** Options for creating a Store through the official CLI. */
@@ -477,6 +492,31 @@ export class OpenSpecCliContractExecutor {
     return {
       kind: 'executed',
       result: await this.execute(args, CliUpdatePlanSchema),
+    }
+  }
+
+  /**
+   * Resolve the project's lifecycle actions (OpenSpec 2.3 only).
+   *
+   * Gated by the `lifecycleActions` capability because no earlier line has the command at
+   * all: a non-admitted CLI receives the typed refusal before any argv exists. Two failure
+   * codes are real answers, not decode errors — `invalid_lifecycle_config` for a broken
+   * `lifecycle:` block and `invalid_lifecycle_hook` for an unknown `--at` hook — so the
+   * result schema admits both and the caller must use `isCliLifecycleActions` to tell a
+   * resolved hook list from a failure envelope.
+   */
+  async lifecycleActions(
+    options: CliLifecycleActionsOptions
+  ): Promise<CliGatedCommandResult<CliLifecycleActionsResult>> {
+    if (!options.capabilities.lifecycleActions) {
+      return { kind: 'unavailable', capability: 'lifecycleActions' }
+    }
+    const args = ['lifecycle', 'actions']
+    if (options.at !== undefined) args.push('--at', options.at)
+    args.push('--json')
+    return {
+      kind: 'executed',
+      result: await this.execute(this.withRoot(args, options), CliLifecycleActionsResultSchema),
     }
   }
 

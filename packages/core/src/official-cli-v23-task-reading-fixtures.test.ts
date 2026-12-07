@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 1.17.0.0 widened task-line reading through `list --json`
+ * 1. Execute the pinned OpenSpec 2.3.0 widened task-line reading through `list --json`
  *    on a real repository: plus/ordered markers, an indented `~` wave, and a padded
  *    `[ x]` box all count, multi-token `[WIP]` labels and link bullets never count, and
  *    only an `x`/`X` marker reads as done.
@@ -22,12 +22,15 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
+ * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
+ *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). Widened
+ *   task-line counting and local-parser parity are unchanged on 2.3.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -35,8 +38,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV17Version,
-} from './__tests__/official-cli-v17-fixtures.js'
+  type PinnedOpenspecV23Version,
+} from './__tests__/official-cli-v23-fixtures.js'
 import { CliChangeListSchema } from './cli-contracts/workflow.js'
 import { parseMarkdownTasks } from './task-progress.js'
 
@@ -70,7 +73,7 @@ const WIDENED_TASKS_MARKDOWN = [
 ].join('\n')
 
 async function initProject(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV23Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -83,7 +86,7 @@ async function initProject(
   expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
 }
 
-describe('pinned OpenSpec 1.17 task-line reading fixtures', () => {
+describe('pinned OpenSpec 2.3 task-line reading fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -91,7 +94,7 @@ describe('pinned OpenSpec 1.17 task-line reading fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`counts widened task lines exactly like the local parser on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-task-reading`)
       const project = join(fixtureRoot, 'project')

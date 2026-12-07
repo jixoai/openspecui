@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
- * 1. Fail CI unless the OpenSpec reference checkout resolves to the 1.17 line.
+ * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * 1. Fail CI unless the OpenSpec reference checkout resolves to the exact pinned commit.
  * 2. Invoke Git through a shell-independent argument vector.
  *
  * Original request (2026-07-14): "Update references/openspec."
@@ -15,9 +15,14 @@
  *   post-tag checkout because "v1.15.0-19-g27c05157" still matched the old prefix).
  * 2026-11-11 (update-openspec-cli-17): the series-level `--match` pattern and describe guard
  *   rotate to v1.17.*; exact-pin ownership stays with the EXPECTED_COMMIT guards.
+ * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
+ *   — the prefix heuristic is retired entirely. Measured: a v2.3.0 checkout answered
+ *   "v1.17.0-46-g1cd87c4e", which satisfied the `v1.17.` prefix, so the flagship pin gate was
+ *   green while the reference sat on another major. The guard now asserts the exact commit it
+ *   reads from prepare-openspec-reference.mjs, the same constant the build enforces.
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 function run(args) {
   return execFileSync('git', args, {
@@ -27,23 +32,30 @@ function run(args) {
   }).trim()
 }
 
+/** The single pinned commit, read from the same constant the build script enforces. */
+function readExpectedCommit() {
+  const prepare = readFileSync('scripts/prepare-openspec-reference.mjs', 'utf8')
+  const match = prepare.match(/const EXPECTED_COMMIT = '([0-9a-f]{40})'/)
+  if (!match) {
+    throw new Error('scripts/prepare-openspec-reference.mjs declares no EXPECTED_COMMIT.')
+  }
+  return match[1]
+}
+
 try {
   if (!existsSync('references/openspec/.git')) {
     run(['submodule', 'update', '--init', 'references/openspec'])
   }
-  const describe = run([
-    '-C',
-    'references/openspec',
-    'describe',
-    '--tags',
-    '--match',
-    'v1.17.*',
-    '--always',
-  ])
-  if (!describe.startsWith('v1.17.')) {
-    throw new Error(`references/openspec must point to OpenSpec v1.17.x, but got "${describe}".`)
+  // Assert the exact pinned commit, not a series prefix on `describe`. A prefix check is
+  // satisfiable by a pre-tag describe of the *previous* line (measured: a v2.3.0 checkout
+  // answered "v1.17.0-46-g1cd87c4e" and passed a `v1.17.` guard), so the flagship pin gate
+  // could be green while the reference sat on another major.
+  const head = run(['-C', 'references/openspec', 'rev-parse', 'HEAD'])
+  const expected = readExpectedCommit()
+  if (head !== expected) {
+    throw new Error(`references/openspec must point to ${expected}, but HEAD is "${head}".`)
   }
-  console.log(`[openspec-ref-check] OK: ${describe}`)
+  console.log(`[openspec-ref-check] OK: ${head} (${expected})`)
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error)
   console.error(`[openspec-ref-check] ${message}`)

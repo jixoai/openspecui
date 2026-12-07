@@ -245,7 +245,7 @@ const SAMPLE_AGENTS_MD = `# AI Agent Instructions
 // Mirror of packages/core OPENSPEC_CLI_TARGET_SERIES: the example runner must resolve the
 // series this release line admits, never an unversioned @latest the gate can block.
 // Keep in sync with packages/core/src/openspec-compat.ts (OpenSpecUI 17 -> 1.17).
-const OPENSPEC_CLI_TARGET_SERIES = '1.17'
+const OPENSPEC_CLI_TARGET_SERIES = '2.3'
 
 const CONFIG = {
   cli: {

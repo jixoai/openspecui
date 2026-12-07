@@ -14,6 +14,7 @@
 import { CliTerminal } from '@/components/cli-terminal'
 import { Dialog } from '@/components/dialog'
 import type { CliRunnerLine, OverallStatus } from '@/lib/use-cli-runner'
+import type { CliUpdatePlanNote } from '@openspecui/core'
 import { AlertTriangle, TerminalSquare } from 'lucide-react'
 
 export type AgentCommandKind = 'init' | 'repair' | 'update'
@@ -30,7 +31,7 @@ export interface AgentUpdatePlanPreview {
   reason?: string
   plan?: {
     changes: ReadonlyArray<{ path: string; action: 'add' | 'update' | 'delete'; tool: string }>
-    notes: ReadonlyArray<{ code: 'legacy-tool-directories' | 'legacy-artifacts'; message: string }>
+    notes: ReadonlyArray<CliUpdatePlanNote>
     failures: ReadonlyArray<{ tool: string; error: string }>
   } | null
   exitCode?: number | null

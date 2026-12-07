@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 1.17.0 Apply readiness contract (`instructions apply
+ * 1. Execute the pinned OpenSpec 2.3.0 Apply readiness contract (`instructions apply
  *    --json`) against a real fixture repo: the blocked-state build-order closure and
  *    the ready-state no-delta-specs advisory.
  * 2. Prove `missingPrerequisites` is additive readiness evidence, never a new gate:
@@ -53,12 +53,15 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
+ * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
+ *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). Every
+ *   assertion still holds on 2.3 as measured, so no expectation changed.
  */
 import { chmod, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -66,12 +69,12 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV17Version,
-} from './__tests__/official-cli-v17-fixtures.js'
+  type PinnedOpenspecV23Version,
+} from './__tests__/official-cli-v23-fixtures.js'
 import { CliApplyInstructionsSuccessSchema } from './cli-contracts/workflow.js'
 
 async function initProject(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV23Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -85,7 +88,7 @@ async function initProject(
 }
 
 async function newChange(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV23Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string
@@ -163,7 +166,7 @@ const RUNS_UNREADABLE_TRACKING_FIXTURE =
   typeof process.getuid === 'function' &&
   process.getuid() !== 0
 
-describe('pinned OpenSpec 1.17 apply readiness fixtures', () => {
+describe('pinned OpenSpec 2.3 apply readiness fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -171,7 +174,7 @@ describe('pinned OpenSpec 1.17 apply readiness fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`names the whole prerequisite chain on the blocked state and stays warning-free on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-apply-blocked`)
       const project = join(fixtureRoot, 'project')

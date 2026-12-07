@@ -36,6 +36,7 @@
  * no new tools upstream in 1.15.0, a pure series rotation with every physical fact
  * (ten 1.14 entries, Kilo command-path rotation, all provenance) carried forward.
  */
+import { INSTALLER_CATALOG_TOOLS } from './installer-catalog-tools.js'
 import { parseOpenSpecCliVersion } from './openspec-compat.js'
 
 export type AgentCommandSurfaceCapability = 'adapter-backed' | 'skills-invocable' | 'none'
@@ -125,7 +126,7 @@ export interface AIToolOption {
 }
 
 /** Official OpenSpec CLI lines with distinct Agent inventories admitted by this release line. */
-export type AgentCliSeries = '1.17'
+export type AgentCliSeries = '2.3'
 
 /**
  * Historical provenance lines for registry facts that predate or retire out of the
@@ -144,12 +145,13 @@ export type AgentProvenanceCliSeries =
   | '1.14'
   | '1.15'
   | '1.16'
+  | '1.17'
   | AgentCliSeries
 
 /**
  * Per-series divergence applied when one admitted CLI line pins a different physical
  * reality than the newest line. The base registry always mirrors the newest admitted
- * line (1.17); an override replaces the listed fields for an older admitted line
+ * line (2.3); an override replaces the listed fields for an older admitted line
  * when a future release widens the window again. A field explicitly set to
  * `undefined` clears the newest-line value.
  */
@@ -182,6 +184,8 @@ function agentCliSeriesOrder(series: AgentProvenanceCliSeries): number {
       return 16
     case '1.17':
       return 17
+    case '2.3':
+      return 23
   }
 }
 
@@ -228,6 +232,19 @@ export const SHARED_AGENTS_SKILLS_OWNER_CANDIDATES: readonly [
  * 1.17.0, a pure series rotation: the ten 1.14 Agent tools (amp, atomcode, codestudio, dsh, easycode,
  * gigacode, grok, gsd, veai, warp) and every 1.13/1.12 root fact carry forward.
  */
+/**
+ * Whether an admitted CLI series writes per-tool command files at all.
+ *
+ * OpenSpec 2.0 stopped generating them, but the CLI still ships `command-generation/` and
+ * `getCommandContents`, so an import-based probe keeps succeeding and would report a project's
+ * leftover pre-2.0 files as current delivery. This is therefore a series fact, not a capability
+ * probe: the 2.3 line generates no command files for any tool.
+ */
+export function openSpecCliSeriesGeneratesCommands(series: AgentCliSeries | null): boolean {
+  if (series === null) return false
+  return false
+}
+
 export function selectAgentDeliveryRegistry(cliVersion: string | null): ToolConfig[] {
   const series = parseOpenSpecCliSeries(cliVersion)
   if (series === null) {
@@ -269,7 +286,7 @@ export function selectAgentDeliveryRegistry(cliVersion: string | null): ToolConf
 export function parseOpenSpecCliSeries(cliVersion: string | null): AgentCliSeries | null {
   const version = parseOpenSpecCliVersion(cliVersion ?? undefined)
   if (!version || version.prerelease !== null) return null
-  if (version.major === 1 && version.minor === 17) return '1.17'
+  if (version.major === 2 && version.minor === 3) return '2.3'
   return null
 }
 
@@ -348,20 +365,6 @@ const projectCleanup = (...patterns: string[]): AgentProjectCleanup => ({
  * fact (including Kilo's `.kilo/command/` rotation).
  */
 export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
-  {
-    name: 'Amazon Q Developer',
-    value: 'amazon-q',
-    available: true,
-    successLabel: 'Amazon Q Developer',
-    skillsDir: '.amazonq',
-    requiresIdeRestart: true,
-    requiresIdeRestartSince: '1.9',
-    capability: 'adapter-backed',
-    command: command('.amazonq/prompts/opsx-{workflow}.md', yamlMarkdown('description'), {
-      invocationPrefix: '@',
-    }),
-    cleanup: projectCleanup('.amazonq/prompts/openspec-*.md'),
-  },
   {
     // Amp enters with OpenSpec 1.14 and reads the shared `.agents` skills root (see
     // `SHARED_AGENTS_SKILLS_OWNER_CANDIDATES`): detection keys off `.amp` and
@@ -1017,7 +1020,52 @@ export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
     capability: 'skills-invocable',
     command: null,
   },
+  // The installer-catalog half of the admitted inventory. OpenSpec 2.3 derives these from the
+  // `skills` package, so they are generated (see scripts/capture-installer-catalog.mjs) rather than
+  // hand-transcribed. They are skills-only targets: none carries a command artifact, because 2.0
+  // stopped writing command files for every tool.
+  ...INSTALLER_CATALOG_TOOLS.map((tool) => ({
+    name: tool.name,
+    value: tool.value,
+    available: true,
+    successLabel: tool.name,
+    skillsDir: tool.skillsDir,
+    globalSkillsDir: tool.globalSkillsDir,
+    detectionPaths: tool.detectionPaths,
+    capability: 'none' as const,
+    command: null,
+  })),
 ]
+
+/**
+ * Tools an earlier admitted line shipped and a later one retired. They are not offered by the
+ * registry, are never counted as configured, and their leftover files are cleanup evidence.
+ *
+ * OpenSpec 2.0 retires Amazon Q Developer: it cannot load skills, and `kiro` is its successor.
+ */
+export interface RetiredAgentTool {
+  value: string
+  name: string
+  /** Project folder an earlier release wrote for it, kept as cleanup evidence. */
+  folder: string
+  reason: string
+  successor: string
+}
+
+export const RETIRED_AGENT_TOOLS: readonly RetiredAgentTool[] = [
+  {
+    value: 'amazon-q',
+    name: 'Amazon Q Developer',
+    folder: '.amazonq',
+    reason: 'it cannot load skills, and AWS is retiring it in favor of Kiro',
+    successor: 'kiro',
+  },
+]
+
+/** Resolve a retired id to its retained evidence, or undefined for an admitted tool. */
+export function findRetiredAgentTool(toolId: string): RetiredAgentTool | undefined {
+  return RETIRED_AGENT_TOOLS.find((tool) => tool.value === toolId)
+}
 
 /** Backwards-compatible public name; the registry remains the single physical owner. */
 export const AI_TOOLS = AGENT_DELIVERY_REGISTRY

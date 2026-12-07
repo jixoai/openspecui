@@ -194,13 +194,14 @@ async function waitForFirstSnapshot(
 }
 
 async function writeGeneratedSkill(projectDir: string): Promise<void> {
+  // Project-scope 2.3 install: the marker makes the project tree the delivery root, and the skill
+  // file carries no `generatedBy` stamp (2.3 stopped writing one).
+  const marker = join(projectDir, '.agents', 'skills', '.openspec-target')
+  await mkdir(dirname(marker), { recursive: true })
+  await writeFile(marker, 'claude\n', 'utf8')
   const path = join(projectDir, '.claude', 'skills', 'openspec-update-change', 'SKILL.md')
   await mkdir(dirname(path), { recursive: true })
-  await writeFile(
-    path,
-    '---\nname: openspec-update-change\nmetadata:\n  generatedBy: 1.17.0\n---\n',
-    'utf8'
-  )
+  await writeFile(path, '---\nname: openspec-update-change\n---\n', 'utf8')
 }
 
 function readdirCallsUnder(
@@ -247,7 +248,7 @@ describe('AgentDeliveryProjectionService settlement seam', () => {
     const cliExecutor = {
       async checkAvailability() {
         availabilityCalls += 1
-        return { available: true, version: '1.17.0' }
+        return { available: true, version: '2.3.0' }
       },
     }
     const service = new AgentDeliveryProjectionService({
@@ -322,8 +323,9 @@ describe('AgentDeliveryProjectionService settlement seam', () => {
       const settleReadIndex = readdirSpy.mock.calls.findIndex(
         ([path]) => path === fixture.projectDir
       )
+      // Project scope: the tool's delivery root is `<project>/.claude/skills`.
       const projectionReadIndex = readdirSpy.mock.calls.findIndex(
-        ([path]) => path === join(fixture.projectDir, '.claude')
+        ([path]) => path === join(fixture.projectDir, '.claude', 'skills')
       )
       expect(settleReadIndex).toBeGreaterThanOrEqual(0)
       expect(projectionReadIndex).toBeGreaterThanOrEqual(0)
@@ -334,7 +336,10 @@ describe('AgentDeliveryProjectionService settlement seam', () => {
       await fixture.service.dispose()
       await fixture.observationEnvironment.dispose()
     }
-  })
+    // The settle covers every real global skills root (64 today) plus each admitted tool's project
+    // folder (87), because one process can serve several workspaces. That is structural work, not
+    // jitter: the budget names the topology instead of hiding a timing failure.
+  }, 30_000)
 
   it('does not re-settle on a second subscribe and still serves it from the memoized observation', async () => {
     const fixture = await createServiceFixture()

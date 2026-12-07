@@ -1,12 +1,12 @@
 /**
  * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
  * 1. Prove parsing of real OpenSpec CLI version output.
- * 2. Prove OpenSpecUI 17 admits only the single 1.17 series and recommends that line.
- * 3. Prove older lines (including the retired 1.16 v16 window, the 1.15 v15 window, the
- *    1.14 v14 window, the 1.13 v13 window, the 1.12 v12 window, and the 1.10/1.11 v11
- *    window), the future 1.18 series, prereleases, and unknown CLI versions remain
+ * 2. Prove OpenSpecUI 23 admits only the single 2.3 series and recommends that line.
+ * 3. Prove older lines (including the retired 1.17 v17 window, the 1.16 v16 window, the
+ *    1.15 v15 window, the 1.14 v14 window, the 1.13 v13 window, the 1.12 v12 window, and the
+ *    1.10/1.11 v11 window), the future 2.4 series, prereleases, and unknown CLI versions remain
  *    blocked by default.
- * 4. Prove per-command capabilities follow the admitted series law: the 1.17 target
+ * 4. Prove per-command capabilities follow the admitted series law: the 2.3 target
  *    series grants every capability including the findings report, and a bypassed
  *    unsupported version manufactures no command surface.
  *
@@ -45,9 +45,9 @@ import {
 
 describe('openspec CLI compatibility law', () => {
   it('parses versions from raw CLI output', () => {
-    expect(parseOpenSpecCliVersion('1.17.0')).toEqual({
-      major: 1,
-      minor: 17,
+    expect(parseOpenSpecCliVersion('2.3.0')).toEqual({
+      major: 2,
+      minor: 3,
       patch: 0,
       prerelease: null,
     })
@@ -57,28 +57,28 @@ describe('openspec CLI compatibility law', () => {
       patch: 0,
       prerelease: null,
     })
-    expect(parseOpenSpecCliVersion('openspec 1.17.0-rc.1')).toEqual({
-      major: 1,
-      minor: 17,
+    expect(parseOpenSpecCliVersion('openspec 2.3.0-rc.1')).toEqual({
+      major: 2,
+      minor: 3,
       patch: 0,
       prerelease: 'rc.1',
     })
   })
 
-  it('anchors the OpenSpecUI 17 single-series range constants verbatim', () => {
-    expect(OPENSPECUI_TARGET_MAJOR).toBe(17)
-    expect(OPENSPEC_CLI_TARGET_SERIES).toBe('1.17')
-    expect([...OPENSPEC_CLI_SUPPORTED_SERIES]).toEqual(['1.17'])
-    expect(OPENSPEC_CLI_ACCEPTED_RANGE).toBe('>=1.17.0 <1.18.0')
-    expect(OPENSPEC_CLI_RECOMMENDED_RANGE).toBe('>=1.17.0 <1.18.0')
-    // The next-series boundary keeps >=1.18.0 blocked; only a separate verified
+  it('anchors the OpenSpecUI 23 single-series range constants verbatim', () => {
+    expect(OPENSPECUI_TARGET_MAJOR).toBe(23)
+    expect(OPENSPEC_CLI_TARGET_SERIES).toBe('2.3')
+    expect([...OPENSPEC_CLI_SUPPORTED_SERIES]).toEqual(['2.3'])
+    expect(OPENSPEC_CLI_ACCEPTED_RANGE).toBe('>=2.3.0 <2.4.0')
+    expect(OPENSPEC_CLI_RECOMMENDED_RANGE).toBe('>=2.3.0 <2.4.0')
+    // The next-series boundary keeps >=2.4.0 blocked; only a separate verified
     // decision may widen this single-series window.
-    expect(OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION).toBe('1.18.0')
-    expect(OPENSPEC_CLI_REFERENCE_TAG_PATTERN).toBe('v1.17.*')
+    expect(OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION).toBe('2.4.0')
+    expect(OPENSPEC_CLI_REFERENCE_TAG_PATTERN).toBe('v2.3.*')
   })
 
-  it('classifies the 1.17 line as the current recommended OpenSpecUI 17 target line', () => {
-    for (const version of ['1.17.0', '1.17.1', 'openspec 1.17.2']) {
+  it('classifies the 2.3 line as the current recommended OpenSpecUI 23 target line', () => {
+    for (const version of ['2.3.0', '2.3.1', 'openspec 2.3.2']) {
       expect(classifyOpenSpecCliVersion(version)).toMatchObject({
         status: 'current',
         supported: true,
@@ -88,7 +88,7 @@ describe('openspec CLI compatibility law', () => {
     }
   })
 
-  it('blocks the retired 1.13/1.14/1.15/1.16 windows with actionable v17 range copy', () => {
+  it('blocks the retired 1.13/1.14/1.15/1.16/1.17 windows with actionable v23 range copy', () => {
     for (const version of [
       '1.13.0',
       '1.13.2',
@@ -98,6 +98,8 @@ describe('openspec CLI compatibility law', () => {
       '1.15.2',
       '1.16.0',
       '1.16.1',
+      '1.17.0',
+      '1.17.1',
     ]) {
       const compatibility = classifyOpenSpecCliVersion(version)
       expect(compatibility).toMatchObject({
@@ -106,7 +108,7 @@ describe('openspec CLI compatibility law', () => {
         recommended: false,
         blocksCoreInteractions: true,
       })
-      expect(compatibility.message).toContain('>=1.17.0 <1.18.0')
+      expect(compatibility.message).toContain('>=2.3.0 <2.4.0')
       expect(compatibility.message).toContain(OPENSPEC_CLI_RECOMMENDED_RANGE)
     }
   })
@@ -191,9 +193,9 @@ describe('openspec CLI compatibility law', () => {
       supported: false,
       blocksCoreInteractions: true,
     })
-    // The stable next-series boundary: 1.18.0 is outside the accepted range and not
+    // The stable next-series boundary: 2.4.0 is outside the accepted range and not
     // pre-claimed — blocked as a stable release, not only as an alpha.
-    expect(classifyOpenSpecCliVersion('1.18.0')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.4.0')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
@@ -207,19 +209,19 @@ describe('openspec CLI compatibility law', () => {
   })
 
   it('blocks every prerelease, including prereleases inside the accepted range', () => {
-    expect(classifyOpenSpecCliVersion('1.17.0-rc.1')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.3.0-rc.1')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
       blocksCoreInteractions: true,
     })
-    expect(classifyOpenSpecCliVersion('1.17.1-beta.2')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.3.1-beta.2')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
       blocksCoreInteractions: true,
     })
-    expect(classifyOpenSpecCliVersion('1.18.0-alpha')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.4.0-alpha')).toMatchObject({
       status: 'unsupported',
       supported: false,
       blocksCoreInteractions: true,
@@ -253,8 +255,8 @@ describe('openspec CLI compatibility law', () => {
 })
 
 describe('deriveOpenSpecCliCapabilities admission boundary', () => {
-  it('grants every capability, including the findings report and update dry run, to the admitted 1.17 series', () => {
-    expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.17.0'))).toEqual({
+  it('grants every capability, including the findings report and update dry run, to the admitted 2.3 series', () => {
+    expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.3.0'))).toEqual({
       schemasRootSelector: true,
       archivedValidation: true,
       initLanguage: true,
@@ -262,8 +264,9 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
       requirementDiff: true,
       findingsReport: true,
       updateDryRun: true,
+      lifecycleActions: true,
     })
-    expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.17.5'))).toEqual({
+    expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.3.5'))).toEqual({
       schemasRootSelector: true,
       archivedValidation: true,
       initLanguage: true,
@@ -271,14 +274,15 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
       requirementDiff: true,
       findingsReport: true,
       updateDryRun: true,
+      lifecycleActions: true,
     })
   })
 
   it('grants no capabilities to bypassed unsupported or unparseable versions', () => {
     for (const raw of [
-      '1.18.0-alpha',
-      '1.17.0-rc.1',
-      '1.18.0',
+      '2.4.0-alpha',
+      '2.3.0-rc.1',
+      '2.4.0',
       '1.16.1',
       '1.16.0',
       '1.14.3',
@@ -302,6 +306,7 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
         requirementDiff: false,
         findingsReport: false,
         updateDryRun: false,
+        lifecycleActions: false,
       })
     }
     expect(deriveOpenSpecCliCapabilities(null)).toEqual({
@@ -312,6 +317,7 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
       requirementDiff: false,
       findingsReport: false,
       updateDryRun: false,
+      lifecycleActions: false,
     })
   })
 })

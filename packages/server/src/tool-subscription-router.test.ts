@@ -43,7 +43,6 @@ import {
   clearCache,
   CliContextSchema,
   CliDoctorSchema,
-  loadOpenSpecAgentCommandContents,
   parseCliCommandResult,
   type AIToolOption,
   type CliCommandResult,
@@ -55,7 +54,7 @@ import {
 import { OPENSPEC_CLI_TARGET_SERIES } from '@openspecui/core/openspec-compat'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import type { ZodType } from 'zod'
 import { appRouter } from './router.js'
@@ -78,10 +77,6 @@ const REACTIVE_MISSING_PATH_FALLBACK_MS = Number(process.env.CI_TOOL_WAIT_MS ?? 
 // macOS) past the 25-cycle budget 2-of-3 PR Quality runs (2026-10-06); raised again.
 const PUBLIC_TOOL_SETTLEMENT_BUDGET_MS =
   REACTIVE_MISSING_PATH_FALLBACK_MS * (process.env.CI ? 40 : 4)
-const PINNED_OPENSPEC_BIN = resolve(
-  import.meta.dirname,
-  '../../../references/openspec/bin/openspec.js'
-)
 
 function commandResult<T>(data: T, schema: ZodType<T>): CliCommandResult<T> {
   return parseCliCommandResult(
@@ -102,7 +97,15 @@ async function writeArtifact(filePath: string, content = '# external fixture\n')
 
 async function writeGeneratedSkill(filePath: string): Promise<void> {
   await mkdir(dirname(filePath), { recursive: true })
-  await writeFile(filePath, '---\nmetadata:\n  generatedBy: "1.17.0"\n---\n', 'utf8')
+  // 2.3 writes no `generatedBy` stamp; provenance for a global install lives in the installer lock.
+  await writeFile(filePath, '---\nname: fixture-skill\n---\n', 'utf8')
+}
+
+/** Mark a root as a project-scope install, which is what makes its `.agents/skills` the delivery. */
+async function writeProjectSkillsMarker(root: string): Promise<void> {
+  const marker = join(root, '.agents', 'skills', '.openspec-target')
+  await mkdir(dirname(marker), { recursive: true })
+  await writeFile(marker, 'claude\ncodex\n', 'utf8')
 }
 
 async function prepareCachedRunnerReplacement(
@@ -170,6 +173,11 @@ async function createRouterFixture(
     createCodexPrompts?: boolean
     delivery?: 'both' | 'skills' | 'commands'
     workflows?: string[]
+    /**
+     * Model a project-scope install (upstream's `.openspec-target` marker). Off by default so the
+     * detected-tool projection still starts from an empty project.
+     */
+    projectScope?: boolean
   } = {}
 ) {
   const tempDir = await mkdtemp(join(tmpdir(), 'openspecui-tool-subscription-router-'))
@@ -181,6 +189,10 @@ async function createRouterFixture(
   await Promise.all(
     [launchRoot, planningRoot].map((root) => mkdir(join(root, 'openspec'), { recursive: true }))
   )
+  if (options.projectScope) {
+    await writeProjectSkillsMarker(launchRoot)
+    await writeProjectSkillsMarker(planningRoot)
+  }
   await mkdir(codexHome, { recursive: true })
   if (options.createCodexPrompts ?? true) {
     await mkdir(join(codexHome, 'prompts'), { recursive: true })
@@ -191,7 +203,7 @@ async function createRouterFixture(
   const releaseLaunchObservation = await server.observationEnvironment.acquireRoot(launchRoot)
   vi.spyOn(server.cliExecutor, 'checkAvailability').mockResolvedValue({
     available: true,
-    version: '1.17.0',
+    version: '2.3.0',
   })
   const environment = {
     kind: 'environment-global',
@@ -206,14 +218,14 @@ async function createRouterFixture(
     configPath: join(tempDir, 'config.json'),
     config: {
       profile: 'custom',
-      delivery: options.delivery ?? 'commands',
+      delivery: options.delivery ?? 'skills',
       workflows: options.workflows ?? ['update'],
     },
     defaultStore: { state: 'absent', id: null },
     profileState: {
       available: true,
       profile: 'custom',
-      delivery: options.delivery ?? 'commands',
+      delivery: options.delivery ?? 'skills',
       workflows: options.workflows ?? ['update'],
       driftStatus: 'in-sync',
       warningText: null,
@@ -347,30 +359,15 @@ describe('public tool subscriptions', { timeout: SERVER_FIXTURE_TEST_TIMEOUT_MS 
   })
 
   it(
-    'preserves commands/update input and re-emits init state after external file changes',
+    'never expects command files and reports leftovers as removable evidence',
     async () => {
-      const fixture = await createRouterFixture()
+      const fixture = await createRouterFixture({ projectScope: true })
       const emissions: ToolInitState[][] = []
       const errors: unknown[] = []
       let subscription: { unsubscribe(): void } | null = null
-      const planningUpdate = join(fixture.planningRoot, '.claude', 'commands', 'opsx', 'update.md')
-      const launchExplore = join(fixture.launchRoot, '.claude', 'commands', 'opsx', 'explore.md')
-      const launchUpdate = join(fixture.launchRoot, '.claude', 'commands', 'opsx', 'update.md')
+      const legacyUpdate = join(fixture.launchRoot, '.claude', 'commands', 'opsx', 'update.md')
 
       try {
-        await fixture.server.configManager.writeConfig({
-          cli: { command: process.execPath, args: [PINNED_OPENSPEC_BIN] },
-        })
-        const commandContents = await loadOpenSpecAgentCommandContents(
-          await fixture.server.configManager.getCliCommand(),
-          ['update']
-        )
-        const officialUpdateContent = commandContents?.catalog?.claude?.update
-        if (!officialUpdateContent) {
-          throw new Error('Runtime OpenSpec CLI did not provide the Claude/update command fixture.')
-        }
-        await mkdir(join(fixture.launchRoot, '.claude', 'commands', 'opsx'), { recursive: true })
-        await writeArtifact(planningUpdate)
         const caller = appRouter.createCaller(fixture.server.createContext())
         const observable = await caller.cli.subscribeToolInitStates()
         subscription = observable.subscribe({
@@ -379,127 +376,58 @@ describe('public tool subscriptions', { timeout: SERVER_FIXTURE_TEST_TIMEOUT_MS 
         })
 
         const initial = await waitForEmission(
-          'initial commands/update projection',
+          'initial 2.3 projection',
           emissions,
           errors,
           0,
-          (value) => {
-            const claude = findToolState(value, 'claude')
-            return claude?.status === 'uninitialized'
-          }
+          (value) => findToolState(value, 'claude') !== undefined
         )
+        // 2.0 retired command generation: no tool expects a command file from this line.
         expect(findToolState(initial, 'claude')).toMatchObject({
-          status: 'uninitialized',
-          expectedSkillCount: 0,
-          expectedCommandCount: 1,
-          missingSkillWorkflows: [],
-          missingCommandWorkflows: ['update'],
-        })
-
-        const unexpectedStart = emissions.length
-        await writeArtifact(launchExplore)
-        const withUnexpected = await waitForEmission(
-          'unexpected Launch explore command creation',
-          emissions,
-          errors,
-          unexpectedStart,
-          (value) => {
-            const claude = findToolState(value, 'claude')
-            return (
-              claude?.readiness === 'partial' &&
-              claude.issues.includes('stale-version') &&
-              claude.unexpectedCommandWorkflows.includes('explore')
-            )
-          }
-        )
-        expect(findToolState(withUnexpected, 'claude')).toMatchObject({
-          status: 'stale-version',
-          readiness: 'partial',
-          issues: ['stale-version'],
-          missingCommandWorkflows: ['update'],
-          unexpectedCommandWorkflows: ['explore'],
-        })
-
-        const expectedStart = emissions.length
-        await writeArtifact(launchUpdate)
-        const withExpectedAndUnexpected = await waitForEmission(
-          'expected Launch update command creation',
-          emissions,
-          errors,
-          expectedStart,
-          (value) => {
-            const claude = findToolState(value, 'claude')
-            return (
-              claude?.readiness === 'partial' &&
-              claude.issues.includes('stale-version') &&
-              claude.missingCommandWorkflows.length === 0 &&
-              claude.unexpectedCommandWorkflows.includes('explore')
-            )
-          }
-        )
-        expect(findToolState(withExpectedAndUnexpected, 'claude')).toMatchObject({
-          status: 'stale-version',
-          readiness: 'partial',
-          presentExpectedCommandCount: 1,
+          expectedCommandCount: 0,
           missingCommandWorkflows: [],
-          unexpectedCommandWorkflows: ['explore'],
         })
+        expect(findToolState(initial, 'claude')?.expectedSkillCount).toBe(1)
 
-        const staleStart = emissions.length
-        await rm(launchExplore)
-        const stale = await waitForEmission(
-          'unexpected Launch explore command removal',
+        // A pre-2.0 leftover is detected, but never as expected delivery.
+        const leftoverStart = emissions.length
+        await writeArtifact(legacyUpdate)
+        const withLeftover = await waitForEmission(
+          'legacy command leftover',
           emissions,
           errors,
-          staleStart,
-          (value) => findToolState(value, 'claude')?.status === 'stale-version'
+          leftoverStart,
+          (value) => (findToolState(value, 'claude')?.detectedCommandCount ?? 0) > 0
         )
-        expect(findToolState(stale, 'claude')).toMatchObject({
-          status: 'stale-version',
-          readiness: 'initialized',
-          generatedByVersion: null,
-          expectedSkillCount: 0,
-          expectedCommandCount: 1,
-          presentExpectedCommandCount: 1,
-          unexpectedCommandWorkflows: [],
+        expect(findToolState(withLeftover, 'claude')).toMatchObject({
+          expectedCommandCount: 0,
+          presentExpectedCommandCount: 0,
+          missingCommandWorkflows: [],
+          detectedCommandCount: 1,
         })
+        // The leftover reads as unexpected current-path content, never as a satisfied expectation.
+        expect(findToolState(withLeftover, 'claude')?.unexpectedCommandWorkflows).toEqual([
+          'update',
+        ])
 
-        const initializedStart = emissions.length
-        await writeArtifact(launchUpdate, officialUpdateContent)
-        const initialized = await waitForEmission(
-          'official Launch update command replacement',
+        const removedStart = emissions.length
+        await rm(legacyUpdate)
+        const removed = await waitForEmission(
+          'legacy command removal',
           emissions,
           errors,
-          initializedStart,
-          (value) => findToolState(value, 'claude')?.status === 'initialized'
+          removedStart,
+          (value) => (findToolState(value, 'claude')?.detectedCommandCount ?? 0) === 0
         )
-        expect(findToolState(initialized, 'claude')).toMatchObject({
-          status: 'initialized',
-          readiness: 'initialized',
-          generatedByVersion: '1.17.0',
-          issues: [],
-        })
-
-        const uninitializedStart = emissions.length
-        await rm(launchUpdate)
-        const uninitialized = await waitForEmission(
-          'expected Launch update command removal',
-          emissions,
-          errors,
-          uninitializedStart,
-          (value) => findToolState(value, 'claude')?.status === 'uninitialized'
-        )
-        expect(findToolState(uninitialized, 'claude')).toMatchObject({
-          status: 'uninitialized',
-          missingCommandWorkflows: ['update'],
+        expect(findToolState(removed, 'claude')).toMatchObject({
           detectedCommandCount: 0,
+          unexpectedCommandWorkflows: [],
+          expectedCommandCount: 0,
         })
       } finally {
         subscription?.unsubscribe()
         await fixture.dispose()
       }
-      // Four chained settlement waits share this test; the per-stage CI budget the
-      // shared-runner class raised needs the enclosing room c4ed106c prescribed.
     },
     PUBLIC_TOOL_SETTLEMENT_BUDGET_MS * 4 + 20_000
   )
@@ -509,6 +437,7 @@ describe('public tool subscriptions', { timeout: SERVER_FIXTURE_TEST_TIMEOUT_MS 
       createCodexPrompts: false,
       delivery: 'both',
       workflows: ['update'],
+      projectScope: true,
     })
     const emissions: ToolInitState[][] = []
     const errors: unknown[] = []

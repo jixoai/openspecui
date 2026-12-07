@@ -61,8 +61,10 @@ describe('loadOpenSpecAgentCommandContents', () => {
 
     expect(catalog?.claude?.explore).toContain('name: "OPSX: Explore"')
     expect(catalog?.claude?.explore).toContain('allowed-tools:')
-    // 1.12 adapters rewrite the invocation reference to each tool's own syntax.
-    expect(catalog?.['amazon-q']?.explore).toContain('`@opsx-explore`')
+    // 1.12 adapters rewrite the invocation reference to each tool's own syntax. Amazon Q
+    // Developer was the only `@`-prefixed adapter and retired at 2.0, so the loader — which
+    // only asks for adapters of admitted registry tools — no longer produces it at all.
+    expect(catalog?.['amazon-q']).toBeUndefined()
     expect(catalog?.qwen?.explore).toContain('`/opsx-explore`')
     expect(catalog?.['command-code']?.explore).toContain('`/opsx-explore`')
     // Command Code renders the bare body without YAML frontmatter and injects its own
@@ -115,7 +117,8 @@ describe('loadOpenSpecAgentCommandContents', () => {
     expect(result).not.toBeNull()
     // Unrelated adapters keep their exact generated command evidence.
     expect(result?.catalog?.claude?.explore).toContain('name: "OPSX: Explore"')
-    expect(result?.catalog?.['amazon-q']?.explore).toContain('@opsx-explore')
+    // The retired `@`-prefixed adapter is never requested; a surviving flat adapter still is.
+    expect(result?.catalog?.['amazon-q']).toBeUndefined()
     expect(result?.catalog?.qwen?.explore).toContain('/opsx-explore')
     // Command Code never shipped on 1.8: version-scoped unavailability, not absence.
     expect(result?.catalog?.['command-code']).toBeUndefined()

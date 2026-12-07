@@ -48,22 +48,30 @@ describe('Agent delivery policy', () => {
           delivery: 'both',
           workflows: ['propose'],
         },
-        { profile: 'custom', delivery: 'skills', workflows: ['onboard', 'verify'] }
+        { profile: 'custom', workflows: ['onboard', 'verify'] }
       )
     ).toEqual({
       featureFlags: { customSchema: true },
       teamExtension: { owner: 'platform' },
       profile: 'custom',
-      delivery: 'skills',
+      // Authored verbatim: 2.0 retired the key, so this surface neither rewrites nor drops it.
+      delivery: 'both',
       workflows: ['verify', 'onboard'],
     })
+  })
+
+  it('never rewrites the retired delivery key, even to a valid value', () => {
+    const updated = applyAgentDeliveryPolicy(
+      { delivery: 'commands', profile: 'core' },
+      { profile: 'custom', workflows: ['verify'] }
+    )
+    expect(updated.delivery).toBe('commands')
   })
 
   it('rejects duplicate workflow inputs at the public mutation boundary', () => {
     expect(() =>
       AgentDeliveryPolicyUpdateSchema.parse({
         profile: 'custom',
-        delivery: 'both',
         workflows: ['apply', 'apply'],
       })
     ).toThrow('Agent workflows must be unique.')
