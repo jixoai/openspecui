@@ -90,10 +90,11 @@ Direct Project Web defaults to `http://localhost:3100` when that presentation is
   This bypass is held only by the current page runtime, clears on refresh/reopen, and does not
   create a compatibility promise.
 
-OpenSpecUI 23 adapts the 2.x breaking line. Agent skills now live in one shared
-`~/.agents/skills` install, linked into each tool's own skills tree (copied where links cannot be
-made); command files are no longer generated at all, so `delivery` is a retired key that older
-configs may still carry and OpenSpecUI presents as evidence rather than a lever. The admitted
+OpenSpecUI 23 adapts the 2.x breaking line. Agent skills now come from one global install: a
+universal tool reads the shared `~/.agents/skills` tree, and every other tool reads its own global
+folder from the installer catalog (a project may still keep its own copy). Command files are no
+longer generated at all, so `delivery` is a retired key that older configs may still carry and
+OpenSpecUI presents as evidence rather than a lever. The admitted
 inventory is 87 tools — 49 registry-declared plus 38 supplied by the upstream installer catalog —
 with Amazon Q Developer retired in favour of Kiro. Generator provenance moves from a `SKILL.md`
 stamp to the installer's `~/.agents/.skill-lock.json`, which OpenSpecUI reads so a fresh install is

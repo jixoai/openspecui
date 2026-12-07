@@ -84,9 +84,9 @@ openspecui
 - 上游 npm 包现在要求 Node.js `>=22.20.0`；standalone 二进制不依赖 Node。仓库根为贡献者与 fixture 声明同一下限。
 - 若不兼容的 CLI 可执行文件仍然存在，版本不匹配对话框会提供 **Skip version check**。该绕过只在当前页面运行期有效，刷新或重新打开后清除，也不构成兼容性承诺。
 
-OpenSpecUI 23 适配 2.x 破坏性线。Agent 技能改为 `~/.agents/skills` 一份共享安装，再链接进每个工具
-自己的技能树（无法链接时退化为拷贝）；命令文件彻底不再生成，因此 `delivery` 成为退休键——旧配置仍可携带，
-OpenSpecUI 只把它当证据展示，不再当开关。已接受清单为 87 个工具（49 个注册表声明 + 38 个来自上游
+OpenSpecUI 23 适配 2.x 破坏性线。Agent 技能改为一次全局安装：universal 工具读共享的
+`~/.agents/skills`，其余工具读 installer catalog 声明的各自全局目录（项目仍可保留自己的一份）；命令
+文件彻底不再生成，因此 `delivery` 成为退休键——旧配置仍可携带，OpenSpecUI 只把它当证据展示，不再当开关。已接受清单为 87 个工具（49 个注册表声明 + 38 个来自上游
 installer catalog），Amazon Q Developer 退役并由 Kiro 接替。生成来源从 `SKILL.md` 的 `generatedBy`
 标记改为 installer 的 `~/.agents/.skill-lock.json`，OpenSpecUI 读取它，避免刚安装完就被误报为 stale。
 2.3 新增一个命令组 `lifecycle`，其解析后的动作挂在工作流钩子上；OpenSpecUI 将其解码为类型化证据，
