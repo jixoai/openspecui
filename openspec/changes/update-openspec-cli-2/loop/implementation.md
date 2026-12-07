@@ -80,3 +80,32 @@ Also measured and folded here: the instruction `lifecycle` member is `{before?, 
 `--at` but never folded into the operation projection; a phase is absent rather than empty); and
 `lifecycle actions --at` answers `invalid_lifecycle_hook` naming the six built-in hooks. The gated
 executor method was red-proved by deleting the gate: the refusal test then sees an executed result.
+
+### 2026-12-07 — a third correction: the global root is a per-tool installer fact
+
+The first link-tree fix used `<home>/<tool.skillsDir>/skills` as the global root. That is right for
+Claude Code and wrong for **31 of the 87** tools, measured against the pinned installer catalog:
+`cursor` and `amp` are universal and read `~/.agents/skills` even though their project folder is
+`.cursor`/`.agents`; `astrbot` reads `~/.astrbot/data/skills` globally but `data/skills` in a
+project; `devin`, `crush`, `goose`, `kimchi`, `qoder-cn`, `trae-cn` and `cortex` all have global
+folders that their project folder does not predict. The root is now generated as
+`INSTALLER_AGENT_FACTS` from the same catalog the CLI depends on, and the runtime reads it instead
+of deriving anything.
+
+The same probe exposed two adjacent truths:
+
+- **Two tools cannot be delivered globally at all.** `eve` and `promptscript` declare
+  `globalSkillsDir: null`, which is upstream's `supportsGlobalSkills` gate; `init` then chooses
+  project scope by itself. Measured: `init --tools=eve` writes `<project>/.agents/skills` plus
+  `<project>/agent/skills` and nothing under `$HOME`.
+- **Project scope has installed evidence.** A project-scope install writes
+  `<project>/.agents/skills/.openspec-target`; reading only `skillsScope: project` from config
+  misses a project that reached that scope because of a non-global tool.
+
+Finally, `stale-version` no longer fires on an absent stamp. 2.3 records provenance only for global
+installs, so a fresh project-scope install has none; requiring a stamp reported it stale
+immediately after a successful `init`. Staleness now requires a stamp from a non-admitted line.
+
+Verified end to end on real installs: `claude` (dedicated `~/.claude/skills`, 6/6, gen 2.3.0),
+`cursor` (shared `~/.agents/skills`, 6/6, gen 2.3.0), `eve` (project `agent`, 6/6),
+`promptscript` (project `.agents`, 6/6), universal `agents` inside a project-scope project (6/6).

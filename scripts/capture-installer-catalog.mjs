@@ -45,7 +45,12 @@ if (!Array.isArray(agents) || agents.length === 0) {
 }
 
 const registrySource = readFileSync(REGISTRY, 'utf8')
-const body = registrySource.slice(registrySource.indexOf('export const AGENT_DELIVERY_REGISTRY'))
+// Slice to the admitted array only: the retired-tool block below it also carries `value:` rows,
+// and folding a retired tool back into the facts table would resurrect it for lookups.
+const body = registrySource.slice(
+  registrySource.indexOf('export const AGENT_DELIVERY_REGISTRY'),
+  registrySource.indexOf('export interface RetiredAgentTool')
+)
 const declaredIds = [...body.matchAll(/\n {4}value: '([^']+)'/g)].map((match) => match[1])
 if (declaredIds.length === 0) {
   throw new Error('Could not read the declared registry ids; refusing to emit a partial catalog.')
@@ -58,6 +63,41 @@ function homeRelative(globalSkillsDir) {
   const parts = globalSkillsDir.split(path.sep)
   const index = parts.findIndex((part) => part.startsWith('.'))
   return index < 0 ? null : parts.slice(index).join('/')
+}
+
+/**
+ * Every declared tool's installer identity and global delivery root.
+ *
+ * The project-relative `skillsDir` cannot answer "where does this tool read skills on this
+ * machine": a universal tool reads the shared `~/.agents/skills` root, a non-universal tool reads
+ * its own global folder (which is often unrelated to its project folder — `cursor` reads
+ * `~/.cursor/skills` at global scope but `.agents/skills` in a project, and `astrbot` reads
+ * `~/.astrbot/data/skills` at global scope but `data/skills` in a project). Upstream decides both
+ * with `installerAgent(tool).globalSkillsDir` plus the universal rule below, so this table is
+ * generated rather than re-derived at runtime.
+ *
+ * `installerAgent` falls back to the `universal` agent for any id the catalog does not name, which
+ * is why an unknown tool still resolves to the shared root.
+ */
+const agentsById = new Map(agents.map((agent) => [agent.id, agent]))
+
+function installerFacts(value) {
+  const agent = agentsById.get(ALIASES[value] ?? value) ?? agentsById.get('universal')
+  if (!agent) throw new Error(`The pinned catalog has no universal agent; cannot resolve ${value}.`)
+  // Upstream's `globalDirectories()` writes a shared root for every universal agent except the two
+  // Antigravity variants, which keep their dedicated folder.
+  const deliversToSharedGlobal =
+    agent.universal && agent.id !== 'antigravity' && agent.id !== 'antigravity-cli'
+  return {
+    value,
+    installerId: agent.id,
+    universal: agent.universal === true,
+    deliversToSharedGlobal,
+    // Keep the declared value: `null` is upstream's own "cannot be installed globally" gate
+    // (`supportsGlobalSkills`), which forces a selecting project into project scope. Overwriting it
+    // with the shared root would claim a global delivery upstream refuses to perform.
+    globalSkillsDir: homeRelative(agent.globalSkillsDir),
+  }
 }
 
 const entries = agents
@@ -121,7 +161,66 @@ for (const entry of entries) {
 lines.push(']')
 lines.push('')
 
+const factValues = [...new Set([...declaredIds, ...entries.map((entry) => entry.value)])].sort()
+const facts = factValues.map(installerFacts)
+const withoutGlobal = facts
+  .filter((fact) => fact.globalSkillsDir === null)
+  .map((fact) => fact.value)
+if (withoutGlobal.length === 0) {
+  throw new Error('Every tool reported a global skills root; the universal fallback is broken.')
+}
+
+lines.push(
+  "/** One tool's installer identity and the root it reads skills from at global scope. */"
+)
+lines.push('export interface InstallerAgentFacts {')
+lines.push('  /** Project-relative parent of the tool folder, e.g. `.claude`. */')
+lines.push('  readonly value: string')
+lines.push('  readonly installerId: string')
+lines.push('  readonly universal: boolean')
+lines.push(
+  '  /** True when the global install writes the shared `~/.agents/skills` root for it. */'
+)
+lines.push('  readonly deliversToSharedGlobal: boolean')
+lines.push(
+  '  /** Home-relative global skills root; null when the tool cannot be delivered globally. */'
+)
+lines.push('  readonly globalSkillsDir: string | null')
+lines.push('}')
+lines.push('')
+lines.push('/**')
+lines.push(` * Installer facts for all ${facts.length} admitted tools.`)
+lines.push(' *')
+lines.push(
+  ' * Generated — do not edit by hand; rerun `node scripts/capture-installer-catalog.mjs`.'
+)
+lines.push(' */')
+lines.push('export const INSTALLER_AGENT_FACTS: Readonly<Record<string, InstallerAgentFacts>> = {')
+for (const fact of facts) {
+  lines.push(`  ${JSON.stringify(fact.value)}: {`)
+  lines.push(`    value: ${JSON.stringify(fact.value)},`)
+  lines.push(`    installerId: ${JSON.stringify(fact.installerId)},`)
+  lines.push(`    universal: ${fact.universal},`)
+  lines.push(`    deliversToSharedGlobal: ${fact.deliversToSharedGlobal},`)
+  lines.push(
+    `    globalSkillsDir: ${fact.globalSkillsDir === null ? 'null' : JSON.stringify(fact.globalSkillsDir)},`
+  )
+  lines.push('  },')
+}
+lines.push('}')
+lines.push('')
+
 writeFileSync(OUT, lines.join('\n'))
+
+// The generator writes long one-per-line members that Prettier re-wraps; run the repository's own
+// formatter so a regeneration never leaves `format:check` red.
+const { execFileSync } = await import('node:child_process')
+execFileSync(process.execPath, [
+  path.join(REPO, 'node_modules/prettier/bin/prettier.cjs'),
+  '--write',
+  OUT,
+])
+
 console.log(
-  `[capture-installer-catalog] wrote ${entries.length} tools to ${path.relative(REPO, OUT)}`
+  `[capture-installer-catalog] wrote ${entries.length} catalog tools and ${facts.length} installer fact rows to ${path.relative(REPO, OUT)}`
 )

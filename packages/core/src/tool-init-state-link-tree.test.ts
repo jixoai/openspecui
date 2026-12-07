@@ -30,11 +30,22 @@ const CLAUDE: ToolConfig = {
   command: null,
 }
 
+/** Universal: the installer writes the shared tree and this tool has no folder of its own. */
 const SHARED_AGENTS: ToolConfig = {
   name: 'Shared .agents skills',
   value: 'agents',
   available: true,
   skillsDir: '.agents',
+  capability: 'skills-invocable',
+  command: null,
+}
+
+/** A tool the installer cannot deliver globally at all (measured on the pinned catalog). */
+const PROJECT_ONLY_EVE: ToolConfig = {
+  name: 'Eve',
+  value: 'eve',
+  available: true,
+  skillsDir: 'agent',
   capability: 'skills-invocable',
   command: null,
 }
@@ -126,7 +137,10 @@ describe('OpenSpec 2.3 skills delivery root', () => {
 
     const states = await project(projectDir, [CLAUDE, SHARED_AGENTS])
     const claude = states.get('claude')
-    expect(claude?.skillsScope).toEqual({ kind: 'shared-global', sharedSkillsRoot: '.agents' })
+    expect(claude?.skillsScope).toEqual({
+      kind: 'dedicated-global',
+      skillsRoot: join(home, '.claude', 'skills'),
+    })
     expect(claude?.expectedSkillCount).toBe(2)
     expect(claude?.presentExpectedSkillCount).toBe(0)
     expect([...(claude?.missingSkillWorkflows ?? [])].sort()).toEqual(['apply', 'explore'])
@@ -135,6 +149,10 @@ describe('OpenSpec 2.3 skills delivery root', () => {
 
     // A universal tool reads the canonical tree directly, so the same disk state is complete.
     const agents = states.get('agents')
+    expect(agents?.skillsScope).toEqual({
+      kind: 'shared-global',
+      skillsRoot: join(home, '.agents', 'skills'),
+    })
     expect(agents?.presentExpectedSkillCount).toBe(2)
     expect(agents?.missingSkillWorkflows).toEqual([])
     // The lock is the provenance for a shared-global delivery.
@@ -164,5 +182,32 @@ describe('OpenSpec 2.3 skills delivery root', () => {
     expect(claude?.skillsScope).toEqual({ kind: 'project', skillsDir: '.claude' })
     expect(claude?.presentExpectedSkillCount).toBe(1)
     expect([...(claude?.missingSkillWorkflows ?? [])].sort()).toEqual(['explore'])
+  })
+
+  it('reads project scope from the installed marker, not only from config', async () => {
+    const { projectDir } = await scene('marker')
+    await writeSkill(join(projectDir, '.agents', 'skills'), 'openspec-apply-change')
+    await writeSkill(join(projectDir, '.agents', 'skills'), 'openspec-explore')
+    // Upstream writes this marker for a project-scope install; `init` also chooses that scope by
+    // itself when a selected tool cannot be delivered globally, so config alone cannot answer.
+    await writeFile(join(projectDir, '.agents', 'skills', '.openspec-target'), 'agents\n')
+
+    const agents = (await project(projectDir, [SHARED_AGENTS])).get('agents')
+    expect(agents?.skillsScope).toEqual({ kind: 'project', skillsDir: '.agents' })
+    expect(agents?.presentExpectedSkillCount).toBe(2)
+  })
+
+  it('treats a tool the installer cannot deliver globally as project-only', async () => {
+    const { projectDir } = await scene('project-only')
+    // Measured: `init --tools=eve` writes the project, never `$HOME/agent/skills`.
+    await writeSkill(join(projectDir, '.agents', 'skills'), 'openspec-apply-change')
+    await writeSkill(join(projectDir, '.agents', 'skills'), 'openspec-explore')
+    await writeSkill(join(projectDir, 'agent', 'skills'), 'openspec-apply-change')
+    await writeSkill(join(projectDir, 'agent', 'skills'), 'openspec-explore')
+
+    const eve = (await project(projectDir, [PROJECT_ONLY_EVE])).get('eve')
+    expect(eve?.skillsScope).toEqual({ kind: 'project', skillsDir: 'agent' })
+    expect(eve?.presentExpectedSkillCount).toBe(2)
+    expect(eve?.missingSkillWorkflows).toEqual([])
   })
 })

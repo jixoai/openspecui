@@ -119,14 +119,19 @@ function WorkflowInventoryLine({
 function describeSkillsScope(scope: ToolInitState['skillsScope']): string {
   switch (scope.kind) {
     case 'shared-global':
-      return `shared global ~/${scope.sharedSkillsRoot}/skills`
+      return `shared global ${displayHomeRelative(scope.skillsRoot)}`
     case 'dedicated-global':
-      return `dedicated global ~/${scope.globalSkillsDir}/skills`
+      return `dedicated global ${displayHomeRelative(scope.skillsRoot)}`
     case 'project':
       return `project ${scope.skillsDir}/skills`
     case 'none':
       return 'none'
   }
+}
+
+/** Show the resolved absolute root with the home prefix folded, without hiding the rest of it. */
+function displayHomeRelative(path: string): string {
+  return path.replace(/^(?:\/Users\/[^/]+|\/home\/[^/]+|[A-Za-z]:\\Users\\[^\\]+)(?=\/|\\)/, '~')
 }
 
 function AgentEvidence({ tool, state }: { tool: ToolConfig; state: ToolInitState }) {

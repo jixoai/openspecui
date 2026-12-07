@@ -118,14 +118,20 @@ carry a `references/` folder.
 
 Two facts only became clear by running a real `init --tools=claude` with an isolated `HOME`:
 
-1. **The canonical copy is not the tool's delivery.** 2.3.0 writes 7 `SKILL.md` under
+1. **The canonical copy is not always the tool's delivery.** 2.3.0 writes 7 `SKILL.md` under
    `~/.agents/skills/` **and** 7 per-tool entries under `~/.claude/skills/`, each a relative
    symlink into the canonical tree (`openspec`, 6 workflow skills, plus `references/`). A
    projection that counts only the canonical tree reports a tool as fully installed while its
-   link tree is missing — the tool cannot see any of it. The delivery root is therefore
-   `<home>/<tool.skillsDir>/skills` for a tool folder tool, and the canonical root only for a
-   universal `.agents` tool. Plain directories are legal there too: upstream falls back to
-   copying where links cannot be made, so the check must not require a symlink.
+   link tree is missing — the tool cannot see any of it. The delivery root is a **per-tool
+   installer fact**, not a naming rule: a universal tool reads `~/.agents/skills`, a
+   non-universal tool reads its own global folder, and those folders do not follow the project
+   folder (`astrbot`: `data/skills` in a project, `~/.astrbot/data/skills` globally; `cursor`:
+   `.cursor/skills` in a project, `~/.agents/skills` globally). Measured against the pinned
+   catalog, a naive `<home>/<tool.skillsDir>/skills` rule is wrong for **31 of 87** tools.
+   Plain directories are legal: upstream copies where links cannot be made. Two tools (`eve`,
+   `promptscript`) declare no global folder at all, which is upstream's own
+   `supportsGlobalSkills === false` gate — `init` then chooses project scope by itself, and the
+   project tree is their delivery.
 2. **`generatedBy` no longer exists.** SKILL.md carries no generator stamp (verified on all 7
    files). Provenance moved to the `skills` installer lock:
    `~/.agents/.skill-lock.json` (or `$XDG_STATE_HOME/skills/.skill-lock.json`), version 3,
@@ -135,8 +141,20 @@ Two facts only became clear by running a real `init --tools=claude` with an isol
    read once per projection and applied only to a shared-global tool that actually delivers
    skills.
 
-End-to-end check on the pinned binary: a project initialized with `--tools=claude` projects
-`6/6` core-profile skills, `generatedBy 2.3.0`, `status: initialized`, no issues.
+Project scope is likewise an installed fact, not only an authored one: a project-scope install
+writes `<project>/.agents/skills/.openspec-target`, and `init --tools=eve` reaches that scope
+without any config key (because `eve` cannot be delivered globally). Reading only
+`skillsScope: project` from config would miss it.
+
+End-to-end checks on the pinned binary, each against a real `init` with an isolated `HOME`:
+
+| tool         | scope                                   | projected |
+| ------------ | --------------------------------------- | --------- |
+| `claude`     | dedicated global `~/.claude/skills`      | 6/6, gen 2.3.0, initialized |
+| `cursor`     | shared global `~/.agents/skills`         | 6/6, gen 2.3.0, initialized |
+| `eve`        | project `agent`                          | 6/6, initialized |
+| `promptscript` | project `.agents`                      | 6/6, initialized |
+| `agents` (in a project-scope project) | project `.agents` | 6/6, initialized |
 
 ### P4 — parity (verified by probe), with two exceptions that are NOT parity
 

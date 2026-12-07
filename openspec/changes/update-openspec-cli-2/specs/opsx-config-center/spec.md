@@ -47,8 +47,19 @@ Scenario titles below are inherited scenario identity: a title that names an old
   skills folder
 - **WHEN** Agent delivery is projected for a 2.3 session
 - **THEN** MiniMax evidence SHALL identify its dedicated user-global root
-- **AND** Codex SHALL be reported as shared-global, delivered through `<home>/.codex/skills`
-- **AND** the canonical `~/.agents/skills` copy SHALL NOT be reported as Codex's delivery
+- **AND** Codex SHALL be reported as shared-global, delivered through the canonical
+  `~/.agents/skills` tree, because upstream's installer maps it to the universal agent
+- **AND** a tool whose installer names its own global folder (Claude Code, Cursor's declared
+  folder, AstrBot's `~/.astrbot/data/skills`) SHALL report that folder instead
+
+#### Scenario: The global root comes from the installer catalog
+
+- **GIVEN** a tool's project folder does not predict its global folder (`astrbot`:
+  `data/skills` in a project, `~/.astrbot/data/skills` globally)
+- **WHEN** its delivery scope is resolved
+- **THEN** the global root SHALL come from the generated installer facts, not from a naming rule
+- **AND** a tool the installer cannot deliver globally (`eve`, `promptscript`) SHALL be project-only
+- **AND** its project root SHALL be the reported delivery rather than an invented global path
 
 #### Scenario: A broken link tree is not a complete install
 
@@ -67,10 +78,13 @@ Scenario titles below are inherited scenario identity: a title that names an old
 
 #### Scenario: A project may keep its own skills
 
-- **GIVEN** a project sets `skillsScope: project` (or was initialized with `--scope project`)
+- **GIVEN** a project holds `<project>/.agents/skills/.openspec-target`, or records
+  `skillsScope: project` in `openspec/config.yaml`
 - **WHEN** Agent delivery is projected
-- **THEN** that project's own skills tree SHALL be the delivery root for shared-global tools
-- **AND** the shared global tree SHALL NOT be counted as its delivery
+- **THEN** that project's own skills tree SHALL be the delivery root for every tool
+- **AND** the global tree SHALL NOT be counted as its delivery
+- **AND** the installed marker SHALL be accepted as evidence, because `init` chooses project scope
+  by itself when a selected tool cannot be delivered globally
 
 #### Scenario: Zed is a 1.10-line skills-only target
 
@@ -195,6 +209,14 @@ Scenario titles below are inherited scenario identity: a title that names an old
 - **THEN** the Router SHALL reject the tool before a CLI process starts
 - **AND** SHALL preserve the CLI-owned literal `tools: 'all'` without rewriting it from the projected
   inventory
+
+#### Scenario: Absence of provenance is not staleness
+
+- **GIVEN** a 2.3 project-scope install records no provenance anywhere (the lock covers global
+  installs only)
+- **WHEN** generator evidence is computed
+- **THEN** the tool SHALL NOT be reported `stale-version` for the missing stamp
+- **AND** `stale-version` SHALL require a stamp that names a line this build does not admit
 
 #### Scenario: Generator provenance comes from the installer lock
 

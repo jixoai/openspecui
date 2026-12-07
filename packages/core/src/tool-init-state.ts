@@ -46,6 +46,7 @@ import {
   type AgentProjectCleanup,
   type ToolConfig,
 } from './agent-delivery-registry.js'
+import { INSTALLER_AGENT_FACTS } from './installer-catalog-tools.js'
 import { parseOpenSpecCliVersion } from './openspec-compat.js'
 import {
   OPSX_ALL_WORKFLOWS,
@@ -75,51 +76,80 @@ export const PINNED_AGENT_GENERATOR_VERSION = '2.3.0'
 /**
  * Physical delivery scope of one tool's skills inventory.
  *
- * OpenSpec 2.0 changed this model twice over: skills are written **once** to a shared
- * `~/.agents/skills/` copy and each tool's own folder becomes a link to it (a plain copy where a
- * link cannot be made), while a project may still opt into keeping its own copy (`--scope project`,
- * or `skillsScope: project` once the project already holds skills). So "shared global" and
- * "dedicated global" are different facts: MiniMax keeps a real folder of its own, every other tool
- * reads the shared one, and `project` is a per-project choice rather than a per-tool constant.
+ * OpenSpec 2.0 changed this model twice over: skills are written **once** to a global tree and each
+ * tool's own folder becomes a link to it (a plain copy where a link cannot be made), while a project
+ * may still opt into keeping its own copy (`--scope project`, or `skillsScope: project` once the
+ * project already holds skills).
+ *
+ * The global root is **not** derivable from the project-relative `skillsDir`: a universal tool
+ * reads the shared `~/.agents/skills` tree, while a non-universal tool reads its own global folder
+ * that often has nothing to do with its project folder (`cursor` reads `~/.agents/skills` at global
+ * scope but `.cursor/skills` in a project; `astrbot` reads `~/.astrbot/data/skills` globally but
+ * `data/skills` in a project). Both forms therefore carry the absolute root, and a tool the
+ * installer cannot deliver globally is project-only.
  */
 export type ToolSkillsScope =
-  | { kind: 'shared-global'; sharedSkillsRoot: string }
-  | { kind: 'dedicated-global'; globalSkillsDir: string }
+  | { kind: 'shared-global'; skillsRoot: string }
+  | { kind: 'dedicated-global'; skillsRoot: string }
   | { kind: 'project'; skillsDir: string }
   | { kind: 'none' }
 
 /** The shared skills root every vendor-neutral reader uses (upstream `~/.agents/skills`). */
 export const SHARED_GLOBAL_SKILLS_ROOT = '.agents'
 
+/** Upstream's project-scope marker: it lists the tools set up in this project. */
+export const PROJECT_SKILLS_TARGET_MARKER = '.openspec-target'
+
 /**
  * Resolve the skills scope for one registry entry under the **2.3 model**.
  *
- * Unlike the pre-2.0 model this is not a per-tool constant: an admitted 2.3 session writes to the
- * shared root unless the project opted into keeping its own copy. `resolveProjectSkillsScope`
- * applies that project-level choice; this function answers only the tool's own capability.
+ * `INSTALLER_AGENT_FACTS` is generated from the installer the pinned CLI depends on, because the
+ * global root is a per-tool installer fact rather than a naming convention. A project-level
+ * `skillsScope: project` choice is applied by `resolveProjectSkillsScope`.
  */
 export function resolveToolSkillsScope(tool: ToolConfig): ToolSkillsScope {
-  if (tool.globalSkillsDir) {
-    // A tool that declares a dedicated global folder reads its own, never the shared copy.
-    return { kind: 'dedicated-global', globalSkillsDir: tool.globalSkillsDir }
+  const facts = INSTALLER_AGENT_FACTS[tool.value]
+  if (facts?.globalSkillsDir) {
+    const root = facts.deliversToSharedGlobal
+      ? resolveSharedGlobalSkillsDir()
+      : resolve(resolveAgentHome(), facts.globalSkillsDir)
+    return facts.deliversToSharedGlobal
+      ? { kind: 'shared-global', skillsRoot: root }
+      : { kind: 'dedicated-global', skillsRoot: root }
   }
-  if (tool.skillsDir) return { kind: 'shared-global', sharedSkillsRoot: SHARED_GLOBAL_SKILLS_ROOT }
+  if (!facts) {
+    // A registry-declared tool the installer catalog does not name. Keep the declared global root
+    // when there is one; otherwise treat it as project-only rather than inventing a global path.
+    if (tool.globalSkillsDir) {
+      return {
+        kind: 'dedicated-global',
+        skillsRoot: resolveGlobalSkillsInventoryDir(tool.globalSkillsDir),
+      }
+    }
+    if (tool.skillsDir) return { kind: 'project', skillsDir: tool.skillsDir }
+    return { kind: 'none' }
+  }
+  // The installer names the tool but gives it no global folder: upstream cannot deliver it
+  // globally, so an `init` that selects it writes project-scope artifacts.
+  if (tool.skillsDir) return { kind: 'project', skillsDir: tool.skillsDir }
   return { kind: 'none' }
 }
 
 /**
  * Apply the project's skills-scope choice on top of a tool's capability.
  *
- * A project that keeps its own skills writes them under `<skillsDir>/skills`; otherwise every
- * shared-capable tool reads the one global copy. Dedicated-global tools are unaffected either way,
- * because upstream never moves their folder.
+ * A project that keeps its own skills writes them under `<skillsDir>/skills`; otherwise a
+ * globally-deliverable tool reads the global tree resolved above.
  */
 export function resolveProjectSkillsScope(
   tool: ToolConfig,
   projectKeepsOwnSkills: boolean
 ): ToolSkillsScope {
   const scope = resolveToolSkillsScope(tool)
-  if (scope.kind !== 'shared-global' || !projectKeepsOwnSkills || !tool.skillsDir) return scope
+  // A project that keeps its own skills moves every tool into the project, dedicated-global ones
+  // included: upstream's project install writes the shared `.agents/skills` tree plus each tool's
+  // own folder under the project.
+  if (scope.kind === 'none' || !projectKeepsOwnSkills || !tool.skillsDir) return scope
   return { kind: 'project', skillsDir: tool.skillsDir }
 }
 
@@ -549,6 +579,11 @@ async function areExpectedCommandContentsCurrent(
  */
 function isCurrentGeneratedByVersion(version: string | null, hasAnyArtifacts: boolean): boolean {
   if (!hasAnyArtifacts) return true
+  // Absence is not evidence of staleness. OpenSpec 2.3 records provenance only for global
+  // installs (the skills lock); a project-scope install writes none at all, so requiring a stamp
+  // would report every such project as stale right after a successful init. `stale-version` is
+  // therefore claimed only when a stamp exists and names a line this build does not admit.
+  if (version === null) return true
   return parseOpenSpecCliSeries(version) !== null
 }
 
@@ -710,8 +745,21 @@ function resolveSummaryStatus(
  * read-only single-key peek, not a config parser: anything unreadable (missing file, bad YAML, a
  * different value) means "no, use the shared copy", which is also the upstream default.
  */
+/**
+ * Whether this project keeps its own skills.
+ *
+ * Two independent pieces of evidence, because the config key alone is not the installed truth:
+ * a project-scope install writes the shared project tree with upstream's `.openspec-target` marker
+ * (and `init` chooses project scope by itself when a selected tool cannot be delivered globally),
+ * while `skillsScope: project` records the same choice in authoring space. Either one means every
+ * tool reads its project tree.
+ */
 async function projectKeepsOwnSkills(projectDir: string): Promise<boolean> {
   try {
+    const marker = await reactiveReadFile(
+      join(projectDir, SHARED_GLOBAL_SKILLS_ROOT, 'skills', PROJECT_SKILLS_TARGET_MARKER)
+    )
+    if (marker !== null) return true
     const config = await reactiveReadFile(join(projectDir, 'openspec', 'config.yaml'))
     if (config === null) return false
     return /^skillsScope:\s*project\s*$/m.test(config)
@@ -770,42 +818,36 @@ async function projectToolInitStates(
       // exactly what `shouldInspectCommands` now asks: is there anything old on disk to explain.
       const shouldGenerateSkills = true
       const shouldGenerateCommands = false
-      const inventoryRoot =
-        skillsScope.kind === 'dedicated-global'
-          ? resolveGlobalSkillsInventoryDir(skillsScope.globalSkillsDir)
-          : skillsScope.kind === 'shared-global'
-            ? resolveSharedGlobalSkillsDir()
-            : resolve(projectDir, skillsScope.skillsDir, 'skills')
-      const skillArtifacts = getSkillArtifactsFromInventory(inventoryRoot)
       /**
-       * Where this tool actually reads its skills.
+       * The one root this tool reads skills from.
        *
-       * A shared-global tool that owns a folder (`.claude`, `.cursor`, …) reads its own
-       * `skills/` tree, which 2.3 fills with links to the canonical copy — or plain copies
-       * where links cannot be made. The canonical tree in `~/.agents/skills` is not that
-       * tool's delivery, so counting it alone would report a broken link tree as fully
-       * installed. A universal tool (`.agents`) reads the canonical tree directly.
+       * The scope already resolved it: a global scope carries the absolute installer root (the
+       * shared tree or the tool's own), and a project scope resolves under the project. There is no
+       * second derivation here — the earlier "tool folder under home" guess was wrong for 31 of the
+       * 87 tools (`cursor` and `amp` read `~/.agents/skills`, `astrbot` reads
+       * `~/.astrbot/data/skills`, `eve` cannot be delivered globally at all).
        */
       const deliveryRoot =
-        skillsScope.kind === 'shared-global' &&
-        tool.skillsDir &&
-        tool.skillsDir !== SHARED_GLOBAL_SKILLS_ROOT
-          ? resolveGlobalSkillsInventoryDir(tool.skillsDir)
-          : inventoryRoot
+        skillsScope.kind === 'project'
+          ? resolve(projectDir, skillsScope.skillsDir, 'skills')
+          : skillsScope.skillsRoot
       const deliveredSkillArtifacts = getSkillArtifactsFromInventory(deliveryRoot)
       // Legacy command files can only exist in a project, and only from a pre-2.0 run; a
       // global-scope entry has no project folder of its own to inspect.
       const shouldInspectCommands = skillsScope.kind === 'project'
       const commandArtifacts = shouldInspectCommands ? getCommandArtifacts(projectDir, tool) : []
-      const existingSkillPaths =
-        skillsScope.kind === 'project'
-          ? await getExistingSkillPaths(
-              projectDir,
-              skillsScope.skillsDir,
-              skillArtifacts,
-              projectRootEntries
-            )
-          : await getExistingInventorySkillPaths(deliveryRoot, deliveredSkillArtifacts)
+      const existingSkillPaths = await getExistingInventorySkillPaths(
+        deliveryRoot,
+        deliveredSkillArtifacts
+      )
+      // A project-scope tool folder only exists when the project itself holds it; keep the
+      // project-root guard so a missing folder is not read as an empty one.
+      if (
+        skillsScope.kind === 'project' &&
+        !projectRootEntries.has(basename(resolve(projectDir, skillsScope.skillsDir)))
+      ) {
+        existingSkillPaths.clear()
+      }
       const existingCommandPaths = shouldInspectCommands
         ? await getExistingCommandPaths(commandArtifacts)
         : new Set<string>()
@@ -850,7 +892,8 @@ async function projectToolInitStates(
         // 2.x global skills are not stamped in SKILL.md; their provenance is the installer lock.
         // Applying it only when something is actually delivered keeps an uninstalled tool
         // unprovenanced rather than inheriting another tool's install.
-        (skillsScope.kind === 'shared-global' && installedSkillWorkflows.length > 0
+        ((skillsScope.kind === 'shared-global' || skillsScope.kind === 'dedicated-global') &&
+        installedSkillWorkflows.length > 0
           ? sharedSkillsProvenance
           : null) ??
         (migrationEvidence
