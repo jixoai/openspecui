@@ -232,6 +232,19 @@ export const SHARED_AGENTS_SKILLS_OWNER_CANDIDATES: readonly [
  * 1.17.0, a pure series rotation: the ten 1.14 Agent tools (amp, atomcode, codestudio, dsh, easycode,
  * gigacode, grok, gsd, veai, warp) and every 1.13/1.12 root fact carry forward.
  */
+/**
+ * Whether an admitted CLI series writes per-tool command files at all.
+ *
+ * OpenSpec 2.0 stopped generating them, but the CLI still ships `command-generation/` and
+ * `getCommandContents`, so an import-based probe keeps succeeding and would report a project's
+ * leftover pre-2.0 files as current delivery. This is therefore a series fact, not a capability
+ * probe: the 2.3 line generates no command files for any tool.
+ */
+export function openSpecCliSeriesGeneratesCommands(series: AgentCliSeries | null): boolean {
+  if (series === null) return false
+  return false
+}
+
 export function selectAgentDeliveryRegistry(cliVersion: string | null): ToolConfig[] {
   const series = parseOpenSpecCliSeries(cliVersion)
   if (series === null) {

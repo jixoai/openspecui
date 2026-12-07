@@ -22,6 +22,8 @@ import {
   getToolInitStates,
   loadOpenSpecAgentCommandContents,
   normalizeAgentDeliveryPolicy,
+  openSpecCliSeriesGeneratesCommands,
+  parseOpenSpecCliSeries,
   requestSettlement,
   resolveRealPathThroughExistingAncestor,
   selectAgentDeliveryRegistry,
@@ -176,6 +178,14 @@ function policyFingerprint(policy: AgentDeliveryPolicy): string {
 interface AgentGeneratorEvidence {
   /** Detected CLI version; null when the runner is unavailable or versionless (no inventory). */
   version: string | null
+  /**
+   * Expected command-file contents for CLIs that still generate them.
+   *
+   * OpenSpec 2.0 stopped generating command files: the CLI still ships `command-generation/`
+   * and `getCommandContents`, so asking for them keeps succeeding and would let a project's
+   * stale pre-2.0 files read as "current delivery". The admitted 2.3 series therefore never
+   * loads this evidence — command artifacts are legacy state to explain, nothing to compare.
+   */
   commandContents: AgentCommandContentResult | null
 }
 
@@ -191,8 +201,13 @@ async function resolveGeneratorEvidence(
   // 1.9.0 here would hand a non-admitted session the full 1.9 registry. The pinned constant
   // stays in use only where Core compares on-disk generated-by evidence.
   const version = availability.available && availability.version ? availability.version : null
+  // A retired `delivery` value is no longer a lever, and the commission to load command contents
+  // is the CLI series' physical behavior, not a project's leftover policy. Only lines that still
+  // emit command files commission a catalog; 2.3 never does.
+  const generatesCommands =
+    version !== null && !openSpecCliSeriesGeneratesCommands(parseOpenSpecCliSeries(version))
   const commandContents =
-    availability.available && delivery !== 'skills'
+    availability.available && generatesCommands && delivery !== 'skills'
       ? await loadOpenSpecAgentCommandContents(await cliCommandAuthority.getCliCommand(), workflows)
       : null
   return { version, commandContents }

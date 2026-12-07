@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-29 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
  * 1. Own the live Agent policy draft and present current registry, readiness, drift, cleanup, and migration evidence.
  * 2. Own Agent selection plus cancellable Init, Update, and Repair command execution with global pending locks.
  * 3. Promote loading and failed authority directly without publishing this surface to static mode.
@@ -7,6 +7,9 @@
  * 5. Render version-scoped command-surface unavailability evidence.
  * 6. Fetch the 1.15-gated dry-run plan preview when Update/Repair opens and hand it to the
  *    command Dialog as read-only evidence; unavailability never gates the real mutation.
+ * 7. Present OpenSpec 2.3 delivery truthfully: `delivery` is a retired key (still parsed, no
+ *    longer a lever), skills render their physical scope (shared global / dedicated global /
+ *    project), and command artifacts are legacy evidence rather than a promised location.
  *
  * Original request (2026-08-01): move Agent delivery into a Config secondary page and keep Settings read-only.
  * Review correction (2026-08-02): replacement inventory Push must not discard an unsaved Agent policy draft.
@@ -14,6 +17,7 @@
 
  * Original request (2026-08-15): "v9的适配需要同时适配 1.8和1.9。"
  * Original request (2026-10-29): "检查一下上游openspec是否发布新版本，如果我们按照规范跟进更新" — update plan preview evidence (target-openspec-cli-115-line).
+ * Original request (2026-12-05): "我看到的上游已经到 v2.3.0" — 2.3 delivery model (target/openspec-cli-2).
  */
 import {
   AgentIntegrationsCommandDialog,
@@ -107,11 +111,32 @@ function WorkflowInventoryLine({
   )
 }
 
+/**
+ * Where this tool's skills physically live. OpenSpec 2.0 moved the default to one shared copy in
+ * `~/.agents/skills/` with per-tool links, so the registry's `skillsDir` is no longer "the place
+ * this tool reads from" — it is the project-local path a 2.0 project keeps only when it opted out.
+ */
+function describeSkillsScope(scope: ToolInitState['skillsScope']): string {
+  switch (scope.kind) {
+    case 'shared-global':
+      return `shared global ~/${scope.sharedSkillsRoot}/skills`
+    case 'dedicated-global':
+      return `dedicated global ~/${scope.globalSkillsDir}/skills`
+    case 'project':
+      return `project ${scope.skillsDir}/skills`
+    case 'none':
+      return 'none'
+  }
+}
+
 function AgentEvidence({ tool, state }: { tool: ToolConfig; state: ToolInitState }) {
-  const deliverySummary = [
-    tool.skillsDir ? `Skills: ${tool.skillsDir}` : null,
-    tool.globalSkillsDir ? `Global skills: ~/${tool.globalSkillsDir}/skills` : null,
-    tool.command ? `Commands: ${tool.command.pathTemplate}` : null,
+  const skillsScopeDescription = describeSkillsScope(state.skillsScope)
+  // Command artifacts stopped being generated in OpenSpec 2.0. Keep them as legacy evidence only:
+  // a path here describes what an older CLI left on disk, never what this line will write.
+  const legacyDeliverySummary = [
+    tool.skillsDir ? `Project skills path: ${tool.skillsDir}` : null,
+    tool.globalSkillsDir ? `Dedicated global path: ~/${tool.globalSkillsDir}/skills` : null,
+    tool.command ? `Legacy commands: ${tool.command.pathTemplate}` : null,
   ].filter((value): value is string => value !== null)
 
   return (
@@ -124,7 +149,7 @@ function AgentEvidence({ tool, state }: { tool: ToolConfig; state: ToolInitState
           <p>
             <span className="text-muted-foreground">Capability:</span> {tool.capability}
           </p>
-          {deliverySummary.map((line) => (
+          {legacyDeliverySummary.map((line) => (
             <p key={line} className="break-all font-mono">
               {line}
             </p>
@@ -166,17 +191,16 @@ function AgentEvidence({ tool, state }: { tool: ToolConfig; state: ToolInitState
           {tool.setupNote ? <p>{tool.setupNote}</p> : null}
         </div>
         <div className="min-w-0 space-y-1">
-          <p>
+          <p data-testid="skills-scope">
             <span className="text-muted-foreground">Skills scope:</span>{' '}
-            {state.skillsScope.kind === 'user-global'
-              ? `user-global ~/${state.skillsScope.globalSkillsDir}/skills`
-              : state.skillsScope.kind === 'project'
-                ? `project ${state.skillsScope.skillsDir}/skills`
-                : 'none'}
+            <span className="font-mono">{skillsScopeDescription}</span>
           </p>
           <p>
-            Skills {state.presentExpectedSkillCount}/{state.expectedSkillCount} · Commands{' '}
-            {state.presentExpectedCommandCount}/{state.expectedCommandCount}
+            Skills {state.presentExpectedSkillCount}/{state.expectedSkillCount}
+            {/* 2.0 generates no command files, so a "0/0" pair would read as a failure here. */}
+            {state.expectedCommandCount > 0
+              ? ` · Legacy commands ${state.presentExpectedCommandCount}/${state.expectedCommandCount}`
+              : null}
           </p>
           {state.generatedByVersion ? (
             <p>
@@ -570,17 +594,22 @@ export function ConfigAgents() {
                     className="w-full"
                   />
                 </label>
-                <label className="space-y-1.5 text-xs font-medium">
+                <div className="space-y-1.5 text-xs font-medium">
                   <span>Delivery</span>
-                  <Select
-                    value={delivery}
-                    options={DELIVERY_OPTIONS}
-                    onValueChange={setDelivery}
-                    ariaLabel="Agent delivery mode"
-                    disabled={interactionLocked}
-                    className="w-full"
-                  />
-                </label>
+                  {/* OpenSpec 2.0 retired the key: it is still accepted so older configs keep
+                      working, but it no longer changes what gets written. Presenting it as a
+                      control would promise a lever that does nothing, so it renders as evidence. */}
+                  <div className="border-border/70 bg-muted/30 rounded-md border px-2.5 py-1.5">
+                    <p className="font-mono text-[11px]">
+                      {DELIVERY_OPTIONS.find((option) => option.value === delivery)?.label ??
+                        delivery}
+                    </p>
+                    <p className="text-muted-foreground text-[11px]">
+                      Retired in OpenSpec 2.0 — every Agent gets skills and no Agent gets command
+                      files. Kept only so pre-2.0 configurations still parse.
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className={profile === 'custom' ? 'space-y-2' : 'space-y-2 opacity-60'}>
