@@ -84,28 +84,29 @@ Direct Project Web defaults to `http://localhost:3100` when that presentation is
 - Stable 2.3.x is identified as the current line; this is a single-series window.
 - OpenSpec CLI `<2.3.0` (including the whole 1.x history and the 2.0-2.2 lines below this floor),
   CLI `>=2.4.0`, and every prerelease are unsupported by OpenSpecUI 23 and blocked by default.
-- The upstream npm package now requires Node.js `>=22.12.0`; the standalone binary does not use
+- The upstream npm package now requires Node.js `>=22.20.0`; the standalone binary does not use
   Node. The repository root declares the same floor for contributors and fixtures.
 - If an incompatible CLI executable is available, the mismatch Dialog offers **Skip version check**.
   This bypass is held only by the current page runtime, clears on refresh/reopen, and does not
   create a compatibility promise.
 
-OpenSpecUI 15 adapts the standalone-distribution line: `openspec version --json` may now report the
-new `standalone` install scope, and OpenSpecUI decodes it beside the four historical values instead
-of failing the whole envelope. The Agent delivery registry rotates to the 1.15 series with every
-1.14 physical fact carried forward (upstream ships no new or removed tools this line), and the
-pinned generator baseline moves to 1.15.0. Status advisory warnings, Apply readiness guidance,
-validation findings, batch status, requirement diff evidence, and `init --language` continue on the
-admitted 1.15 line. The new `update --dry-run`/`--json` surfaces and the `openspec install` command
-remain CLI-owned this release; standalone CLI installs are installed and upgraded with
-`openspec install` — the standalone upgrade command, which reinstalls the binary in place
-(`openspec update` remains the project instruction-file updater). Never switch an install to a
-different method on your own.
+OpenSpecUI 23 adapts the 2.x breaking line. Agent skills now live in one shared
+`~/.agents/skills` install, linked into each tool's own skills tree (copied where links cannot be
+made); command files are no longer generated at all, so `delivery` is a retired key that older
+configs may still carry and OpenSpecUI presents as evidence rather than a lever. The admitted
+inventory is 87 tools — 49 registry-declared plus 38 supplied by the upstream installer catalog —
+with Amazon Q Developer retired in favour of Kiro. Generator provenance moves from a `SKILL.md`
+stamp to the installer's `~/.agents/.skill-lock.json`, which OpenSpecUI reads so a fresh install is
+not misreported as stale. The 2.3 line adds one command group, `lifecycle`, whose resolved actions
+attach to workflow hooks; OpenSpecUI decodes them as typed evidence without gating apply state.
+`update --dry-run`/`--json` and `openspec install` remain CLI-owned surfaces; standalone CLI installs
+are installed and upgraded with `openspec install` (`openspec update` remains the project
+instruction-file updater). Never switch an install to a different method on your own.
 
 Upgrade CLI:
 
 ```bash
-npm install -g @fission-ai/openspec@1.15
+npm install -g @fission-ai/openspec@2.3
 ```
 
 Standalone CLI installs instead follow the CLI's own distribution commands:

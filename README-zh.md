@@ -81,22 +81,23 @@ openspecui
 - OpenSpecUI 23 接受稳定版 OpenSpec CLI `>=2.3.0 <2.4.0`，并推荐 2.3 线。
 - 稳定版 2.3.x 会被识别为当前线；这是单系列窗口。
 - OpenSpec CLI `<2.3.0`（含全部 1.x 历史线与低于本下限的 2.0-2.2 线）、CLI `>=2.4.0` 以及所有预发布版均不受 OpenSpecUI 23 支持，并会被默认阻断。
-- 上游 npm 包现在要求 Node.js `>=22.12.0`；standalone 二进制不依赖 Node。仓库根为贡献者与 fixture 声明同一下限。
+- 上游 npm 包现在要求 Node.js `>=22.20.0`；standalone 二进制不依赖 Node。仓库根为贡献者与 fixture 声明同一下限。
 - 若不兼容的 CLI 可执行文件仍然存在，版本不匹配对话框会提供 **Skip version check**。该绕过只在当前页面运行期有效，刷新或重新打开后清除，也不构成兼容性承诺。
 
-OpenSpecUI 15 适配 standalone 发行线：`openspec version --json` 现在可能报告新的 `standalone`
-install scope，OpenSpecUI 将它与四个历史值并列解码，而不是让整个 envelope 解码失败。Agent 交付
-注册表轮换到 1.15 系列，1.14 物理事实全部前向继承（本线 upstream 没有新增或移除工具），pin 生成器
-基线移至 1.15.0。`status` 咨询级 warnings、Apply 就绪指引、校验 findings、批量状态、requirement
-diff 证据与 `init --language` 在已接受的 1.15 线上继续可用。新增的 `update --dry-run`/`--json`
-表面与 `openspec install` 命令在本发布中仍由 CLI 自己拥有；standalone CLI 安装的安装与升级都用
-`openspec install`——它是 standalone 的升级命令，会在原位重装二进制（`openspec update` 仍是项目
-指令文件更新器）。不要自行把安装切换到另一种方式。
+OpenSpecUI 23 适配 2.x 破坏性线。Agent 技能改为 `~/.agents/skills` 一份共享安装，再链接进每个工具
+自己的技能树（无法链接时退化为拷贝）；命令文件彻底不再生成，因此 `delivery` 成为退休键——旧配置仍可携带，
+OpenSpecUI 只把它当证据展示，不再当开关。已接受清单为 87 个工具（49 个注册表声明 + 38 个来自上游
+installer catalog），Amazon Q Developer 退役并由 Kiro 接替。生成来源从 `SKILL.md` 的 `generatedBy`
+标记改为 installer 的 `~/.agents/.skill-lock.json`，OpenSpecUI 读取它，避免刚安装完就被误报为 stale。
+2.3 新增一个命令组 `lifecycle`，其解析后的动作挂在工作流钩子上；OpenSpecUI 将其解码为类型化证据，
+但不用它把关 apply 状态。`update --dry-run`/`--json` 与 `openspec install` 仍由 CLI 自己拥有；
+standalone CLI 的安装与升级都用 `openspec install`（`openspec update` 仍是项目指令文件更新器）。
+不要自行把安装切换到另一种方式。
 
 升级 CLI：
 
 ```bash
-npm install -g @fission-ai/openspec@1.15
+npm install -g @fission-ai/openspec@2.3
 ```
 
 standalone 安装则跟随 CLI 自己的发行命令：
