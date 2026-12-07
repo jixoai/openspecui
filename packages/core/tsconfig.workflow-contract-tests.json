@@ -11,7 +11,7 @@
     "src/official-cli-v23-apply-readiness-fixtures.test.ts",
     "src/official-cli-v23-nested-change-fixtures.test.ts",
     "src/official-cli-v23-task-reading-fixtures.test.ts",
-    "src/official-cli-v16-boundary-fixtures.test.ts",
+    "src/official-cli-v17-boundary-fixtures.test.ts",
     "src/official-cli-v23-update-reconcile-fixtures.test.ts",
     "src/official-cli-v23-version-report-fixtures.test.ts",
     "src/official-cli-v23-change-list-inventory-fixtures.test.ts",

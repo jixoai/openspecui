@@ -205,7 +205,7 @@ async function resolveGeneratorEvidence(
   // emits command files commissions a catalog; the admitted 2.3 never does, so the loader (which
   // still imports upstream's private generators) is retained but not reached.
   const generatesCommands =
-    version !== null && !openSpecCliSeriesGeneratesCommands(parseOpenSpecCliSeries(version))
+    version !== null && openSpecCliSeriesGeneratesCommands(parseOpenSpecCliSeries(version))
   const commandContents =
     availability.available && generatesCommands
       ? await loadOpenSpecAgentCommandContents(await cliCommandAuthority.getCliCommand(), workflows)

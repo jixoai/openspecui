@@ -1,20 +1,21 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
- * 1. Lock the complete pinned OpenSpec 1.17 Agent delivery registry at the public Core boundary.
+ * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * 1. Lock the complete pinned OpenSpec 2.3 Agent delivery registry at the public Core boundary.
  * 2. Prove capability, command format/invocation, alias, detection, setup, cleanup, migration,
  *    global skill roots, legacy roots, and IDE restart facts stay co-located.
- * 3. Prove the 1.17 snapshot carries every 1.16/1.15/1.14/1.13/1.12/1.11 physical fact (Antigravity
- *    `.agents`-current with `.agent` legacy/migration; zed skills-only from '1.10';
- *    SourceCraft Code Assistant with `minCliSeries '1.12'`) and lands the ten 1.14 entries
- *    (amp, atomcode, codestudio, dsh, easycode, gigacode, grok, gsd, veai, warp) — no new
- *    upstream tools in 1.16.0 or 1.17.0, a pure series rotation.
- * 4. Prove version-selected inventories admit only stable 1.17.x — retired 1.10.x–1.16.x lines
- *    select nothing — and declare the five-valued shared-root owner candidate set (1.14 added
- *    the amp and gsd skills writers) as the pinned upstream source does.
- * 5. Provide explicit mutation-resistance evidence for every load-bearing registry dimension.
- * 6. Pin Kilo Code's 1.13.2 command-path rotation: `.kilo/command/opsx-{workflow}.md` is the
- *    current template, `.kilocode/workflows/opsx-{workflow}.md` is legacy evidence, and cleanup
- *    lists exactly the old folder's two generations (never `.kilo/command/`).
+ * 3. Prove the admitted 2.3 inventory is exactly 87 entries: 49 hand-declared upstream rows (the
+ *    1.17 physical facts carried forward, ten 1.14 entries included) plus 38 installer-catalog rows
+ *    generated from the same `skills` package the pinned CLI depends on. The catalog half is
+ *    skills-only, so 33 entries carry a command artifact and 54 do not.
+ * 4. Prove version-selected inventories admit only stable 2.3.x — every retired 1.x window and
+ *    every other 2.x minor selects nothing — and declare the five-valued shared-root owner
+ *    candidate set as the pinned upstream source does.
+ * 5. Prove the retirement boundary: Amazon Q Developer is absent from the admitted registry and
+ *    present in `RETIRED_AGENT_TOOLS` with `kiro` as its successor.
+ * 6. Provide explicit mutation-resistance evidence for every load-bearing registry dimension.
+ * 7. Pin Kilo Code's command-path rotation: `.kilo/command/opsx-{workflow}.md` is the current
+ *    template, `.kilocode/workflows/opsx-{workflow}.md` is legacy evidence, and cleanup lists
+ *    exactly the old folder's two generations (never `.kilo/command/`).
  *
  * Original request (2026-08-01): adapt the complete OpenSpec 1.7 Agent delivery protocol for OpenSpecUI 7.
  * Review correction (2026-08-02): checked mutation fixtures must not bypass fabricated-state nullability.
@@ -35,18 +36,26 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the v17 admission line rotates the admitted series to
  *   '1.17'; 1.16 becomes a rejected line and joins the typed provenance union.
+ * 2026-12-07 (update-openspec-cli-2): the 2.3 admission line rotates the admitted series to '2.3'
+ *   and rebases the registry on upstream truth: 87 entries (49 hand-declared + 38 installer
+ *   catalog), Amazon Q Developer retired into `RETIRED_AGENT_TOOLS`, and command artifacts kept
+ *   only as legacy evidence because 2.0 stopped emitting them.
  */
 
 import { describe, expect, it } from 'vitest'
 import type { AgentProvenanceCliSeries } from './agent-delivery-registry.js'
 import {
   AGENT_DELIVERY_REGISTRY,
+  findRetiredAgentTool,
+  openSpecCliSeriesGeneratesCommands,
   parseOpenSpecCliSeries,
+  RETIRED_AGENT_TOOLS,
   selectAgentDeliveryRegistry,
   SHARED_AGENTS_SKILLS_OWNER_CANDIDATES,
   SHARED_AGENTS_SKILLS_ROOT,
   SHARED_SKILLS_TARGET_MARKER,
 } from './agent-delivery-registry.js'
+import { INSTALLER_CATALOG_TOOLS } from './installer-catalog-tools.js'
 import { AI_TOOLS, type ToolConfig } from './tool-config.js'
 
 type ExpectedTool = readonly [
@@ -64,17 +73,21 @@ type ExpectedTool = readonly [
   invocationPrefix: '@' | '/' | null,
 ]
 
-const OFFICIAL_REGISTRY = [
-  [
-    'amazon-q',
-    'Amazon Q Developer',
-    '.amazonq',
-    'adapter-backed',
-    '.amazonq/prompts/opsx-{workflow}.md',
-    'markdown',
-    'flat',
-    '@',
-  ],
+/** Admitted inventory size: 49 hand-declared rows plus the 38 generated catalog rows. */
+const HAND_DECLARED_ENTRY_COUNT = 49
+const CATALOG_ENTRY_COUNT = 38
+const ADMITTED_ENTRY_COUNT = HAND_DECLARED_ENTRY_COUNT + CATALOG_ENTRY_COUNT
+
+/** Delivery split inside the admitted inventory: 2.0 stopped emitting command files. */
+const COMMAND_ARTIFACT_ENTRY_COUNT = 33
+const COMMANDLESS_ENTRY_COUNT = ADMITTED_ENTRY_COUNT - COMMAND_ARTIFACT_ENTRY_COUNT
+
+/**
+ * The hand-declared half of the admitted inventory in official order. The generated catalog half
+ * is asserted separately against `INSTALLER_CATALOG_TOOLS`, so this table pins exactly the rows a
+ * human transcribed from upstream and nothing else.
+ */
+const HAND_DECLARED_REGISTRY = [
   ['amp', 'Amp', '.agents', 'none', null, null, null, null],
   [
     'antigravity',
@@ -441,11 +454,78 @@ const ANTIGRAVITY_111_MIGRATION = [
   { from: '.agent', to: '.agents', needsConsent: false, timing: 'after-generation' },
 ] as const
 
+const CATALOG_TOOL_VALUES: ReadonlySet<string> = new Set(
+  INSTALLER_CATALOG_TOOLS.map((tool) => tool.value)
+)
+
+/**
+ * Project the generated catalog half as it must appear in the registry: plain skills targets that
+ * carry no command artifact, because OpenSpec 2.0 stopped writing command files for any tool.
+ */
+function projectCatalogHalf(registry: readonly ToolConfig[]): readonly unknown[] {
+  return registry
+    .filter((tool) => CATALOG_TOOL_VALUES.has(tool.value))
+    .map((tool) => [
+      tool.value,
+      tool.name,
+      tool.skillsDir,
+      tool.globalSkillsDir ?? null,
+      tool.detectionPaths ?? null,
+      tool.capability,
+      tool.command,
+    ])
+}
+
+function expectedCatalogHalf(): readonly unknown[] {
+  return INSTALLER_CATALOG_TOOLS.map((tool) => [
+    tool.value,
+    tool.name,
+    tool.skillsDir,
+    tool.globalSkillsDir,
+    tool.detectionPaths,
+    'none',
+    null,
+  ])
+}
+
 function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
-  expect(projectRegistry(registry)).toEqual(OFFICIAL_REGISTRY)
+  expect(registry).toHaveLength(ADMITTED_ENTRY_COUNT)
+  expect(new Set(registry.map((tool) => tool.value)).size).toBe(ADMITTED_ENTRY_COUNT)
+
+  // The hand-declared half mirrors the official order exactly.
+  expect(projectRegistry(registry.slice(0, HAND_DECLARED_ENTRY_COUNT))).toEqual(
+    HAND_DECLARED_REGISTRY
+  )
+  // The generated half is carried losslessly: identity, skills root, detection, capability, and
+  // the absence of a command artifact all come straight from the installer catalog.
+  expect(projectCatalogHalf(registry)).toEqual(expectedCatalogHalf())
+  expect(registry.filter((tool) => CATALOG_TOOL_VALUES.has(tool.value)).length).toBe(
+    CATALOG_ENTRY_COUNT
+  )
+
+  // Every admitted row states a complete identity and a closed-set capability.
+  for (const tool of registry) {
+    expect(tool.value).toBeTruthy()
+    expect(tool.name).toBeTruthy()
+    expect(tool.successLabel).toBeTruthy()
+    expect(tool.available).toBe(true)
+    expect(['adapter-backed', 'skills-invocable', 'none']).toContain(tool.capability)
+    // A command artifact only ever belongs to an adapter-backed tool.
+    if (tool.command) expect(tool.capability).toBe('adapter-backed')
+  }
+
+  expect(registry.filter((tool) => tool.command)).toHaveLength(COMMAND_ARTIFACT_ENTRY_COUNT)
+  expect(registry.filter((tool) => !tool.command)).toHaveLength(COMMANDLESS_ENTRY_COUNT)
+
   expect(registry.filter((tool) => tool.requiresIdeRestart).map((tool) => tool.value)).toEqual([
     ...EXPECTED_RESTART_TOOLS,
   ])
+
+  // MiniMax Code is the only tool whose skills inventory is user-global-only.
+  expect(registry.filter((tool) => tool.skillsDir === null).map((tool) => tool.value)).toEqual([
+    'minimax-code',
+  ])
+
   expect(registryEntry(registry, 'agents')).toEqual(
     expect.objectContaining({
       available: true,
@@ -503,9 +583,9 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
       }),
     })
   )
-  // 1.13.2 (in-series patch): Kilo Code's command delivery rotated to `.kilo/command/`
-  // while skills stay under `.kilocode`. The former command path is legacy evidence and
-  // cleanup covers exactly the old folder's two generations — never the live folder.
+  // Kilo Code's command delivery rotated to `.kilo/command/` while skills stay under
+  // `.kilocode`. The former command path is legacy evidence and cleanup covers exactly the
+  // old folder's two generations — never the live folder.
   expect(registryEntry(registry, 'kilocode')).toEqual(
     expect.objectContaining({
       skillsDir: '.kilocode',
@@ -541,9 +621,8 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
       format: 'markdown',
     })
   )
-  // 1.14 base (inherited from 1.12/1.11): Antigravity's current roots live at the shared
-  // `.agents` root while `.agent` stays readable for detection and migrates only after
-  // replacement generation.
+  // Antigravity's current roots live at the shared `.agents` root while `.agent` stays
+  // readable for detection and migrates only after replacement generation.
   expect(registryEntry(registry, 'antigravity')).toEqual(
     expect.objectContaining({
       skillsDir: '.agents',
@@ -563,8 +642,8 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
     kind: 'project-patterns',
     patterns: ['.agent/workflows/openspec-*.md'],
   })
-  // Zed Agent joined on 1.10 (provenance kept typed): skills-only, shared root, no
-  // command adapter, no restart fact.
+  // Zed Agent ships from the 1.10 line (provenance kept typed): skills-only, shared root,
+  // no command adapter, no restart fact.
   expect(registryEntry(registry, 'zed')).toEqual(
     expect.objectContaining({
       name: 'Zed Agent',
@@ -578,11 +657,10 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
     })
   )
   expect(registryEntry(registry, 'zed')?.requiresIdeRestart).toBeUndefined()
-  // SourceCraft Code Assistant enters with 1.12 and carries forward on the admitted
-  // 1.14 line: description-only YAML commands under
-  // the default `.codeassistant` detection root, natural-language skill references
-  // (upstream `NATURAL_LANGUAGE_SKILL_TOOLS`, like rovodev — but with command files,
-  // unlike rovodev), no IDE restart fact, no cleanup, no migrations.
+  // SourceCraft Code Assistant enters with 1.12 and carries forward on the admitted 2.3 line:
+  // description-only YAML commands under the default `.codeassistant` detection root,
+  // natural-language skill references (upstream `NATURAL_LANGUAGE_SKILL_TOOLS`, like rovodev
+  // — but with command files, unlike rovodev), no IDE restart fact, no cleanup, no migrations.
   expect(registryEntry(registry, 'codeassistant')).toEqual(
     expect.objectContaining({
       name: 'SourceCraft Code Assistant',
@@ -602,7 +680,7 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
   expect(registryEntry(registry, 'codeassistant')?.cleanup).toBeUndefined()
   expect(registryEntry(registry, 'codeassistant')?.migrations).toBeUndefined()
   expect(registryEntry(registry, 'codeassistant')?.legacySkillsDirs).toBeUndefined()
-  // 1.14 rebrand: Bob Shell is IBM Bob with unchanged physical roots and adapter facts.
+  // The Bob Shell rebrand keeps id and physical roots unchanged.
   expect(registryEntry(registry, 'bob')).toEqual(
     expect.objectContaining({
       name: 'IBM Bob',
@@ -733,7 +811,7 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
   )
   expect(registryEntry(registry, 'warp')?.requiresIdeRestart).toBeUndefined()
   // None of the ten 1.14 tools owns cleanup, migration, or legacy-root evidence.
-  for (const newTool of [
+  for (const carriedTool of [
     'amp',
     'atomcode',
     'codestudio',
@@ -745,40 +823,41 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
     'veai',
     'warp',
   ]) {
-    expect(registryEntry(registry, newTool)?.cleanup).toBeUndefined()
-    expect(registryEntry(registry, newTool)?.migrations).toBeUndefined()
-    expect(registryEntry(registry, newTool)?.legacySkillsDirs).toBeUndefined()
+    expect(registryEntry(registry, carriedTool)?.cleanup).toBeUndefined()
+    expect(registryEntry(registry, carriedTool)?.migrations).toBeUndefined()
+    expect(registryEntry(registry, carriedTool)?.legacySkillsDirs).toBeUndefined()
   }
 }
 
 /** Assert the admitted per-series inventory against the selection boundary itself. */
 function assertAdmittedSeriesInventories(): void {
-  const series117 = selectAgentDeliveryRegistry('1.17.0')
+  const admitted = selectAgentDeliveryRegistry('2.3.0')
 
-  // The admitted line ships the complete official tool set: every 1.14/1.13/1.12 tool keeps
-  // its physical facts, codeassistant (minCliSeries '1.12') and zed ('1.10') carry forward,
-  // and the ten 1.14 entries join through their minCliSeries '1.14' gates — 1.16 and 1.17 are
-  // pure series rotations with no new upstream tools, so the inventory is byte-identical to 1.14.
-  expect(series117.map((tool) => tool.value)).toEqual(AI_TOOLS.map((tool) => tool.value))
-  expect(series117.some((tool) => tool.value === 'codeassistant')).toBe(true)
-  for (const newTool of [
-    'amp',
-    'atomcode',
-    'codestudio',
-    'dsh',
-    'easycode',
-    'gigacode',
-    'grok',
-    'gsd',
-    'veai',
-    'warp',
-  ]) {
-    expect(series117.some((tool) => tool.value === newTool)).toBe(true)
-  }
+  // The admitted line ships the complete official tool set: the hand-declared rows carry every
+  // 1.17 physical fact, and the generated catalog rows join without any series gate.
+  expect(admitted.map((tool) => tool.value)).toEqual(AI_TOOLS.map((tool) => tool.value))
+  expect(admitted).toHaveLength(ADMITTED_ENTRY_COUNT)
+  expect(admitted.filter((tool) => tool.command)).toHaveLength(COMMAND_ARTIFACT_ENTRY_COUNT)
+  expect(admitted.some((tool) => tool.value === 'codeassistant')).toBe(true)
+  expect(admitted.filter((tool) => CATALOG_TOOL_VALUES.has(tool.value)).length).toBe(
+    CATALOG_ENTRY_COUNT
+  )
 
-  // 1.17 carries 1.11's Antigravity reality (carried through 1.12–1.16): current roots at
-  // the shared `.agents` root with `.agent` as legacy + after-generation migration evidence.
-  expect(registryEntry(series117, 'antigravity')).toEqual(
+  // Amazon Q Developer is retired, so it is never an admitted row nor a projected state.
+  expect(admitted.some((tool) => tool.value === 'amazon-q')).toBe(false)
+  expect(findRetiredAgentTool('amazon-q')).toEqual({
+    value: 'amazon-q',
+    name: 'Amazon Q Developer',
+    folder: '.amazonq',
+    reason: 'it cannot load skills, and AWS is retiring it in favor of Kiro',
+    successor: 'kiro',
+  })
+  // The successor is an admitted tool, which is what makes the retirement redirect meaningful.
+  expect(admitted.some((tool) => tool.value === 'kiro')).toBe(true)
+
+  // Antigravity's current roots sit at the shared `.agents` root with `.agent` as legacy +
+  // after-generation migration evidence.
+  expect(registryEntry(admitted, 'antigravity')).toEqual(
     expect.objectContaining({
       skillsDir: '.agents',
       legacySkillsDirs: ['.agent'],
@@ -790,14 +869,14 @@ function assertAdmittedSeriesInventories(): void {
     })
   )
 
-  // IDE restart facts are declared on the admitted line exactly where upstream does,
-  // and never on the skills-only zed / shared / codex targets, codeassistant, or the
-  // nine 1.14 entries that declare no restart (only codestudio does).
-  expect(series117.filter((tool) => tool.requiresIdeRestart).map((tool) => tool.value)).toEqual([
+  // IDE restart facts are declared on the admitted line exactly where upstream does, and never
+  // on the skills-only zed / shared / codex targets, codeassistant, or the carried 1.14
+  // entries that declare no restart (only codestudio does).
+  expect(admitted.filter((tool) => tool.requiresIdeRestart).map((tool) => tool.value)).toEqual([
     ...EXPECTED_RESTART_TOOLS,
   ])
-  expect(registryEntry(series117, 'zed')?.requiresIdeRestart).toBeUndefined()
-  expect(registryEntry(series117, 'codeassistant')?.requiresIdeRestart).toBeUndefined()
+  expect(registryEntry(admitted, 'zed')?.requiresIdeRestart).toBeUndefined()
+  expect(registryEntry(admitted, 'codeassistant')?.requiresIdeRestart).toBeUndefined()
   for (const noRestartTool of [
     'amp',
     'dsh',
@@ -809,27 +888,27 @@ function assertAdmittedSeriesInventories(): void {
     'warp',
     'atomcode',
   ]) {
-    expect(registryEntry(series117, noRestartTool)?.requiresIdeRestart).toBeUndefined()
+    expect(registryEntry(admitted, noRestartTool)?.requiresIdeRestart).toBeUndefined()
   }
   for (const candidate of SHARED_AGENTS_SKILLS_OWNER_CANDIDATES) {
-    expect(registryEntry(series117, candidate)?.skillsDir).toBe('.agents')
+    expect(registryEntry(admitted, candidate)?.skillsDir).toBe('.agents')
   }
-  // amp and gsd deliver into the same shared root on the admitted line while arbitration
-  // stays marker/inference-driven upstream.
-  expect(registryEntry(series117, 'amp')?.skillsDir).toBe('.agents')
-  expect(registryEntry(series117, 'gsd')?.skillsDir).toBe('.agents')
 
   // Selected snapshots are plain per-series inventories: the override mechanism stays internal.
-  expect(series117.every((tool) => tool.perSeriesOverrides === undefined)).toBe(true)
+  expect(admitted.every((tool) => tool.perSeriesOverrides === undefined)).toBe(true)
 
-  // Retired below-range lines select no inventory at all: the 1.10–1.16 windows are not
-  // admitted by this release line, so they must not project a stale snapshot.
+  // Retired below-range lines select no inventory at all: no 1.x window is admitted by this
+  // release line, so they must not project a stale snapshot.
+  expect(selectAgentDeliveryRegistry('1.17.0')).toEqual([])
   expect(selectAgentDeliveryRegistry('1.16.1')).toEqual([])
   expect(selectAgentDeliveryRegistry('1.14.3')).toEqual([])
   expect(selectAgentDeliveryRegistry('1.13.2')).toEqual([])
   expect(selectAgentDeliveryRegistry('1.12.5')).toEqual([])
   expect(selectAgentDeliveryRegistry('1.11.3')).toEqual([])
   expect(selectAgentDeliveryRegistry('1.10.7')).toEqual([])
+  expect(selectAgentDeliveryRegistry('2.0.0')).toEqual([])
+  expect(selectAgentDeliveryRegistry('2.2.0')).toEqual([])
+  expect(selectAgentDeliveryRegistry('2.4.0')).toEqual([])
 }
 
 function cloneRegistry(): ToolConfig[] {
@@ -845,8 +924,8 @@ function contentSignature(tool: ToolConfig): string | null {
   return `${frontmatter}|${content.bodyLayout}`
 }
 
+/** Officially declared IDE/editor restart facts on the admitted line. */
 const EXPECTED_RESTART_TOOLS = [
-  'amazon-q',
   'antigravity',
   'cline',
   'devin',
@@ -864,8 +943,8 @@ const EXPECTED_RESTART_TOOLS = [
   'trae',
 ] as const
 
-describe('OpenSpec 1.17 Agent delivery registry (pinned base)', () => {
-  it('preserves the complete pinned metadata, command format, and invocation contract', () => {
+describe('OpenSpec 2.3 Agent delivery registry (pinned base)', () => {
+  it('pins the 87-entry admitted inventory, its command split, and every command format', () => {
     assertPinnedRegistry(AI_TOOLS)
   })
 
@@ -886,7 +965,6 @@ describe('OpenSpec 1.17 Agent delivery registry (pinned base)', () => {
         AI_TOOLS.filter((tool) => tool.command).map((tool) => [tool.value, contentSignature(tool)])
       )
     ).toEqual({
-      'amazon-q': 'yaml:description|direct',
       antigravity: 'yaml:description|direct',
       atomcode: 'yaml:name,description,args|direct',
       auggie: 'yaml:description,argument-hint|direct',
@@ -894,9 +972,9 @@ describe('OpenSpec 1.17 Agent delivery registry (pinned base)', () => {
       claude: 'yaml:name,description,allowed-tools,category,tags|direct',
       cline: 'none|headings',
       'command-code': 'none|direct',
-      codestudio: 'yaml:description|direct',
       devin: 'yaml:name,description,category,tags|direct',
       codebuddy: 'yaml:name,description,argument-hint|direct',
+      codestudio: 'yaml:description|direct',
       continue: 'yaml:name,description,invokable|direct',
       costrict: 'yaml:description,argument-hint|direct',
       crush: 'yaml:name,description,category,tags|direct',
@@ -924,57 +1002,86 @@ describe('OpenSpec 1.17 Agent delivery registry (pinned base)', () => {
   })
 })
 
-describe('per-series inventory selection (1.17 single-series window)', () => {
-  it('selects the 1.17 official inventory — byte-identical to 1.14: ten 1.14 entries and the 1.11-inherited Antigravity roots', () => {
+describe('retired Agent tools', () => {
+  it('keeps Amazon Q Developer as retired evidence with a Kiro successor, never an admitted row', () => {
+    expect(RETIRED_AGENT_TOOLS.map((tool) => tool.value)).toEqual(['amazon-q'])
+    expect(registryEntry(AI_TOOLS, 'amazon-q')).toBeUndefined()
+    expect(findRetiredAgentTool('amazon-q')).toEqual(
+      expect.objectContaining({
+        value: 'amazon-q',
+        name: 'Amazon Q Developer',
+        folder: '.amazonq',
+        successor: 'kiro',
+      })
+    )
+    // A current tool id is not retired evidence.
+    expect(findRetiredAgentTool('kiro')).toBeUndefined()
+    expect(findRetiredAgentTool('claude')).toBeUndefined()
+    // Retired evidence never carries a delivery surface: no command artifact, no registry row.
+    expect(RETIRED_AGENT_TOOLS.some((tool) => 'command' in tool)).toBe(false)
+  })
+})
+
+describe('per-series inventory selection (2.3 single-series window)', () => {
+  it('selects the 2.3 official inventory — 87 admitted entries with the carried 1.17 physical facts', () => {
     assertAdmittedSeriesInventories()
   })
 
   it('selects no inventory for non-admitted or unparseable versions', () => {
     // A page-level version bypass must not manufacture an admitted inventory: prereleases,
-    // the next series, below-range lines (including the retired 1.10–1.16 windows and
-    // 1.8/1.9), and unparseable output all select zero tools.
-    expect(selectAgentDeliveryRegistry('1.9.5')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.9.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.8.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.16.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.16.1')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.14.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.14.3')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.13.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.13.2')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.12.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.11.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.10.7')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.12.0-rc.1')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.13.0-rc.1')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.14.0-rc.1')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.15.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.15.2')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.16.1-rc.1')).toEqual([])
-    expect(selectAgentDeliveryRegistry('1.17.0-beta.1')).toEqual([])
-    expect(selectAgentDeliveryRegistry('2.0.0')).toEqual([])
-    expect(selectAgentDeliveryRegistry('garbage')).toEqual([])
+    // the next minor, retired 1.x lines, and unparseable output all select zero tools.
+    for (const version of [
+      '1.9.5',
+      '1.9.0',
+      '1.8.0',
+      '1.10.7',
+      '1.11.0',
+      '1.12.0',
+      '1.13.0',
+      '1.13.2',
+      '1.14.0',
+      '1.14.3',
+      '1.15.0',
+      '1.15.2',
+      '1.16.0',
+      '1.16.1',
+      '1.17.0',
+      '1.17.2',
+      '1.18.0',
+      '2.0.0',
+      '2.1.0',
+      '2.2.0',
+      '2.3.0-rc.1',
+      '2.3.0-beta.1',
+      '2.4.0',
+      '1.17.0-beta.1',
+      'garbage',
+      '',
+    ]) {
+      expect(selectAgentDeliveryRegistry(version)).toEqual([])
+    }
     expect(selectAgentDeliveryRegistry(null)).toEqual([])
   })
 
   it.each([
-    ['1.17.0', '1.17'],
-    ['1.17.2', '1.17'],
+    ['2.3.0', '2.3'],
+    ['2.3.2', '2.3'],
+    ['2.3.9', '2.3'],
   ])('parses stable %s as the %s Agent inventory line', (cliVersion, expectedSeries) => {
     expect(parseOpenSpecCliSeries(cliVersion)).toBe(expectedSeries)
   })
 
-  it('keeps 1.16 typed as provenance history rather than an admitted line', () => {
-    const provenance116: AgentProvenanceCliSeries = '1.16'
-    expect(provenance116).toBe('1.16')
-    expect(parseOpenSpecCliSeries('1.16.1')).toBeNull()
-    expect(selectAgentDeliveryRegistry('1.16.1')).toEqual([])
+  it('keeps the retired 1.17 line typed as provenance history rather than an admitted line', () => {
+    const provenance117: AgentProvenanceCliSeries = '1.17'
+    expect(provenance117).toBe('1.17')
+    expect(parseOpenSpecCliSeries('1.17.0')).toBeNull()
+    expect(selectAgentDeliveryRegistry('1.17.0')).toEqual([])
   })
 
   it.each([
+    '1.7.0',
     '1.9.5',
     '1.8.0',
-    '1.7.0',
     '1.10.7',
     '1.11.3',
     '1.12.5',
@@ -986,12 +1093,15 @@ describe('per-series inventory selection (1.17 single-series window)', () => {
     '1.15.2',
     '1.16.0',
     '1.16.1',
+    '1.17.0',
     '1.18.0',
     '2.0.0',
+    '2.1.0',
+    '2.2.0',
+    '2.4.0',
+    '2.3.0-rc.1',
     '1.12.0-rc.1',
-    '1.13.0-rc.1',
-    '1.14.0-rc.1',
-    '1.11.0-beta.1',
+    '1.17.0-beta.1',
     'garbage',
     '',
     null,
@@ -999,23 +1109,31 @@ describe('per-series inventory selection (1.17 single-series window)', () => {
     expect(parseOpenSpecCliSeries(cliVersion)).toBeNull()
   })
 
-  it('declares the shared .agents skills-root owner candidate set with its 1.14-carried writers', () => {
+  it('declares that the admitted 2.3 line generates no per-tool command files', () => {
+    // 2.0 stopped emitting command files, but the CLI still ships `command-generation/` and
+    // `getCommandContents`, so an import-based probe would keep succeeding. The series fact, not
+    // a capability probe, is what keeps pre-2.0 leftovers from reading as current delivery.
+    expect(openSpecCliSeriesGeneratesCommands('2.3')).toBe(false)
+    expect(openSpecCliSeriesGeneratesCommands(null)).toBe(false)
+  })
+
+  it('declares the shared .agents skills-root owner candidate set', () => {
     expect(SHARED_AGENTS_SKILLS_ROOT).toBe('.agents')
     expect(SHARED_SKILLS_TARGET_MARKER).toBe('.openspec-target')
     // Upstream arbitration order: `.openspec-target` marker, then inferred owner from
     // generated invocation syntax, then `agents` when current skills exist, then the
     // `codex` fallback. The registry declares candidates only; arbitration is owned by
-    // the official CLI and projected by the Server Agent delivery service. OpenSpec 1.14
-    // adds two skills writers to the shared root — amp (`.amp` detection) and gsd (`.gsd`
-    // detection, skills-invocable) — widening the candidate set to five.
+    // the official CLI and projected by the Server Agent delivery service.
     expect(SHARED_AGENTS_SKILLS_OWNER_CANDIDATES).toEqual(['codex', 'zed', 'agents', 'amp', 'gsd'])
-    // Antigravity joined the shared root in 1.11 (carried forward on 1.12–1.16) but is
-    // adapter-backed and is excluded from skills-writer candidacy; its own
-    // `.agents/workflows` commands root is unaffected by that exclusion.
+    // Antigravity shares the root but is adapter-backed; its own `.agents/workflows` commands
+    // root is unaffected by that exclusion.
     expect(SHARED_AGENTS_SKILLS_OWNER_CANDIDATES).not.toContain('antigravity')
-    expect(registryEntry(selectAgentDeliveryRegistry('1.17.0'), 'antigravity')?.capability).toBe(
+    expect(registryEntry(selectAgentDeliveryRegistry('2.3.0'), 'antigravity')?.capability).toBe(
       'adapter-backed'
     )
+    for (const candidate of SHARED_AGENTS_SKILLS_OWNER_CANDIDATES) {
+      expect(registryEntry(AI_TOOLS, candidate)).toBeDefined()
+    }
   })
 
   it('rejects removal of the zed entry from the admitted inventory', () => {
@@ -1040,7 +1158,7 @@ describe('per-series inventory selection (1.17 single-series window)', () => {
     }
   })
 
-  it('rejects stripping the Antigravity migration evidence from the 1.17 snapshot', () => {
+  it('rejects stripping the Antigravity migration evidence from the 2.3 snapshot', () => {
     const antigravity = requireRegistryEntry(AI_TOOLS, 'antigravity')
     const migrations = antigravity.migrations
     antigravity.migrations = []
@@ -1055,10 +1173,18 @@ describe('per-series inventory selection (1.17 single-series window)', () => {
 describe('registry mutation resistance', () => {
   it.each([
     [
-      'tool',
+      'hand-declared tool',
       (registry: ToolConfig[]) =>
         registry.splice(
           registry.findIndex((tool) => tool.value === 'codeartsagent'),
+          1
+        ),
+    ],
+    [
+      'installer-catalog tool',
+      (registry: ToolConfig[]) =>
+        registry.splice(
+          registry.findIndex((tool) => tool.value === 'adal'),
           1
         ),
     ],
@@ -1219,6 +1345,39 @@ describe('registry mutation resistance', () => {
       'IDE restart requirement',
       (registry: ToolConfig[]) =>
         Object.assign(requireRegistryEntry(registry, 'cursor'), { requiresIdeRestart: false }),
+    ],
+    [
+      'installer-catalog skills root',
+      (registry: ToolConfig[]) =>
+        Object.assign(requireRegistryEntry(registry, 'adal'), { skillsDir: '.adal-renamed' }),
+    ],
+    [
+      'installer-catalog global skills root',
+      (registry: ToolConfig[]) =>
+        Object.assign(requireRegistryEntry(registry, 'aider-desk'), {
+          globalSkillsDir: '.aider-desk',
+        }),
+    ],
+    [
+      'installer-catalog detection path',
+      (registry: ToolConfig[]) =>
+        Object.assign(requireRegistryEntry(registry, 'astrbot'), { detectionPaths: [] }),
+    ],
+    [
+      'commandless catalog row',
+      (registry: ToolConfig[]) => {
+        const adal = requireRegistryEntry(registry, 'adal')
+        Object.assign(adal, {
+          capability: 'adapter-backed',
+          command: {
+            scope: 'project',
+            format: 'markdown',
+            content: { kind: 'markdown', frontmatter: { kind: 'none' }, bodyLayout: 'direct' },
+            pathTemplate: '.adal/commands/opsx-{workflow}.md',
+            invocation: { style: 'flat', prefix: '/' },
+          },
+        })
+      },
     ],
   ] as const)('rejects a registry mutation that removes one %s', (_label, mutate) => {
     const registry = cloneRegistry()
