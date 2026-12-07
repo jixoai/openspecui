@@ -320,6 +320,41 @@ export const CliArtifactInstructionsSchema = z.union([
   CliDiagnosticFailureSchema,
 ])
 
+/**
+ * One lifecycle action resolved for one workflow hook (`openspec lifecycle actions --json`).
+ *
+ * This is the **resolved projection**, not the authored config: upstream puts `mode` on the
+ * trigger and allows only `instructions|title|description` on the action, then answers this shape
+ * with `mode` moved onto the action. `description` is present only when the project authored it.
+ */
+export const CliLifecycleActionSchema = z
+  .object({
+    id: z.string(),
+    mode: z.enum(['suggest', 'auto']),
+    title: z.string(),
+    description: z.string().optional(),
+    instructions: z.string(),
+  })
+  .passthrough()
+
+/**
+ * The `lifecycle` member on `instructions apply|archive --json`.
+ *
+ * Measured on 2.3.0: the member groups resolved actions by operation phase (`before`,
+ * `completed`) and adds CLI-authored `handling` text. Custom hooks (`custom.*`) are addressable
+ * through `lifecycle actions --at` but never appear here, and a phase with no actions is absent
+ * rather than an empty array.
+ */
+export const CliInstructionLifecycleSchema = z
+  .object({
+    before: z.array(CliLifecycleActionSchema).optional(),
+    completed: z.array(CliLifecycleActionSchema).optional(),
+    handling: z.string(),
+  })
+  .passthrough()
+
+export type CliInstructionLifecycle = z.infer<typeof CliInstructionLifecycleSchema>
+
 const CliApplyTaskSchema = z
   .object({
     id: z.string(),
@@ -366,6 +401,9 @@ export const CliApplyInstructionsSuccessSchema = z
     references: z.array(CliReferenceIndexEntrySchema).optional(),
     context: z.string().optional(),
     operationGuidance: z.array(z.string()).optional(),
+    // OpenSpec 2.3: resolved lifecycle actions for this operation. Evidence only — it never
+    // gates apply state or progress, and it is absent when nothing is configured.
+    lifecycle: CliInstructionLifecycleSchema.optional(),
     root: CliRootSchema,
   })
   .passthrough()
@@ -382,6 +420,8 @@ export const CliArchiveInstructionsSuccessSchema = z
     changeName: z.string(),
     context: z.string().optional(),
     operationGuidance: z.array(z.string()).optional(),
+    // OpenSpec 2.3: same resolved-action evidence as Apply, scoped to archive hooks.
+    lifecycle: CliInstructionLifecycleSchema.optional(),
     root: CliRootSchema,
   })
   .passthrough()
@@ -624,23 +664,6 @@ export const CliUpdatePlanChangeSchema = z
   })
   .passthrough()
 
-/**
- * One lifecycle action resolved for one workflow hook (`openspec lifecycle actions --json`).
- *
- * This is the **resolved projection**, not the authored config: upstream puts `mode` on the
- * trigger and allows only `instructions|title|description` on the action, then answers this shape
- * with `mode` moved onto the action. `description` is present only when the project authored it.
- */
-export const CliLifecycleActionSchema = z
-  .object({
-    id: z.string(),
-    mode: z.enum(['suggest', 'auto']),
-    title: z.string(),
-    description: z.string().optional(),
-    instructions: z.string(),
-  })
-  .passthrough()
-
 /** One hook and the actions attached to it, in authored trigger order. */
 export const CliLifecycleHookSchema = z
   .object({
@@ -677,6 +700,8 @@ export const CliLifecycleActionsResultSchema = z.union([
   CliLifecycleHookActionsSchema,
   CliDiagnosticFailureSchema,
 ])
+
+export type CliLifecycleActionsResult = z.infer<typeof CliLifecycleActionsResultSchema>
 
 /**
  * Whether a lifecycle result is the hook list rather than a failure envelope.

@@ -24,6 +24,8 @@ import {
   runPinnedOpenspec,
 } from './__tests__/official-cli-v23-fixtures.js'
 import {
+  CliApplyInstructionsSchema,
+  CliArchiveInstructionsSchema,
   CliLifecycleActionsResultSchema,
   CliLifecycleFailureCodes,
   CliLifecycleHookActionsSchema,
@@ -128,6 +130,105 @@ describe('pinned OpenSpec 2.3 lifecycle contract fixtures', () => {
       // An empty project is a real answer, not an error — the distinction the contract must keep.
       expect(isCliLifecycleActions(document)).toBe(true)
       if (isCliLifecycleActions(document)) expect(document.hooks).toEqual([])
+    }, 120_000)
+
+    it(`projects the instruction lifecycle member without collapsing custom hooks in on OpenSpec ${version}`, async () => {
+      fixtureRoot = await createPinnedFixtureRoot(
+        `cli-${version.replace(/\./g, '')}-lifecycle-instructions`
+      )
+      const root = rootOrThrow(fixtureRoot)
+      const project = join(root, 'project')
+      const env = pinnedFixtureEnv(root)
+      await mkdir(join(project, 'openspec', 'changes', 'demo'), { recursive: true })
+      await expectPinnedVersion(version, project, env)
+      await writeFile(
+        join(project, 'openspec', 'config.yaml'),
+        `schema: spec-driven
+lifecycle:
+  actions:
+    fmt:
+      title: Format code
+      description: Run the formatter
+      instructions: Run prettier.
+    lint:
+      title: Lint
+      instructions: Run the linter.
+  triggers:
+    - on: change.apply.before
+      action: fmt
+      mode: suggest
+    - on: change.apply.completed
+      action: lint
+      mode: auto
+    - on: custom.security-review.completed
+      action: fmt
+      mode: auto
+`
+      )
+      await writeFile(
+        join(project, 'openspec', 'changes', 'demo', 'proposal.md'),
+        '## Why\ndemo\n\n## What Changes\n- demo\n'
+      )
+      await writeFile(
+        join(project, 'openspec', 'changes', 'demo', 'tasks.md'),
+        '## 1. Work\n- [ ] 1.1 do it\n'
+      )
+
+      const applied = await runPinnedOpenspec(
+        version,
+        ['instructions', 'apply', '--change', 'demo', '--json'],
+        project,
+        env
+      )
+      expect(applied.exitCode, applied.stdout + '\n' + applied.stderr).toBe(0)
+      const applyDocument = parsePinnedJson(applied, (payload) =>
+        CliApplyInstructionsSchema.parse(payload)
+      )
+      expect('lifecycle' in applyDocument).toBe(true)
+      if (!('lifecycle' in applyDocument) || !applyDocument.lifecycle) return
+      // Authored `description` survives; the trigger's `mode` arrives on the resolved action.
+      expect(applyDocument.lifecycle.before).toEqual([
+        {
+          id: 'fmt',
+          mode: 'suggest',
+          title: 'Format code',
+          description: 'Run the formatter',
+          instructions: 'Run prettier.',
+        },
+      ])
+      expect(applyDocument.lifecycle.completed).toEqual([
+        { id: 'lint', mode: 'auto', title: 'Lint', instructions: 'Run the linter.' },
+      ])
+      expect(applyDocument.lifecycle.handling.length).toBeGreaterThan(0)
+      // A custom hook is addressable through `lifecycle actions --at` but must not be
+      // folded into the operation's instruction projection.
+      const customHook = await runPinnedOpenspec(
+        version,
+        ['lifecycle', 'actions', '--at', 'custom.security-review.completed', '--json'],
+        project,
+        env
+      )
+      expect(customHook.exitCode, customHook.stdout + '\n' + customHook.stderr).toBe(0)
+      const customActions = parsePinnedJson(customHook, (payload) =>
+        CliLifecycleHookActionsSchema.parse(payload)
+      )
+      expect(customActions.actions.map((action) => action.id)).toEqual(['fmt'])
+
+      // Archive carries the same member, absent when no archive hook is configured.
+      const archived = await runPinnedOpenspec(
+        version,
+        ['instructions', 'archive', '--change', 'demo', '--json'],
+        project,
+        env
+      )
+      expect(archived.exitCode, archived.stdout + '\n' + archived.stderr).toBe(0)
+      const archiveDocument = parsePinnedJson(archived, (payload) =>
+        CliArchiveInstructionsSchema.parse(payload)
+      )
+      // Guard the success shape first: the union admits the shared failure envelope, and a
+      // failure envelope would also lack `lifecycle` — passing the absence check vacuously.
+      expect(archiveDocument).toHaveProperty('changeName', 'demo')
+      expect('lifecycle' in archiveDocument).toBe(false)
     }, 120_000)
 
     it(`keeps the two lifecycle failure codes distinct on OpenSpec ${version}`, async () => {
