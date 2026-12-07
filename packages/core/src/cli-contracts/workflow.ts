@@ -414,7 +414,10 @@ const CliValidationTotalsSchema = z
 export const CliValidateItemSchema = z
   .object({
     id: z.string(),
-    type: z.enum(['change', 'spec']),
+    // OpenSpec 2.3 adds a `config` item (its id names the checked block, e.g. `lifecycle`) and
+    // a matching `summary.byType.config` bucket. Closing this enum to change|spec made a real
+    // 2.3.0 payload fail to decode, which surfaces as "no evidence" rather than an error.
+    type: z.enum(['change', 'spec', 'config']),
     valid: z.boolean(),
     issues: z.array(CliValidationIssueSchema),
     durationMs: z.number(),
@@ -621,10 +624,20 @@ export const CliUpdatePlanChangeSchema = z
   })
   .passthrough()
 
-/** One non-interactive-consent advisory from the dry-run plan (closed two-code enum). */
+/** One non-interactive-consent advisory from the dry-run plan. */
 export const CliUpdatePlanNoteSchema = z
   .object({
-    code: z.enum(['legacy-tool-directories', 'legacy-artifacts']),
+    // OpenSpec 2.3 widens this from two codes to six: the artifact reconcile reports what it did
+    // with skills (edited/global/removed/left-alone) as notes. A closed two-value enum dropped those
+    // plans the same silent way a failed decode always does.
+    code: z.enum([
+      'legacy-tool-directories',
+      'legacy-artifacts',
+      'edited-skills',
+      'global-skills',
+      'removed-skills',
+      'left-alone-skills',
+    ]),
     message: z.string(),
   })
   .passthrough()
