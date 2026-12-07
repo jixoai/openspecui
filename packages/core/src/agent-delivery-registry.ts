@@ -36,6 +36,7 @@
  * no new tools upstream in 1.15.0, a pure series rotation with every physical fact
  * (ten 1.14 entries, Kilo command-path rotation, all provenance) carried forward.
  */
+import { INSTALLER_CATALOG_TOOLS } from './installer-catalog-tools.js'
 import { parseOpenSpecCliVersion } from './openspec-compat.js'
 
 export type AgentCommandSurfaceCapability = 'adapter-backed' | 'skills-invocable' | 'none'
@@ -351,20 +352,6 @@ const projectCleanup = (...patterns: string[]): AgentProjectCleanup => ({
  * fact (including Kilo's `.kilo/command/` rotation).
  */
 export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
-  {
-    name: 'Amazon Q Developer',
-    value: 'amazon-q',
-    available: true,
-    successLabel: 'Amazon Q Developer',
-    skillsDir: '.amazonq',
-    requiresIdeRestart: true,
-    requiresIdeRestartSince: '1.9',
-    capability: 'adapter-backed',
-    command: command('.amazonq/prompts/opsx-{workflow}.md', yamlMarkdown('description'), {
-      invocationPrefix: '@',
-    }),
-    cleanup: projectCleanup('.amazonq/prompts/openspec-*.md'),
-  },
   {
     // Amp enters with OpenSpec 1.14 and reads the shared `.agents` skills root (see
     // `SHARED_AGENTS_SKILLS_OWNER_CANDIDATES`): detection keys off `.amp` and
@@ -1020,7 +1007,52 @@ export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
     capability: 'skills-invocable',
     command: null,
   },
+  // The installer-catalog half of the admitted inventory. OpenSpec 2.3 derives these from the
+  // `skills` package, so they are generated (see scripts/capture-installer-catalog.mjs) rather than
+  // hand-transcribed. They are skills-only targets: none carries a command artifact, because 2.0
+  // stopped writing command files for every tool.
+  ...INSTALLER_CATALOG_TOOLS.map((tool) => ({
+    name: tool.name,
+    value: tool.value,
+    available: true,
+    successLabel: tool.name,
+    skillsDir: tool.skillsDir,
+    globalSkillsDir: tool.globalSkillsDir,
+    detectionPaths: tool.detectionPaths,
+    capability: 'none' as const,
+    command: null,
+  })),
 ]
+
+/**
+ * Tools an earlier admitted line shipped and a later one retired. They are not offered by the
+ * registry, are never counted as configured, and their leftover files are cleanup evidence.
+ *
+ * OpenSpec 2.0 retires Amazon Q Developer: it cannot load skills, and `kiro` is its successor.
+ */
+export interface RetiredAgentTool {
+  value: string
+  name: string
+  /** Project folder an earlier release wrote for it, kept as cleanup evidence. */
+  folder: string
+  reason: string
+  successor: string
+}
+
+export const RETIRED_AGENT_TOOLS: readonly RetiredAgentTool[] = [
+  {
+    value: 'amazon-q',
+    name: 'Amazon Q Developer',
+    folder: '.amazonq',
+    reason: 'it cannot load skills, and AWS is retiring it in favor of Kiro',
+    successor: 'kiro',
+  },
+]
+
+/** Resolve a retired id to its retained evidence, or undefined for an admitted tool. */
+export function findRetiredAgentTool(toolId: string): RetiredAgentTool | undefined {
+  return RETIRED_AGENT_TOOLS.find((tool) => tool.value === toolId)
+}
 
 /** Backwards-compatible public name; the registry remains the single physical owner. */
 export const AI_TOOLS = AGENT_DELIVERY_REGISTRY
