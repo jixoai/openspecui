@@ -26,9 +26,11 @@
  * 2026-12-07 (target/openspec-cli-2): 2.3 real behavior moved the plan's subjects. Measured
  *   on the pinned binary over an `init --tools claude --scope project` workspace: a corrupted
  *   canonical skill plans `update` on `.agents/skills/<skill>/SKILL.md` with `tool: "openspec"`,
- *   a deleted tool link plans `add` on `.claude/skills/<skill>` with `tool: "claude"`, command
- *   files are never planned because command generation was retired in 2.0, and a real settled
- *   `update` still converges the next plan to empty.
+ *   a deleted tool-side skill plans `add` — on POSIX as the replaced folder link at
+ *   `.claude/skills/<skill>`, on win32 as the copied `SKILL.md` file, because upstream's
+ *   shared-skill installer takes a dedicated file-copy branch on that platform —
+ *   command files are never planned because command generation was retired in 2.0, and a real
+ *   settled `update` still converges the next plan to empty.
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -97,7 +99,15 @@ describe('pinned OpenSpec 2.3 update dry-run plan fixtures', () => {
       const addRow = plan.changes.find(
         (change) => change.action === 'add' && change.tool === 'claude'
       )
-      expect(normalizePlanPath(addRow?.path)).toBe('.claude/skills/openspec-explore')
+      // POSIX replaces the deleted skill with a folder link; win32 copies the file set
+      // (`shared-skill-install.ts` branches on `process.platform`), so the plan subject is
+      // the copied file on that platform. Both are the same real repair, reported as
+      // upstream does it.
+      expect(normalizePlanPath(addRow?.path)).toBe(
+        process.platform === 'win32'
+          ? '.claude/skills/openspec-explore/SKILL.md'
+          : '.claude/skills/openspec-explore'
+      )
 
       // The plan never proposes a command file: 2.0 retired command generation entirely,
       // so a plan that listed one would be reporting a surface upstream no longer has.
