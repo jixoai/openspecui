@@ -571,8 +571,8 @@ export function ConfigAgents() {
                   <h2 className="text-sm font-semibold">Delivery Policy</h2>
                   <p className="text-muted-foreground mt-1 text-xs">
                     Writes only the official profile and workflow fields; the retired delivery key
-                    stays untouched. Raw Environment
-                    JSON remains the escape hatch for team extensions.
+                    stays untouched. Raw Environment JSON remains the escape hatch for team
+                    extensions.
                   </p>
                 </div>
                 <button

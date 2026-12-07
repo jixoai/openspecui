@@ -18,8 +18,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { getToolInitStates } from './tool-init-state.js'
 import type { ToolConfig } from './tool-config.js'
+import { getToolInitStates } from './tool-init-state.js'
 
 const CLAUDE: ToolConfig = {
   name: 'Claude Code',

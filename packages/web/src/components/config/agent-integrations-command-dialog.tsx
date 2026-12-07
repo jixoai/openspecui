@@ -13,8 +13,8 @@
  */
 import { CliTerminal } from '@/components/cli-terminal'
 import { Dialog } from '@/components/dialog'
-import type { CliUpdatePlanNote } from '@openspecui/core'
 import type { CliRunnerLine, OverallStatus } from '@/lib/use-cli-runner'
+import type { CliUpdatePlanNote } from '@openspecui/core'
 import { AlertTriangle, TerminalSquare } from 'lucide-react'
 
 export type AgentCommandKind = 'init' | 'repair' | 'update'
