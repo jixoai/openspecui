@@ -34,9 +34,9 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): pin + version assertion rotate to v1.17.0 (579fcac5)
- * Original request (2026-12-05): "我看到的上游已经到 v2.3.0" — pin + version assertion rotate to
- *   v2.3.0 (1cd87c4e)
  *   opening the OpenSpecUI 17 line.
+ * Original request (2026-12-05): "我看到的上游已经到 v2.3.0" — pin + version assertion rotate to
+ *   v2.3.0 (1cd87c4e), opening the OpenSpecUI 23 line.
  */
 import { execFile, spawn, type ChildProcess } from 'node:child_process'
 import { access, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'

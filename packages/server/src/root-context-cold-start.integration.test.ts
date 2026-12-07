@@ -28,7 +28,7 @@
  * 2026-11-11 (update-openspec-cli-17): the pin rotates to v1.17.0 (579fcac5) with the v17 window;
  *   pinned cold-start evidence reports the 1.17.0 CLI.
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
- *   — the pin rotates to v2.3.0 (1cd87c4e) with the v18 window; pinned cold-start evidence
+ *   — the pin rotates to v2.3.0 (1cd87c4e) with the v23 window; pinned cold-start evidence
  *   reports the 2.3.0 CLI.
  */
 import {
