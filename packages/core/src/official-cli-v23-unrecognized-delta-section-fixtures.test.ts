@@ -1,12 +1,12 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
- * 1. Prove the 1.17.0 verdict for a requirement authored under a header that reads as a delta
+ * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * 1. Prove the 2.3.0 verdict for a requirement authored under a header that reads as a delta
  *    operation but is not one: an ERROR that already fails plain validation, and an archive refusal
  *    through the typed `archive_validation_failed` status envelope our transport decodes.
  * 2. Prove the escalation is scoped: the same block under prose stays a WARNING and the change stays valid.
- * 3. Prove the retained 1.16.1 boundary carries the same ERROR and prose WARNING, so the 1.17 line does
+ * 3. Prove the retained 1.16.1 boundary carries the same ERROR and prose WARNING, so the 2.3 line does
  *    not regress a verdict the just-retired line already shipped. This is carry-forward evidence,
- *    not a new-in-1.17 claim.
+ *    not a new-in-2.3 claim.
  *
  * Original request (2026-11-07): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
  *   — update-openspec-cli-1161 Slice 2 (upstream #2207 / #2195).
@@ -14,13 +14,17 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; the
  *   1.15.0 negative controls are replaced by carry-forward proofs on the retained 1.16.1 boundary.
+ * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
+ *   pinned 2.3.0 executable through the v23 helper; the carry-forward boundary is the
+ *   retained 1.16.1 executable. The orphan-header ERROR and prose WARNING verdicts, and
+ *   the `archive_validation_failed` refusal, are unchanged on 2.3.
  */
 import { execFile } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -28,8 +32,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV17Version,
-} from './__tests__/official-cli-v17-fixtures.js'
+  type PinnedOpenspecV23Version,
+} from './__tests__/official-cli-v23-fixtures.js'
 import { CliArchiveSchema, CliValidateReportSchema } from './cli-contracts/workflow.js'
 
 /** The retained below-admitted boundary executable kept through the openspec-cli-116 alias. */
@@ -88,7 +92,7 @@ function deltaWithSection(section: string): string {
 }
 
 async function prepareChange(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV23Version,
   root: string,
   section: string
 ): Promise<{ project: string; env: NodeJS.ProcessEnv }> {
@@ -115,7 +119,7 @@ function nearMissIssues(
   return report.items.find((entry) => entry.id === changeId)?.issues ?? []
 }
 
-describe('pinned OpenSpec 1.17 unrecognized delta-section fixtures', () => {
+describe('pinned OpenSpec 2.3 unrecognized delta-section fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -123,7 +127,7 @@ describe('pinned OpenSpec 1.17 unrecognized delta-section fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`fails plain validation with an error under "## Add Requirements" on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-near-miss-error`
@@ -215,10 +219,10 @@ describe('pinned OpenSpec 1.17 unrecognized delta-section fixtures', () => {
   }
 
   // Carry-forward boundary: the just-retired 1.16.1 line fails the same near-miss header in plain
-  // mode, so the ERROR is proven present on both lines rather than treated as new in 1.17.
+  // mode, so the ERROR is proven present on both lines rather than treated as new in 2.3.
   it('fails plain validation with an error under "## Add Requirements" on the retained 1.16.1 boundary', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-116-near-miss-error-carry-forward')
-    const version = PINNED_OPENSPEC_V17_VERSIONS[0]
+    const version = PINNED_OPENSPEC_V23_VERSIONS[0]
     const { project, env } = await prepareChange(
       version,
       rootOrThrow(fixtureRoot),
@@ -237,10 +241,10 @@ describe('pinned OpenSpec 1.17 unrecognized delta-section fixtures', () => {
   }, 60_000)
 
   // Carry-forward boundary: the same block under prose stays a WARNING on 1.16.1, so the scope
-  // split is proven on both lines rather than treated as new in 1.17.
+  // split is proven on both lines rather than treated as new in 2.3.
   it('keeps a prose section at warning level on the retained 1.16.1 boundary', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-116-near-miss-warning-carry-forward')
-    const version = PINNED_OPENSPEC_V17_VERSIONS[0]
+    const version = PINNED_OPENSPEC_V23_VERSIONS[0]
     const { project, env } = await prepareChange(version, rootOrThrow(fixtureRoot), '## Notes')
 
     const boundary = await runBoundary(['validate', 'near-miss', '--json'], project, env)

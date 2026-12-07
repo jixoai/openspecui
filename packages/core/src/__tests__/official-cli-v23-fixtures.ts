@@ -39,7 +39,7 @@ export const PINNED_OPENSPEC_V23_VERSIONS = ['2.3.0'] as const
 
 export type PinnedOpenspecV23Version = (typeof PINNED_OPENSPEC_V23_VERSIONS)[number]
 
-const PINNED_V17_BINS = {
+const PINNED_V23_BINS = {
   '2.3.0': resolve(import.meta.dirname, '../../node_modules/openspec-cli-2/bin/openspec.js'),
 } satisfies Record<PinnedOpenspecV23Version, string>
 
@@ -81,7 +81,7 @@ export function runPinnedOpenspec(
   return new Promise((complete) => {
     execFile(
       process.execPath,
-      [PINNED_V17_BINS[version], ...args],
+      [PINNED_V23_BINS[version], ...args],
       { cwd, env, maxBuffer: 4 * 1024 * 1024, timeout: 30_000, windowsHide: true },
       (error, stdout, stderr) => {
         complete({

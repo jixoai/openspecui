@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-10-24 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 1.17.0.0 workflow contract end to end: skipped Status,
+ * 1. Execute the pinned OpenSpec 2.3.0 workflow contract end to end: skipped Status,
  *    tasks/Apply/Archive Instructions on one real skip-specs change.
  * 2. Prove explicit planning completion (`isPlanningComplete`) stays protocol truth while
  *    `isComplete` remains retained alias evidence, and Apply `progress` stays authoritative
@@ -39,12 +39,16 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
+ * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
+ *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). Status/Apply/
+ *   Archive instructions, apply progress, context block, `x-` metadata, and the brace-depth
+ *   guard are unchanged on 2.3.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -53,8 +57,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV17Version,
-} from './__tests__/official-cli-v17-fixtures.js'
+  type PinnedOpenspecV23Version,
+} from './__tests__/official-cli-v23-fixtures.js'
 import { CliDiagnosticFailureSchema } from './cli-contracts/common.js'
 import {
   CliApplyInstructionsSuccessSchema,
@@ -64,7 +68,7 @@ import {
 } from './cli-contracts/workflow.js'
 
 async function initProject(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV23Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -77,7 +81,7 @@ async function initProject(
   expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
 }
 
-describe('pinned OpenSpec 1.17 workflow fixtures', () => {
+describe('pinned OpenSpec 2.3 workflow fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -85,7 +89,7 @@ describe('pinned OpenSpec 1.17 workflow fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`executes skipped Status plus Apply and Archive Instructions on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-workflow`)
       const project = join(fixtureRoot, 'project')

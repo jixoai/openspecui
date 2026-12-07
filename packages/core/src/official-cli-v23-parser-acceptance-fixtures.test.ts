@@ -1,11 +1,11 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
- * 1. Prove 1.17.0 reads an ATX closing `#` run on section headings — `## Requirements ##` in a main
+ * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * 1. Prove 2.3.0 reads an ATX closing `#` run on section headings — `## Requirements ##` in a main
  *    spec and `## ADDED Requirements ##` in a delta — so the section is recognized and the delta
  *    actually applies to the main spec on archive.
- * 2. Prove the retained 1.16.1 boundary carries the same acceptance, so the 1.17 line does not
- *    regress a behavior the just-retired line already shipped. This is carry-forward evidence,
- *    not a new-in-1.17 claim.
+ * 2. Prove the retained 1.16.1 boundary carries the same acceptance, so the 2.3 line does not
+ *    regress a behavior an earlier line already shipped. This is carry-forward evidence,
+ *    not a new-in-2.3 claim.
  * 3. Prove the orphan scan masks HTML comments, so a commented-out draft is not reported as dropped —
  *    and prove the twin on the 1.16.1 boundary, so silence cannot pass for the wrong reason.
  *
@@ -15,13 +15,17 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; the
  *   1.15.0 negative controls are replaced by carry-forward proofs on the retained 1.16.1 boundary.
+ * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
+ *   pinned 2.3.0 executable through the v23 helper, and the carry-forward boundary named in
+ *   the intents above is the retained 1.16.1 executable. Closing-run headings, delta
+ *   application, and HTML-comment masking all answer identically on 2.3.
  */
 import { execFile } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -29,8 +33,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV17Version,
-} from './__tests__/official-cli-v17-fixtures.js'
+  type PinnedOpenspecV23Version,
+} from './__tests__/official-cli-v23-fixtures.js'
 import {
   CliArchiveSchema,
   CliShowSpecSchema,
@@ -122,7 +126,7 @@ const DELTA_WITH_COMMENTED_DRAFT = [
 ].join('\n')
 
 async function prepareProject(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV23Version,
   fixtureRoot: string
 ): Promise<{ project: string; env: NodeJS.ProcessEnv }> {
   const project = join(fixtureRoot, 'project')
@@ -135,7 +139,7 @@ async function prepareProject(
 }
 
 async function prepareDeltaChange(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV23Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string,
@@ -153,7 +157,7 @@ async function prepareDeltaChange(
   await writeFile(join(changeDir, 'specs', 'cap-closing', 'spec.md'), delta)
 }
 
-describe('pinned OpenSpec 1.17 parser acceptance fixtures', () => {
+describe('pinned OpenSpec 2.3 parser acceptance fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -161,7 +165,7 @@ describe('pinned OpenSpec 1.17 parser acceptance fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`reads ## Requirements ## as the requirements section on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-closing-run`)
       const { project, env } = await prepareProject(version, rootOrThrow(fixtureRoot))
@@ -198,7 +202,7 @@ describe('pinned OpenSpec 1.17 parser acceptance fixtures', () => {
       expect(names.some((name) => name.includes('#'))).toBe(false)
 
       // Carry-forward boundary: the just-retired 1.16.1 line reads the same closing-run header,
-      // so acceptance is proven present on both lines rather than treated as new in 1.17.
+      // so acceptance is proven present on both lines rather than treated as new in 2.3.
       const boundary = await runBoundary(
         ['show', 'cap-closing', '--type', 'spec', '--json'],
         project,
@@ -219,7 +223,7 @@ describe('pinned OpenSpec 1.17 parser acceptance fixtures', () => {
 
       // Carry-forward boundary first: the just-retired 1.16.1 line reads this header too, so the
       // change already has a delta there and validates. This is equality evidence for the
-      // transferred behavior, not a new-in-1.17 claim.
+      // transferred behavior, not a new-in-2.3 claim.
       const boundary = await runBoundary(['validate', 'closing', '--json'], project, env)
       expect(boundary.exitCode, boundary.stdout + '\n' + boundary.stderr).toBe(0)
       const boundaryReport = CliValidateReportSchema.parse(JSON.parse(boundary.stdout))
@@ -288,7 +292,7 @@ describe('pinned OpenSpec 1.17 parser acceptance fixtures', () => {
       expect(twin).toMatchObject({ level: 'WARNING' })
 
       // Carry-forward boundary: the just-retired 1.16.1 line masks the same commented draft,
-      // so masking is proven present on both lines rather than treated as new in 1.17.
+      // so masking is proven present on both lines rather than treated as new in 2.3.
       const boundary = await runBoundary(['validate', 'masked', '--json'], project, env)
       expect(boundary.exitCode, boundary.stdout + '\n' + boundary.stderr).toBe(0)
       const boundaryReport = CliValidateReportSchema.parse(JSON.parse(boundary.stdout))

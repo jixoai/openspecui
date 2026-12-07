@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (created 2026-11-04 Asia/Shanghai):
- * 1. Prove the OpenSpec 1.17.0 scenario step-coverage class as an executable fact: a counted
+ * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * 1. Prove the OpenSpec 2.3.0 scenario step-coverage class as an executable fact: a counted
  *    scenario with a body but no WHEN/GIVEN or no THEN step is a WARNING inside the existing
  *    finding shape, plain validation stays green, and `--strict` fails.
  * 2. Prove the same class fires in main-spec scope, and that a `#### Notes` child (prose on
@@ -11,20 +11,23 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
+ * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
+ *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). The
+ *   step-coverage WARNING class and its `--strict` escalation are unchanged on 2.3.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedVersion,
   parsePinnedJson,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV17Version,
-} from './__tests__/official-cli-v17-fixtures.js'
+  type PinnedOpenspecV23Version,
+} from './__tests__/official-cli-v23-fixtures.js'
 import { CliValidateReportSchema } from './cli-contracts/workflow.js'
 
 const INCOMPLETE_DELTA = [
@@ -66,7 +69,7 @@ const INCOMPLETE_MAIN_SPEC = [
 ].join('\n')
 
 async function initProject(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV23Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -79,7 +82,7 @@ async function initProject(
   expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
 }
 
-describe('pinned OpenSpec 1.17 scenario step-coverage fixtures', () => {
+describe('pinned OpenSpec 2.3 scenario step-coverage fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -87,7 +90,7 @@ describe('pinned OpenSpec 1.17 scenario step-coverage fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`warns about missing steps in change scope and only --strict fails on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-step-coverage-change`

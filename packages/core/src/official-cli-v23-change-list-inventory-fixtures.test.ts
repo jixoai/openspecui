@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (created 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 1.17.0.0 change-list archive inventory (`list --archived`
+ * 1. Execute the pinned OpenSpec 2.3.0 change-list archive inventory (`list --archived`
  *    and `list --all`, new in 1.14) against a real fixture project holding one active
  *    and one archived change.
  * 2. Prove the per-entry `archived` flag discipline: `--archived` returns only archive
@@ -24,12 +24,15 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
+ * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
+ *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). The
+ *   `archived` inventory member is unchanged on 2.3, so no expectation changed.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -37,10 +40,10 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v17-fixtures.js'
+} from './__tests__/official-cli-v23-fixtures.js'
 import { CliChangeListSchema } from './cli-contracts/workflow.js'
 
-describe('pinned OpenSpec 1.17 change list inventory fixtures', () => {
+describe('pinned OpenSpec 2.3 change list inventory fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -48,7 +51,7 @@ describe('pinned OpenSpec 1.17 change list inventory fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`marks archived inventory and keeps the default list flag-free on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-list-inventory`

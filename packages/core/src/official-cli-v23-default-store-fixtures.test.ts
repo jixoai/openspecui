@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 1.17.0.0 CLI against machine `defaultStore` root
+ * 1. Execute the pinned OpenSpec 2.3.0 CLI against machine `defaultStore` root
  *    selection.
  * 2. Prove effective, absent, and stale fallback outcomes preserve upstream provenance
  *    and fixes on the v14 single-series window.
@@ -31,12 +31,15 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
+ * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
+ *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). Machine
+ *   `defaultStore` root selection answers identically on 2.3, so no expectation changed.
  */
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   parsePinnedJson,
@@ -44,12 +47,12 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v17-fixtures.js'
+} from './__tests__/official-cli-v23-fixtures.js'
 import { CliDiagnosticFailureSchema } from './cli-contracts/common.js'
 import { CliContextSchema, CliDoctorSchema } from './cli-contracts/store.js'
 import { CliWorkflowStatusSuccessSchema } from './cli-contracts/workflow.js'
 
-describe('pinned OpenSpec 1.17 defaultStore fixtures', () => {
+describe('pinned OpenSpec 2.3 defaultStore fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -57,7 +60,7 @@ describe('pinned OpenSpec 1.17 defaultStore fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
     it(`reports global_default only when the configured Store is selected effectively on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-default-store`)
       const storeRoot = join(fixtureRoot, 'team-context')

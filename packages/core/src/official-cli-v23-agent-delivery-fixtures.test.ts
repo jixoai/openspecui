@@ -1,22 +1,21 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 1.17.0 SourceCraft Code Assistant delivery contract
- *    against an isolated machine environment: 6 skills + 6 commands under the default
- *    core profile with the physical `.codeassistant` layout.
- * 2. Prove init anchors empty directories with `.gitkeep`, restores missing anchors on
+ * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.3.0 delivery contract against an isolated machine
+ *    environment: the default init scope is **global**, so the default core profile writes
+ *    seven skills (six workflows plus the `openspec` router) into `$HOME/.agents/skills/`
+ *    and no project artifacts at all. Command generation is retired in 2.0, so no
+ *    per-tool `commands/` tree exists on any scope.
+ * 2. Prove `--scope project` delivers the shared project copy at `.agents/skills/` plus a
+ *    `.openspec-target` tool list, and links a shared-global tool's own `skills/` folder
+ *    (`.claude/skills`) into that canonical tree instead of writing a second copy.
+ * 3. Prove init anchors empty directories with `.gitkeep`, restores missing anchors on
  *    re-init, and never overwrites existing files or anchors non-empty directories.
- * 3. Prove a pre-existing `.gitkeep` anchor is never followed or overwritten: a symlink
+ * 4. Prove a pre-existing `.gitkeep` anchor is never followed or overwritten: a symlink
  *    anchor stays a symlink to its untouched target, and a regular anchor file keeps
  *    its content (upstream `ensureDirectoryAnchor` writes with the `wx` flag and
  *    tolerates EEXIST; this suite asserts that observable behavior only).
- * 4. Prove the shared IDE restart hint wording: qoder prints it, codeassistant does not.
- * 5. Prove the Kilo Code command path on the executed executable: commands deliver as
- *    plain markdown (no frontmatter) under `.kilo/command/opsx-<id>.md` while skills
- *    stay in `.kilocode/skills/`, the restart hint prints, and no legacy
- *    `.kilocode/workflows/` directory is created. Legacy two-generation cleanup stays
- *    projection evidence (`agent-delivery-registry` / `tool-init-state` tests); this
- *    harness exercises fresh init only. The 1.14 registry grows to 50 tools without
- *    changing these per-tool physical layouts.
+ * 5. Prove the 2.3 shared restart hint wording: the surface is `skills` on an IDE-resident
+ *    tool (qoder), and the retired `refresh commands.` wording never appears.
  *
  * Original request (2026-10-25): "开工"
  *   — target-openspec-cli-15-line Slice 3 moved this suite to the v15 line (pinned
@@ -26,40 +25,51 @@
  *   — update-openspec-cli-16-line Slice 2 rotates this suite to the v16 line: imports and
  *   identity literals move to the pinned 1.16.1 executable (openspec-cli-116 / v16
  *   helper); the historical v14/v15-era intents above are retained verbatim.
- * Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关 issue"
+ * Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关issue"
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
+ * 2026-12-07 (target/openspec-cli-2): 2.3 real behavior replaced every per-tool project
+ *   artifact assertion. Measured on the pinned binary: default init scope is global (7
+ *   skills in `$HOME/.agents/skills/`, 0 project files), `--scope project` is the opt-out
+ *   that writes `.agents/skills/` + `.openspec-target` + a link tree, no scope generates
+ *   command files, and the restart hint surface is now `skills`.
  */
-import { access, lstat, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import {
+  access,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  readlink,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   createPinnedFixtureRoot,
   expectPinnedVersion,
-  PINNED_OPENSPEC_V17_VERSIONS,
+  PINNED_OPENSPEC_V23_VERSIONS,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v17-fixtures.js'
+} from './__tests__/official-cli-v23-fixtures.js'
 
-/** The default core profile selects exactly these six workflows. */
+/**
+ * The default core profile's skill ids on 2.3, plus the router skill every profile
+ * installs. A profile with no workflows installs nothing, so the router is present
+ * exactly when the six workflows are.
+ */
 const CORE_PROFILE_SKILLS = [
+  'openspec',
   'openspec-apply-change',
   'openspec-archive-change',
   'openspec-explore',
   'openspec-propose',
   'openspec-sync-specs',
   'openspec-update-change',
-] as const
-
-const CORE_PROFILE_COMMANDS = [
-  'opsx-apply',
-  'opsx-archive',
-  'opsx-explore',
-  'opsx-propose',
-  'opsx-sync',
-  'opsx-update',
 ] as const
 
 async function pathExists(path: string): Promise<boolean> {
@@ -71,7 +81,7 @@ async function pathExists(path: string): Promise<boolean> {
   }
 }
 
-describe('pinned OpenSpec 1.17 Agent delivery fixtures', () => {
+describe('pinned OpenSpec 2.3 Agent delivery fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -79,17 +89,19 @@ describe('pinned OpenSpec 1.17 Agent delivery fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V17_VERSIONS) {
-    it(`delivers six skills and six commands to .codeassistant under the default core profile on OpenSpec ${version}`, async () => {
+  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+    it(`delivers seven global skills for codeassistant and no project artifacts on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-codeassistant`)
       const project = join(fixtureRoot, 'project')
+      const home = join(fixtureRoot, 'home')
       const env = pinnedFixtureEnv(fixtureRoot)
       await mkdir(project, { recursive: true })
 
       await expectPinnedVersion(version, project, env)
 
       // Both XDG_CONFIG_HOME and XDG_DATA_HOME stay inside the fixture root: a leaked
-      // machine-global profile would change the artifact counts.
+      // machine-global profile would change the artifact counts, and a leaked data home
+      // would reuse another fixture's skills lock.
       const result = await runPinnedOpenspec(
         version,
         ['init', project, '--tools', 'codeassistant'],
@@ -97,27 +109,42 @@ describe('pinned OpenSpec 1.17 Agent delivery fixtures', () => {
         env
       )
       expect(result.exitCode, result.stdout + '\n' + result.stderr).toBe(0)
-      expect(result.stdout).toContain('6 skills and 6 commands in .codeassistant/')
+      // 2.3 default scope is global and names the machine-wide folder.
+      expect(result.stdout).toContain(
+        '7 skills in ~/.agents/skills/ for every project on this machine'
+      )
+      // codeassistant's installer target is the universal `.agents` agent, so upstream asks
+      // the user to link the folder itself rather than claiming a per-tool delivery.
+      expect(result.stdout).toContain('Setup required for SourceCraft Code Assistant')
       // codeassistant is not IDE-resident: no restart hint is printed.
       expect(result.stdout).not.toContain('Restart your IDE')
 
-      // Skills live at .codeassistant/skills/openspec-*/SKILL.md.
-      const skillDirs = await readdir(join(project, '.codeassistant', 'skills'))
+      // The canonical copy is the delivery for a universal tool.
+      const canonicalSkills = join(home, '.agents', 'skills')
+      const skillDirs = await readdir(canonicalSkills)
       expect([...skillDirs].sort()).toEqual([...CORE_PROFILE_SKILLS])
       for (const skill of CORE_PROFILE_SKILLS) {
-        const skillPath = join(project, '.codeassistant', 'skills', skill, 'SKILL.md')
+        const skillPath = join(canonicalSkills, skill, 'SKILL.md')
         expect(await pathExists(skillPath), skillPath).toBe(true)
       }
-
-      // Commands live at .codeassistant/commands/opsx-*.md with YAML frontmatter.
-      const commandFiles = await readdir(join(project, '.codeassistant', 'commands'))
-      expect([...commandFiles].sort()).toEqual(
-        CORE_PROFILE_COMMANDS.map((command) => `${command}.md`)
+      // The router skill ships its own reference folder, which the projection must not
+      // mistake for a workflow.
+      expect(await pathExists(join(canonicalSkills, 'openspec', 'references', 'answers.md'))).toBe(
+        true
       )
-      for (const command of CORE_PROFILE_COMMANDS) {
-        const commandPath = join(project, '.codeassistant', 'commands', `${command}.md`)
-        const content = await readFile(commandPath, 'utf8')
-        expect(content.startsWith('---\ndescription:'), commandPath).toBe(true)
+
+      // Command generation is retired in 2.0 on every scope: no `.codeassistant` tree at all,
+      // and no `commands/` or `opsx-*` file anywhere in the project.
+      expect(await pathExists(join(project, '.codeassistant'))).toBe(false)
+      expect(await pathExists(join(project, '.agents'))).toBe(false)
+
+      // Provenance moved out of SKILL.md frontmatter into the shared skills lock.
+      const lock = JSON.parse(
+        await readFile(join(fixtureRoot, 'state', 'skills', '.skill-lock.json'), 'utf8')
+      ) as { version: number; skills: Record<string, { ref?: string }> }
+      expect(lock.version).toBe(3)
+      for (const skill of CORE_PROFILE_SKILLS) {
+        expect(lock.skills[skill]?.ref, `${skill} lock ref`).toBe(`v${version}`)
       }
     }, 60_000)
 
@@ -224,7 +251,7 @@ describe('pinned OpenSpec 1.17 Agent delivery fixtures', () => {
       ).toBe('custom anchor content\n')
     }, 60_000)
 
-    it(`prints the shared restart hint for qoder on OpenSpec ${version}`, async () => {
+    it(`prints the skills restart hint for qoder on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-qoder-hint`)
       const project = join(fixtureRoot, 'project')
       const env = pinnedFixtureEnv(fixtureRoot)
@@ -237,54 +264,64 @@ describe('pinned OpenSpec 1.17 Agent delivery fixtures', () => {
         env
       )
       expect(result.exitCode, result.stdout + '\n' + result.stderr).toBe(0)
-      // One shared module owns the wording for init and update.
-      expect(result.stdout).toContain('Restart your IDE to refresh commands.')
+      // One shared module owns the wording for init and update, and 2.0 installs skills
+      // only, so the surface it names is `skills`.
+      expect(result.stdout).toContain('Restart your IDE to refresh skills.')
+      // The 1.x command surface is retired: the old wording must never come back.
+      expect(result.stdout).not.toContain('Restart your IDE to refresh commands.')
     }, 60_000)
 
-    it(`delivers plain-markdown commands to .kilo/command while skills stay in .kilocode on OpenSpec ${version}`, async () => {
-      fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-kilocode`)
+    it(`delivers the shared project link tree for claude under --scope project with no command files on OpenSpec ${version}`, async () => {
+      fixtureRoot = await createPinnedFixtureRoot(
+        `cli-${version.replace(/\./g, '')}-project-link-tree`
+      )
       const project = join(fixtureRoot, 'project')
+      const home = join(fixtureRoot, 'home')
       const env = pinnedFixtureEnv(fixtureRoot)
       await mkdir(project, { recursive: true })
 
       await expectPinnedVersion(version, project, env)
 
+      // `skillsScope: project` is the 2.3 opt-out that keeps skills in the repository.
       const result = await runPinnedOpenspec(
         version,
-        ['init', project, '--tools', 'kilocode'],
+        ['init', project, '--tools', 'claude', '--scope', 'project'],
         project,
         env
       )
       expect(result.exitCode, result.stdout + '\n' + result.stderr).toBe(0)
-      // The summary line still names the skills dir (.kilocode); commands moved.
-      expect(result.stdout).toContain('6 skills and 6 commands in .kilocode/')
-      // Kilo is IDE-resident: the restart hint prints.
-      expect(result.stdout).toContain('Restart your IDE to refresh commands.')
+      // The summary names both the canonical folder and the tool's linked folder.
+      expect(result.stdout).toContain('7 skills in .agents/skills/ (also in .claude/skills/)')
 
-      // 1.13.2 command path: .kilo/command/opsx-<id>.md, one per core workflow.
-      const commandFiles = await readdir(join(project, '.kilo', 'command'))
-      expect([...commandFiles].sort()).toEqual(
-        CORE_PROFILE_COMMANDS.map((command) => `${command}.md`)
-      )
-      for (const command of CORE_PROFILE_COMMANDS) {
-        const commandPath = join(project, '.kilo', 'command', `${command}.md`)
-        const content = await readFile(commandPath, 'utf8')
-        // The Kilo adapter writes plain markdown: no YAML frontmatter, unlike
-        // the .codeassistant commands above.
-        expect(content.startsWith('---\n'), commandPath).toBe(false)
-        expect(content.trim().length, commandPath).toBeGreaterThan(0)
-      }
-
-      // Skills keep the physical .kilocode/skills layout.
-      const skillDirs = await readdir(join(project, '.kilocode', 'skills'))
-      expect([...skillDirs].sort()).toEqual([...CORE_PROFILE_SKILLS])
+      // One shared copy, one tool list. `own-files` marks a tool OpenSpec gave its own
+      // files to (here the link tree), which is how update still knows the tool is set up.
+      const canonicalSkills = join(project, '.agents', 'skills')
+      const skillDirs = await readdir(canonicalSkills)
+      expect([...skillDirs].sort()).toEqual([...CORE_PROFILE_SKILLS, '.openspec-target'].sort())
       for (const skill of CORE_PROFILE_SKILLS) {
-        expect(await pathExists(join(project, '.kilocode', 'skills', skill, 'SKILL.md'))).toBe(true)
+        expect(await pathExists(join(canonicalSkills, skill, 'SKILL.md')), skill).toBe(true)
+      }
+      expect(await readFile(join(canonicalSkills, '.openspec-target'), 'utf8')).toBe(
+        'claude own-files\n'
+      )
+
+      // The tool's own folder is a link tree into the canonical copy, not a second install.
+      const linkDir = join(project, '.claude', 'skills')
+      const linkEntries = await readdir(linkDir)
+      expect([...linkEntries].sort()).toEqual([...CORE_PROFILE_SKILLS])
+      for (const skill of CORE_PROFILE_SKILLS) {
+        const linkPath = join(linkDir, skill)
+        expect((await lstat(linkPath)).isSymbolicLink(), linkPath).toBe(true)
+        // Relative links keep the tree portable, and each resolves back into `.agents/skills`.
+        expect(await readlink(linkPath)).toBe(join('..', '..', '.agents', 'skills', skill))
       }
 
-      // Fresh delivery never creates the retired legacy command folder; its
-      // two generations stay cleanup-owned projection evidence only.
-      expect(await pathExists(join(project, '.kilocode', 'workflows'))).toBe(false)
+      // Project scope writes nothing to the machine home on this tool's behalf.
+      expect(await pathExists(join(home, '.agents', 'skills'))).toBe(false)
+      expect(await pathExists(join(home, '.claude', 'skills'))).toBe(false)
+
+      // Command generation is retired in 2.0 on this scope too: no commands tree exists.
+      expect(await pathExists(join(project, '.claude', 'commands'))).toBe(false)
     }, 60_000)
   }
 })
