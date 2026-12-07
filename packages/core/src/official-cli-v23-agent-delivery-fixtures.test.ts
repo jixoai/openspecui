@@ -311,9 +311,15 @@ describe('pinned OpenSpec 2.3 Agent delivery fixtures', () => {
       expect([...linkEntries].sort()).toEqual([...CORE_PROFILE_SKILLS])
       for (const skill of CORE_PROFILE_SKILLS) {
         const linkPath = join(linkDir, skill)
-        expect((await lstat(linkPath)).isSymbolicLink(), linkPath).toBe(true)
-        // Relative links keep the tree portable, and each resolves back into `.agents/skills`.
-        expect(await readlink(linkPath)).toBe(join('..', '..', '.agents', 'skills', skill))
+        if (process.platform === 'win32') {
+          // Git cannot carry a symlink into a teammate's checkout, so upstream copies the
+          // skill instead of linking it at project scope on Windows.
+          expect(await pathExists(join(linkPath, 'SKILL.md')), linkPath).toBe(true)
+        } else {
+          expect((await lstat(linkPath)).isSymbolicLink(), linkPath).toBe(true)
+          // Relative links keep the tree portable, and each resolves back into `.agents/skills`.
+          expect(await readlink(linkPath)).toBe(join('..', '..', '.agents', 'skills', skill))
+        }
       }
 
       // Project scope writes nothing to the machine home on this tool's behalf.

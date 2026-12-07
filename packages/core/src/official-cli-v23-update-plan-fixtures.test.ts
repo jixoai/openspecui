@@ -73,7 +73,8 @@ describe('pinned OpenSpec 2.3 update dry-run plan fixtures', () => {
       const toolLink = join(project, '.claude', 'skills', 'openspec-explore')
       const corruptedBefore = await readFile(managedSkill, 'utf8')
       await writeFile(managedSkill, corruptedBefore + '\nmanually corrupted\n', 'utf8')
-      await rm(toolLink)
+      // Windows copies the skill (links cannot cross a checkout), so removal must recurse.
+      await rm(toolLink, { recursive: true, force: true })
 
       const planned = await runPinnedOpenspec(
         version,
@@ -90,11 +91,13 @@ describe('pinned OpenSpec 2.3 update dry-run plan fixtures', () => {
       const updateRow = plan.changes.find(
         (change) => change.action === 'update' && change.tool === 'openspec'
       )
-      expect(updateRow?.path).toBe('.agents/skills/openspec-propose/SKILL.md')
+      // The CLI reports plan paths with the host separator; compare in POSIX form.
+      const normalizePlanPath = (value: string | undefined) => value?.replaceAll('\\', '/')
+      expect(normalizePlanPath(updateRow?.path)).toBe('.agents/skills/openspec-propose/SKILL.md')
       const addRow = plan.changes.find(
         (change) => change.action === 'add' && change.tool === 'claude'
       )
-      expect(addRow?.path).toBe('.claude/skills/openspec-explore')
+      expect(normalizePlanPath(addRow?.path)).toBe('.claude/skills/openspec-explore')
 
       // The plan never proposes a command file: 2.0 retired command generation entirely,
       // so a plan that listed one would be reporting a surface upstream no longer has.

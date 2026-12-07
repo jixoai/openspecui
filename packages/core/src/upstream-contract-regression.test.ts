@@ -116,7 +116,7 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(rootInspection).toContain('inspectOptionalPlanningDirectory')
   })
 
-  it('pins the reference checkout to the official v1.17.0 commit', () => {
+  it('pins the reference checkout to the official v2.3.0 commit', () => {
     const commit = execFileSync('git', ['-C', upstreamRoot, 'rev-parse', 'HEAD'], {
       encoding: 'utf8',
       windowsHide: true,
@@ -125,15 +125,24 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(commit).toBe('1cd87c4e811dbfe6f3bd380fe111aafa2fee017e')
   })
 
-  it('locks the 1.15 update dry-run UpdatePlan contract sources', () => {
+  it('locks the 2.3 update dry-run UpdatePlan contract sources', () => {
     const updatePlan = readPinned('src/core/update-plan.ts')
     const cliIndex = readPinned('src/cli/index.ts')
 
     // Three-key plan: always present, always arrays, closed action/note unions.
     expect(updatePlan).toContain("export type UpdatePlanAction = 'add' | 'update' | 'delete'")
-    expect(updatePlan).toContain(
-      "export type UpdatePlanNoteCode = 'legacy-tool-directories' | 'legacy-artifacts'"
-    )
+    // 2.0 added the four skill-reconcile notes; the decode widens with this union.
+    expect(updatePlan).toContain('export type UpdatePlanNoteCode =')
+    for (const code of [
+      'legacy-tool-directories',
+      'legacy-artifacts',
+      'edited-skills',
+      'global-skills',
+      'removed-skills',
+      'left-alone-skills',
+    ]) {
+      expect(updatePlan).toContain(`'${code}'`)
+    }
     expect(updatePlan).toContain('changes: UpdatePlanChange[]')
     expect(updatePlan).toContain('notes: UpdatePlanNote[]')
     expect(updatePlan).toContain('failures: UpdatePlanFailure[]')

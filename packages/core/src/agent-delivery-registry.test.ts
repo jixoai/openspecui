@@ -1355,7 +1355,7 @@ describe('registry mutation resistance', () => {
       'installer-catalog global skills root',
       (registry: ToolConfig[]) =>
         Object.assign(requireRegistryEntry(registry, 'aider-desk'), {
-          globalSkillsDir: '.aider-desk',
+          globalSkillsDir: '.aider-desk-renamed',
         }),
     ],
     [

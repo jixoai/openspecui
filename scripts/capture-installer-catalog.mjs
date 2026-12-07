@@ -112,10 +112,14 @@ const entries = agents
     value: agent.id,
     name: agent.name,
     skillsDir: agent.projectSkillsDir ? path.posix.dirname(agent.projectSkillsDir) : null,
-    // `ToolConfig.globalSkillsDir` means "parent of `skills/`" everywhere else (registry rows use
-    // `.minimax`, not `.minimax/skills`). The installer reports the full folder, so strip one level
-    // here; `INSTALLER_AGENT_FACTS` keeps the full root for runtime scope resolution.
-    globalSkillsDir: homeRelativeParent(agent.globalSkillsDir),
+    // `ToolConfig.globalSkillsDir` means "this tool owns a dedicated global folder" (registry rows
+    // use `.minimax`). A universal tool's global delivery is the shared `~/.agents/skills` tree,
+    // which is not a dedicated folder: keeping it here made project detection probe the shared
+    // tree and report unrelated universal tools as installed. `INSTALLER_AGENT_FACTS` keeps the
+    // full truth (root + `deliversToSharedGlobal`) for scope resolution.
+    globalSkillsDir: installerFacts(agent.id).deliversToSharedGlobal
+      ? null
+      : homeRelativeParent(agent.globalSkillsDir),
     detectionPaths: agent.projectSkillsDir ? [agent.projectSkillsDir] : [],
   }))
   .sort((left, right) => left.value.localeCompare(right.value))

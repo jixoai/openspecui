@@ -58,9 +58,13 @@ export interface CliRunResult {
  * core profile generates 6 skills + 6 commands; wider custom profiles generate more).
  */
 export function pinnedFixtureEnv(root: string): NodeJS.ProcessEnv {
+  const home = join(root, 'home')
   return {
     ...process.env,
-    HOME: join(root, 'home'),
+    HOME: home,
+    // Windows `os.homedir()` reads USERPROFILE, not HOME: without this the CLI writes its
+    // global skills tree and installer lock into the runner's real profile.
+    USERPROFILE: home,
     XDG_CONFIG_HOME: join(root, 'config'),
     XDG_DATA_HOME: join(root, 'data'),
     XDG_STATE_HOME: join(root, 'state'),
