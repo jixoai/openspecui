@@ -109,3 +109,18 @@ immediately after a successful `init`. Staleness now requires a stamp from a non
 Verified end to end on real installs: `claude` (dedicated `~/.claude/skills`, 6/6, gen 2.3.0),
 `cursor` (shared `~/.agents/skills`, 6/6, gen 2.3.0), `eve` (project `agent`, 6/6),
 `promptscript` (project `.agents`, 6/6), universal `agents` inside a project-scope project (6/6).
+
+### 2026-12-07 — observation cost, measured rather than assumed
+
+Correcting the observation set (64 distinct real global roots, the shared tree, and the `~/.agents`
+lock directory) raised the settles a projection performs, so two measurements were taken rather
+than guessed:
+
+- A one-shot projection over the full 87-tool registry costs ~71 ms cold and ~417 ms warm; a
+  project-scope projection with a marker costs ~293 ms.
+- A retained projection's first emission (87 states, watcher registration included) costs ~645 ms.
+
+The settlement ordering test's default 5 s budget was therefore structurally too small — it gates
+its first pass deliberately and arms the whole root set — and now carries an explicit 30 s budget
+naming the topology (64 global roots + 87 tool folders), not a padded timeout over a timing flake.
+The live surface is unaffected: 645 ms is the real first-emission cost.
