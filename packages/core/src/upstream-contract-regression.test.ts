@@ -116,13 +116,13 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(rootInspection).toContain('inspectOptionalPlanningDirectory')
   })
 
-  it('pins the reference checkout to the official v2.3.0 commit', () => {
+  it('pins the reference checkout to the official v2.4.1 commit', () => {
     const commit = execFileSync('git', ['-C', upstreamRoot, 'rev-parse', 'HEAD'], {
       encoding: 'utf8',
       windowsHide: true,
     }).trim()
 
-    expect(commit).toBe('1cd87c4e811dbfe6f3bd380fe111aafa2fee017e')
+    expect(commit).toBe('288182470c89874d098609396b98ce129ff4d4ab')
   })
 
   it('locks the 2.3 update dry-run UpdatePlan contract sources', () => {

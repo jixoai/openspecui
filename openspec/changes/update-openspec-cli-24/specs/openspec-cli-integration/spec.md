@@ -215,6 +215,24 @@ contracts for CLI-owned surfaces it does not consume.
 - **WHEN** entity metadata is parsed
 - **THEN** the preset SHALL be accepted as the change's schema identity without an unusable-metadata warning
 - **AND** metadata declaring neither `schema` nor `preset` SHALL still be reported as unusable
+- **AND** a preset-linked change whose schema is not locally loadable SHALL degrade with distinct
+  preset evidence, never the generic "schema is not available" warning and never an invented
+  `schemas --json` call
+
+#### Scenario: Preset evidence survives our own payload rebuild
+
+- **GIVEN** a 2.4 CLI payload carrying `preset` on `status`, `instructions`, or `new change`, or
+  `binding` on a root output
+- **WHEN** OpenSpecUI rebuilds those payloads through its explicit projections
+- **THEN** the members SHALL survive as typed optional facts
+- **AND** an absent member SHALL stay absent rather than become `null` or an empty string
+
+#### Scenario: A machine-wide write section is not inferred on a 2.4.0 session
+
+- **GIVEN** a 2.4.0 executable, whose plan cannot report `globalSkills` at all
+- **WHEN** the plan decodes without that member
+- **THEN** the projection SHALL NOT claim that no machine-wide write exists
+- **AND** the member's absence SHALL be attributed to the executable's line rather than to observed disk state
 
 #### Scenario: A store pointer may request a dedicated checkout
 

@@ -19,9 +19,24 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
    emits it) and `globalSkills: z.object({write: 'definite'|'possible', toolSelectionPending?: true,
    changes: [{path, action, tool?…, edit: 'clean'|'edited'|'unknown'}]}).optional()`. Web preview renders
    `asks` as a direct-plane row and `globalSkills.changes` as its own section.
-3. **S3 — change metadata preset.** `parseOpsxEntityMetadata` reads `preset` when `schema` is absent,
-   returning the preset as the schema identity for artifact binding and no longer warning "no usable
-   schema" for a preset-linked change. `ParsedEntityMetadata` gains `presetName`.
+3. **S3 — change metadata preset (identity ≠ loadable schema).** `parseOpsxEntityMetadata` reads
+   `preset` when `schema` is absent, so a preset-only document stops being reported as unusable.
+   `ParsedEntityMetadata` / `OpsxEntityDetail` gain `presetName`. **Identity is not enough to bind
+   artifacts:** the preset's schema lives inside the linked collection, and `openspec schemas --json`
+   scans only project/user/package dirs (`listSchemasWithInfo`), so a preset schema is *not* listed and
+   `schema which <name>` answers "not found". Upstream therefore reports the preset's schema name
+   *beside* `preset` (`ChangeStatus.preset`, `ArtifactInstructions.preset`). This line does not build a
+   preset-schema loader (that is a new cross-layer projection over a CLI-owned collection); instead a
+   preset-linked change SHALL degrade with **distinct** evidence — "schema comes from preset X, artifact
+   binding unavailable locally" — never the generic "schema is not available" warning, and never a
+   fabricated request to `schemas --json`.
+4. **S3b — `preset` on the CLI payloads we rebuild.** `preset` rides `status --json` (single and batch),
+   `instructions apply|archive|create --json`, `instructions <artifact> --json`, `new change --json`, and
+   `root.binding` rides every `toRootOutput`. Our rebuilds are explicit object literals
+   (`projectWorkflowStatus`) and `ChangeStatusSchema` / `ApplyInstructionsSchema` /
+   `ArchiveInstructionsSchema` / `ArtifactInstructionsSchema` have **no** `preset` and no
+   `.passthrough()`, so the member is dropped twice. They gain optional `preset`/`binding`; absent stays
+   absent.
 4. **S4 — project binding store map form (read *and* write).** `ProjectBindingStore` admits
    `{state: 'declared', id, checkout: 'shared'|'dedicated'}`; the string form keeps
    `checkout: 'shared'`. `store-not-string` becomes `store-not-id-or-map` for shapes that are neither.
@@ -31,9 +46,12 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
    `{id, checkout: dedicated}` silently rewrites it to the bare id and destroys the checkout request.
    The update payload SHALL accept `{id, checkout?}` and SHALL preserve the existing checkout kind when
    only the id is re-saved; the UI draft carries the checkout kind beside the id.
-5. **S5 — doctor/root binding + lifecycle presets.** `CliDoctorRootSchema` gains optional `binding`;
-   `CliLifecycleActionsSchema`/`CliLifecycleHookActionsSchema` gain optional `presets`.
-   Config/Context present `binding` as evidence, never as a mutation lever.
+5. **S5 — root binding + lifecycle presets.** `CliRootSchema` gains optional `binding` (it rides every
+   root output, not only doctor); `CliDoctorRootSchema` inherits it.
+   `CliLifecycleActionsSchema`/`CliLifecycleHookActionsSchema` gain optional `presets` — conditional
+   upstream (`linkedPresetNames().length > 0`), and a preset with no lifecycle is dropped from the list,
+   so absent-vs-empty must stay distinguished. Config/Context present `binding` as evidence, never as a
+   mutation lever.
 6. **S6 — fixture matrix + living specs + READMEs + governance + changeset.**
 
 ## Boundary discriminators (to be measured on the pinned binary, then fixtured)
@@ -46,9 +64,17 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
 3. **Store map form.** `store: {id, checkout: dedicated}` resolves a bound checkout on 2.4.1 and is an
    invalid pointer on 2.3.0.
 4. **Lifecycle presets.** A project with a linked preset that declares lifecycle actions answers
-   `presets: [{name, hooks}]` on 2.4.1; 2.3.0 has no such member.
-5. **skillsScope persistence.** `init --scope project` writes `skillsScope: project` on 2.4.1 and does
-   not on 2.3.0 (it only asked interactively).
+   `presets: [{name, hooks}]` (list shape) / `{name, actions}` (`--at` shape) on 2.4.x; 2.3.0 has no such
+   member. Setup is a **local folder** collection (`presets: [{path, use}]`), no git and no network,
+   but the authored `lifecycle` must use the resolved model the CLI validates (`triggers[].on` plus
+   `triggers[].action`/`mode`), not the intuitive one. The fixture also supplies
+   `schemas/<name>/schema.yaml`, because the preset's schema is not visible through `schemas --json`. 
+5. **skillsScope persistence (a 2.4.1 patch proof, not a series proof).** `init --scope project` writes
+   `skillsScope: project` on **2.4.1**; measured **absent on 2.4.0 and 2.3.0**. The discriminator
+   therefore separates 2.4.1 from everything below including its own line's floor, and is recorded as
+   such. Our reader keeps the `.openspec-target` marker branch first, so a real project-scope install is
+   detected by the marker regardless; the config branch additionally needs YAML parsing and
+   `config.yml`, which this line fixes.
 
 ## Red/green discipline per slice
 

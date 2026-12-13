@@ -19,10 +19,24 @@ OpenSpecUI **24** admits OpenSpec CLI `>=2.4.0 <2.5.0` as a **single-series wind
 major**, following the one-line-per-series cadence (`2.3 -> 23`, `2.4 -> 24`). The major encodes the
 admitted CLI major+minor; it is not "the next major after 23".
 
-The window opens at **2.4.0**, not 2.4.1, even though 2.4.1 is the pinned/current release: 2.4.0
-already ships every contract this line projects, and 2.4.1 is an in-window patch (see
-`2.4.0 -> 2.4.1` below). Raising the floor to 2.4.1 would reject 2.4.0 itself — that is a gate
-change, not a patch rotation.
+The window opens at **2.4.0**, not 2.4.1, following the `1.16.0`/`1.16.1` precedent: only the pin
+rotates inside a line, and a floor at the pin would reject the line's own first release. **But 2.4.0
+is not a subset of 2.4.1**, so every projected member carries its true introducing release:
+
+| Member | Introduced | Consequence for a 2.4.0 executable |
+| --- | --- | --- |
+| `UpdatePlan.asks` | **2.4.0** (`4c2da48f`) | required by our schema; 2.4.0 always emits it |
+| `ChangeMetadataSchema` `preset` + `schema or preset` required | **2.4.0** | preset-only metadata is legal |
+| `store:` `{id, checkout}` map form | **2.4.0** (`e6dd0c84`) | map pointer parses |
+| `lifecycle actions` `presets` | **2.4.0** (presets shipped in `a065e508`) | presets evidence exists |
+| `doctor`/`root` `binding` | **2.4.0** | checkout binding evidence exists |
+| `UpdatePlan.globalSkills`, `GlobalSkillChange`, global-skill edit detection | **2.4.1** (`2f2ca621`) | **absent** — an omitted section means "this line cannot report it", *not* "no machine-wide write" |
+| `init --scope project` persisting `skillsScope: project` | **2.4.1** (`f3909b98`) | **not written**; the project-scope marker still exists |
+
+So `globalSkills` stays an optional member in the schema (that is correct for both releases), and the
+presentation must not imply a machine-wide write is absent on a 2.4.0 session — it is unobserved.
+Verified: `git show v2.4.0:src/core/update-plan.ts` has `asks` but zero occurrences of `globalSkills`,
+and `v2.4.0:src/core/global-skill-changes.ts` does not exist.
 
 CLI `<2.4.0` (the whole 1.x history and the 2.0-2.3 lines below the floor), prereleases, and
 `>=2.5.0` are blocked by default. `2.5` is not pre-claimed.
@@ -35,11 +49,17 @@ CLI `<2.4.0` (the whole 1.x history and the 2.0-2.3 lines below the floor), prer
 | Pinned commit | `288182470c89874d098609396b98ce129ff4d4ab` |
 | Also published as | `@fission-ai/openspec@2.4.0` (tag `ba2f20bb`, the 2.4.0 Version-Packages commit) |
 | Commits in range | **16** (`git rev-list --count v2.3.0..v2.4.1`) |
-| Full diff | 59 files changed, **+4624 / -633** |
+| `src/` diff | 59 files, **+4624 / -633** |
+| Full range diff | **221 files, +16159 / -10954** |
 | Command surface | `src/index.ts` **byte-identical** (`diff --stat` empty) |
 | Agent contract surface | `docs/agent-contract.md` **byte-identical** |
-| Tool inventory | `src/cli/index.ts` **changed** (+32/-12): new `preset`, `store bind/unbind`, `--force` semantics |
+| Tool inventory | `src/cli/index.ts` **changed** (+32/-12): new `preset add|update|extract`, `store bind/unbind`, new `--preset` on `instructions <artifact>` and `new change`, rewritten `--force` help, and `failChangeCommand` routing preset errors through the JSON envelope |
 | `package.json` version at 2.4.1 | `2.4.1` |
+
+The two genuine contract breaks (both reproducible on the real binary, where 2.3.0 rejects and 2.4.1
+resolves) are `ChangeMetadataSchema`'s `schema or preset is required` refinement and the strict
+`{id, checkout}` store pointer. "No command was removed or renamed" is true but is not the reason this
+is a new major.
 
 The single most misleading measurement of this rotation: the previous round's detector reported "no
 new tag" from an ordinary `git fetch origin --tags`, which does **not** refresh an already-present
@@ -80,7 +100,16 @@ Run in a fixture HOME where `init --tools=claude --scope=global` had installed s
 | # | Upstream surface | Evidence | Decision |
 | --- | --- | --- | --- |
 | 1 | `openspec preset add <preset...> <repo-or-path>`, `preset update [repo]`, `preset extract <preset> <path>` | `src/cli/commands/preset.ts` — none of the three has `--json` | **Out of scope.** A typed contract does not exist upstream, so a projection would be invented, not mirrored. Follows the v15 `update --dry-run` deferral precedent (that preview later landed as its own change). |
-| 2 | `openspec store bind <path> --json`, `store unbind --json` | `src/commands/store.ts` `bind`/`unbind`; payload `{store, project, path, binding, status}` | **Out of scope this line**, recorded as a candidate. Store checkout administration already has an experimental App surface; binding is a mutation authority question, not a read projection. |
+
+### P5 correction
+
+`list|status|show|context|schemas|version --json` and the `instructions apply|archive` **files** are
+untouched, but the **payloads** did change: `preset` is emitted on `status --json` (single and batch),
+on `instructions apply|archive|create --json`, on per-artifact `instructions <artifact> --json`, on
+`new change --json`, and `root.binding` rides every `toRootOutput`. That is a projection obligation this
+line takes (see the P3/P5 tables above), not a "no surface" outcome.
+| 2 | `openspec store bind <path> --json`, `store unbind --json` | `src/commands/store.ts` `bind`/`unbind`; payload `{store, project, path, binding, changed}` / `{project, path, removed}` | **Typed contract exists; projection deferred.** Binding is mutation authority over a CLI-owned checkout lifecycle, so presenting it is a separate authority decision — not a read-only rotation obligation. Recorded as P6 (deferred with reason), never as "no contract exists". |
+| 3 | `preset add|update|extract` has **no** `--json` | `src/cli/commands/preset.ts` — every action body takes no options | **Out of scope.** No typed contract exists upstream, so a projection would be invented. |
 | 3 | `config path` / `config list` / `config get` faster (read path refactor + `config-values.ts`) | `src/commands/config-read.ts`, `src/core/config-values.ts` | **No projection change.** Same output shapes; OpenSpecUI does not consume `config list` as a typed contract today. |
 
 ### P3 — parity only (upstream behavior we mirror, unchanged shape)
@@ -107,6 +136,19 @@ Run in a fixture HOME where `init --tools=claude --scope=global` had installed s
 
 - `src/index.ts`, `docs/agent-contract.md` byte-identical: no command was removed or renamed.
 - `list`, `status`, `show`, `context`, `schemas`, `spec` commands: untouched in the range.
+
+### P2b — read-path failure mode (upstream behavior, recorded as a boundary)
+
+`resolveRootForCommand` now runs `preparePresetsForRoot` by default, and only `doctor` / `preset`
+opt out. A **linked preset repo that cannot be fetched** therefore fails `list`, `status`,
+`instructions`, `schemas`, `lifecycle actions`, `show`, `context`, `validate`, and `archive` with
+`status[0].code: preset_link_invalid` **and exit 1** (`src/core/presets/git.ts` budget
+`GIT_TIME_LIMIT_MS = 120_000`). Our executor maps exit≠0 to `success: false` and the kernel throws,
+so one malformed preset link turns the whole Changes surface into a projection error.
+
+This is CLI-owned behavior we must not paper over: the projection keeps failing closed and reports the
+CLI's own code. What this line adds is the *record* that a read path can now require network, and a
+checkpoint that a preset-link failure surfaces as CLI evidence rather than a fabricated empty list.
 
 ### P6 — non-obligation (recorded, not implemented)
 

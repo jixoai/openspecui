@@ -28,7 +28,7 @@
  * 2026-11-11 (update-openspec-cli-17): the pin rotates to v1.17.0 (579fcac5) with the v17 window;
  *   pinned cold-start evidence reports the 1.17.0 CLI.
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
- *   — the pin rotates to v2.3.0 (1cd87c4e) with the v23 window; pinned cold-start evidence
+ *   — the pin rotates to v2.4.1 (28818247) with the v24 window; pinned cold-start evidence
  *   reports the 2.3.0 CLI.
  */
 import {
@@ -53,7 +53,7 @@ import type { AppRouter, RunningServer } from './server.js'
 import { startServer } from './server.js'
 
 const execFileAsync = promisify(execFile)
-const PINNED_OPENSPEC_COMMIT = '1cd87c4e811dbfe6f3bd380fe111aafa2fee017e'
+const PINNED_OPENSPEC_COMMIT = '288182470c89874d098609396b98ce129ff4d4ab'
 const PINNED_OPENSPEC_ROOT = resolve(import.meta.dirname, '../../../references/openspec')
 const CLI_BIN = resolve(PINNED_OPENSPEC_ROOT, 'bin/openspec.js')
 

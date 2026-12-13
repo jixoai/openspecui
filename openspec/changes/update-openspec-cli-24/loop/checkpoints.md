@@ -17,6 +17,14 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
 - [ ] `openspec-compat.ts` declares major 24, series `'2.4'`, range `>=2.4.0 <2.5.0`, next series
       `2.5.0`, tag pattern `v2.4.*`; 2.3.x and every older line are unsupported; 2.5 prereleases and
       `>=2.5.0` are blocked.
+- [ ] Per-member attribution is recorded and truthful: `asks`, `preset`, the store map, lifecycle
+      `presets`, and `binding` are 2.4.0; `globalSkills`/edit detection and `skillsScope` persistence
+      are **2.4.1 only**, so an absent `globalSkills` on a 2.4.0 session reads as "unobserved", never
+      as "no machine-wide write".
+- [ ] Every exact-commit literal rotates (`scripts/prepare-openspec-reference.mjs`,
+      `scripts/check-openspec-reference.mjs`, `upstream-contract-regression.test.ts`,
+      `w2-project-binding-playwright.ts`, `root-context-cold-start.integration.test.ts`) and
+      `node scripts/check-openspec-reference.mjs` exits 0.
 - [ ] `deriveOpenSpecCliCapabilities` still grants the five gated capabilities on `2.4.x`, and grants
       none on `2.3.0`/`2.5.0`/prerelease.
 

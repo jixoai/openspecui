@@ -25,6 +25,8 @@ export interface OpsxEntityDetail {
   id: string
   exists: true
   schemaName?: string
+  /** OpenSpec 2.4: the linked preset that supplies the schema, when metadata names one. */
+  presetName?: string
   files: OpsxEntityFile[]
   artifacts: OpsxEntityArtifact[]
   ungroupedFiles: OpsxEntityFile[]
@@ -46,6 +48,12 @@ export function getOpsxEntityMetadataPath(stage: OpsxEntityStage, id: string): s
 
 interface ParsedEntityMetadata {
   schemaName?: string
+  /**
+   * OpenSpec 2.4: change metadata may name a linked preset instead of a schema, because the
+   * preset supplies the schema. Reported as identity evidence, never resolved locally — the
+   * preset's schema lives in a linked collection the CLI owns.
+   */
+  presetName?: string
   diagnostics: OpsxEntityDiagnostic[]
 }
 
@@ -133,12 +141,18 @@ export function parseOpsxEntityMetadata(content: string | null | undefined): Par
     if (typeof schema === 'string' && schema.trim().length > 0) {
       return { schemaName: schema.trim(), diagnostics: [] }
     }
+    // 2.4: `preset` may stand in for `schema` — the preset brings the schema, so a preset-only
+    // document is complete metadata rather than a defect.
+    const preset = parsed.preset
+    if (typeof preset === 'string' && preset.trim().length > 0) {
+      return { presetName: preset.trim(), diagnostics: [] }
+    }
     return {
       diagnostics: [
         {
           level: 'warning',
           path: '.openspec.yaml',
-          message: 'Entity metadata does not declare a usable schema name.',
+          message: 'Entity metadata declares neither a schema nor a preset name.',
         },
       ],
     }
@@ -233,6 +247,7 @@ export function buildOpsxEntityDetail(input: {
     id: input.id,
     exists: true,
     schemaName: metadata.schemaName,
+    presetName: metadata.presetName,
     files: input.files,
     artifacts,
     ungroupedFiles,
