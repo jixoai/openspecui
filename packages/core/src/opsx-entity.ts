@@ -62,7 +62,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function normalizeOpsxEntityPath(path: string): string {
-  return path.replace(/\\/g, '/').replace(/^\.?\//, '').replace(/^\/+/, '')
+  return path
+    .replace(/\\/g, '/')
+    .replace(/^\.?\//, '')
+    .replace(/^\/+/, '')
 }
 
 export function isOpsxGlobPattern(path: string): boolean {
@@ -137,15 +140,24 @@ export function parseOpsxEntityMetadata(content: string | null | undefined): Par
         ],
       }
     }
+    // Both may be present: upstream reports the preset's schema name beside the preset, because the
+    // preset's own schema lives in the linked collection.
+    const presetName =
+      typeof parsed.preset === 'string' && parsed.preset.trim().length > 0
+        ? parsed.preset.trim()
+        : undefined
     const schema = parsed.schema
     if (typeof schema === 'string' && schema.trim().length > 0) {
-      return { schemaName: schema.trim(), diagnostics: [] }
+      return {
+        schemaName: schema.trim(),
+        ...(presetName === undefined ? {} : { presetName }),
+        diagnostics: [],
+      }
     }
     // 2.4: `preset` may stand in for `schema` — the preset brings the schema, so a preset-only
     // document is complete metadata rather than a defect.
-    const preset = parsed.preset
-    if (typeof preset === 'string' && preset.trim().length > 0) {
-      return { presetName: preset.trim(), diagnostics: [] }
+    if (presetName !== undefined) {
+      return { presetName, diagnostics: [] }
     }
     return {
       diagnostics: [
@@ -180,7 +192,8 @@ function getSchemaDetail(
   schemaName: string | undefined,
   schemas: OpsxEntityReadOptions['schemas'],
   schemaDiagnostics: OpsxEntityReadOptions['schemaDiagnostics'],
-  diagnostics: OpsxEntityDiagnostic[]
+  diagnostics: OpsxEntityDiagnostic[],
+  presetName?: string
 ): SchemaDetail | null {
   if (!schemaName) return null
   const schemaDiagnosticItems = schemaDiagnostics?.[schemaName]
@@ -192,10 +205,16 @@ function getSchemaDetail(
   const detail = schemas[schemaName]
   if (detail) return detail
 
+  // A preset-linked change names a schema that lives inside the preset's linked collection, which the
+  // CLI's own `schemas --json` does not enumerate. Reporting the generic "schema is not available"
+  // there would describe a healthy preset change as a defect, so the evidence names the preset and
+  // where the binding actually comes from.
   diagnostics.push({
     level: 'warning',
     path: '.openspec.yaml',
-    message: `Schema "${schemaName}" is not available; showing entity files without schema artifact binding.`,
+    message: presetName
+      ? `Schema "${schemaName}" comes from the linked preset "${presetName}", which is not enumerated locally; showing entity files without schema artifact binding.`
+      : `Schema "${schemaName}" is not available; showing entity files without schema artifact binding.`,
   })
   return null
 }
@@ -222,7 +241,8 @@ export function buildOpsxEntityDetail(input: {
     metadata.schemaName,
     input.schemas,
     input.schemaDiagnostics,
-    diagnostics
+    diagnostics,
+    metadata.presetName
   )
   const artifactPathSet = new Set<string>()
   const artifacts: OpsxEntityArtifact[] =
