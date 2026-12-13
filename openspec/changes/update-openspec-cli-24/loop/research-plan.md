@@ -22,9 +22,15 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
 3. **S3 — change metadata preset.** `parseOpsxEntityMetadata` reads `preset` when `schema` is absent,
    returning the preset as the schema identity for artifact binding and no longer warning "no usable
    schema" for a preset-linked change. `ParsedEntityMetadata` gains `presetName`.
-4. **S4 — project binding store map form.** `ProjectBindingStore` admits `{state: 'declared', id,
-   checkout: 'shared'|'dedicated'}`; the string form keeps `checkout: 'shared'`. `store-not-string`
-   becomes `store-not-id-or-map` for shapes that are neither.
+4. **S4 — project binding store map form (read *and* write).** `ProjectBindingStore` admits
+   `{state: 'declared', id, checkout: 'shared'|'dedicated'}`; the string form keeps
+   `checkout: 'shared'`. `store-not-string` becomes `store-not-id-or-map` for shapes that are neither.
+   **The write path must not flatten the declaration:** `ProjectBindingUpdateSchema.store` is
+   `z.string()` today, and `writeProjectBindingConfig` → `updateProjectBindingContent` does
+   `document.set('store', value)`, so a user saving any Project Binding edit in a project that declares
+   `{id, checkout: dedicated}` silently rewrites it to the bare id and destroys the checkout request.
+   The update payload SHALL accept `{id, checkout?}` and SHALL preserve the existing checkout kind when
+   only the id is re-saved; the UI draft carries the checkout kind beside the id.
 5. **S5 — doctor/root binding + lifecycle presets.** `CliDoctorRootSchema` gains optional `binding`;
    `CliLifecycleActionsSchema`/`CliLifecycleHookActionsSchema` gain optional `presets`.
    Config/Context present `binding` as evidence, never as a mutation lever.

@@ -46,6 +46,20 @@ new tag" from an ordinary `git fetch origin --tags`, which does **not** refresh 
 `v2.4.0`/`v2.4.1` refspec. npm `dist-tags.latest` and `git fetch --tags --prune --force` agree on
 `2.4.1`. Detection now requires both.
 
+## Measured plan emission (pinned 2.4.1, isolated HOME)
+
+Run in a fixture HOME where `init --tools=claude --scope=global` had installed skills and one
+`SKILL.md` was then edited by hand:
+
+- Without `--force`: `{changes, notes, failures, asks: true, globalSkills: {write: "possible",
+  changes: [{path: "~/.agents/skills/<skill>/SKILL.md", action, edit: "clean"|"edited"|"unknown"}, …]}}`
+  — the paths are `~`-collapsed absolute paths, not project-relative, and `tool` is absent from
+  `globalSkills.changes` (unlike the project `changes` rows).
+- With `--force`: `asks: false` and **`globalSkills` omitted entirely** (`Object.hasOwn` false), which
+  is exactly the absent-versus-empty distinction the projection must preserve.
+- In a project with no global skills at all: keys are `changes, notes, failures, asks` and
+  `asks: false`.
+
 ## Change classification
 
 ### P1 — must adapt (consumed contract or behavior changes)

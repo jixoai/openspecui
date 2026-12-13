@@ -292,6 +292,14 @@ declaration. It SHALL NOT create, bind, or unbind checkouts; those mutations rem
 - **THEN** the declared Store id and the dedicated checkout kind SHALL both be visible
 - **AND** no checkout create, bind, or unbind control SHALL be offered
 
+#### Scenario: Saving a binding preserves the checkout kind
+
+- **GIVEN** a project config declaring `store: {id: team-store, checkout: dedicated}` and a user saving
+  an unrelated Project Binding edit through the Config owner
+- **WHEN** the binding update is written
+- **THEN** the `store` node SHALL retain the dedicated checkout kind
+- **AND** the write SHALL NOT flatten the declaration into the bare Store id
+
 #### Scenario: A malformed pointer stays an explicit diagnostic
 
 - **GIVEN** a `store:` value that is neither a non-empty id nor the `{id, checkout}` map

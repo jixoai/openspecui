@@ -19,8 +19,10 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
 | S2 | `packages/core/src/cli-contracts/workflow.ts` | `CliUpdatePlanSchema` |
 | S2 | `packages/web/src/components/config/agent-integrations-command-dialog.tsx` | Plan preview presentation |
 | S2 | `packages/server/src/router.ts` | `updatePlanPreview` already forwards `force`; no change expected |
-| S3 | `packages/core/src/opsx-entity.ts` | `parseOpsxEntityMetadata` / `ParsedEntityMetadata` |
-| S4 | `packages/core/src/planning-config.ts` | `ProjectBindingStore` + diagnostics |
+| S3 | `packages/core/src/opsx-entity.ts` | `parseOpsxEntityMetadata` / `ParsedEntityMetadata` — the one parser; `adapter.ts:418` and `opsx-entity.ts:204` both consume it, so the preset branch lands once |
+| S4 | `packages/core/src/planning-config.ts` | `ProjectBindingStore` + diagnostics **and** `ProjectBindingUpdateSchema` / `updateProjectBindingContent` |
+| S4 | `packages/server/src/planning-config-service.ts` | `writeProjectBindingConfig` forwards the update unchanged; it must forward the checkout kind |
+| S4 | `packages/web/src/components/config/project-binding-section.tsx` | Draft payload `store: storeId.trim() \|\| null` currently sends a bare id |
 | S5 | `packages/core/src/cli-contracts/store.ts` | `CliDoctorRootSchema` |
 | S5 | `packages/core/src/cli-contracts/workflow.ts` | lifecycle `presets` members |
 | S6 | `references/openspec-2.4.1-report.md`, `README.md`, `README-zh.md`, `packages/cli/README.md`, `AGENTS.md`, `.changeset/*` | Truth surfaces |
@@ -49,3 +51,22 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
 `src/index.ts`, `docs/agent-contract.md`, `src/core/config.ts`, `src/core/profiles.ts`, and
 `src/core/command-generation/` are all outside the diff, so no tool inventory, profile, or
 command-generation code changes.
+
+## Inline-review finding (Codex channel unavailable, 2026-12-13)
+
+The Codex review channel could not execute: `codex exec --sandbox read-only` looped on
+`ERROR: Reconnecting... waiting for network` for two attempts (including a one-line probe), and warned
+`Model metadata for gpt-5.2-codex not found`. The second channel therefore ran inline against the same
+eight questions; its material finding is recorded as S4 above:
+
+- **HIGH — the write path silently destroys the declaration.** `ProjectBindingUpdateSchema.store` is
+  `z.string().min(1).nullable().optional()`, and `updateProjectBindingContent` applies
+  `document.set('store', update.store)`. Any Project Binding save from a project that declares
+  `store: {id, checkout: dedicated}` rewrites the node to the bare id, so the checkout request is lost
+  without a diagnostic. Reading the map form alone would leave this half-migrated. The projection test
+  must cover save-after-read.
+
+Also confirmed inline: `list|status|show|context|schemas|version --json` and
+`instructions apply|archive --json` are byte-unchanged in the range (no touched files), while
+`instructions create --json` gains an optional `preset` member; `docs/agent-contract.md` has no consumer
+in `packages/**` or `scripts/**`, so its byte-identical status carries no risk either way.
