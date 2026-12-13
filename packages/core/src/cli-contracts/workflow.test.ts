@@ -343,7 +343,6 @@ describe('OpenSpec 1.8/1.9 workflow CLI contracts', () => {
 // line (2.3/1.17/1.15/1.14/1.13/1.12/1.11/1.10) derives none and proves capability-boundary
 // rejections only.
 const capabilities24 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.4.0'))
-const capabilities23 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.3.0'))
 const capabilities117 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.17.0'))
 const capabilities115 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.15.0'))
 const capabilities112 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.12.0'))

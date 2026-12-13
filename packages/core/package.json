@@ -260,7 +260,9 @@
     "openspec-cli-2": "npm:@fission-ai/openspec@2.3.0",
     "tsdown": "^0.16.6",
     "typescript": "^5.7.2",
-    "vitest": "^4.1.0"
+    "vitest": "^4.1.0",
+    "openspec-cli-24": "npm:@fission-ai/openspec@2.4.1",
+    "openspec-cli-240": "npm:@fission-ai/openspec@2.4.0"
   },
   "peerDependencies": {
     "typescript": "^5.0.0"

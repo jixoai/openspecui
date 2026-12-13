@@ -682,6 +682,7 @@ export {
   CliLifecycleActionSchema,
   CliLifecycleActionsResultSchema,
   CliLifecycleActionsSchema,
+  CliLifecyclePresetSchema,
   CliLifecycleFailureCodes,
   CliLifecycleHookActionsSchema,
   CliLifecycleHookSchema,

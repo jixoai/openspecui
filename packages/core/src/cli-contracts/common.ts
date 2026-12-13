@@ -34,6 +34,9 @@ export const CliRootSchema = z
     path: z.string(),
     source: CliRootSourceSchema,
     store_id: z.string().optional(),
+    // OpenSpec 2.4: present when the root is a dedicated store checkout; names the binding file.
+    // Read-only evidence — OpenSpecUI never creates, binds, or unbinds a checkout.
+    binding: z.string().optional(),
   })
   .passthrough()
 

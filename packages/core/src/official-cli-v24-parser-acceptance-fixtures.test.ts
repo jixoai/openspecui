@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove 2.3.0 reads an ATX closing `#` run on section headings — `## Requirements ##` in a main
+ * 1. Prove 2.4.1 reads an ATX closing `#` run on section headings — `## Requirements ##` in a main
  *    spec and `## ADDED Requirements ##` in a delta — so the section is recognized and the delta
  *    actually applies to the main spec on archive.
  * 2. Prove the retained 1.16.1 boundary carries the same acceptance, so the 2.3 line does not
@@ -16,7 +16,7 @@
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; the
  *   1.15.0 negative controls are replaced by carry-forward proofs on the retained 1.16.1 boundary.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.3.0 executable through the v23 helper, and the carry-forward boundary named in
+ *   pinned 2.4.1 executable through the v23 helper, and the carry-forward boundary named in
  *   the intents above is the retained 1.16.1 executable. Closing-run headings, delta
  *   application, and HTML-comment masking all answer identically on 2.3.
  */
@@ -25,7 +25,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -33,8 +33,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV23Version,
-} from './__tests__/official-cli-v23-fixtures.js'
+  type PinnedOpenspecV24Version,
+} from './__tests__/official-cli-v24-fixtures.js'
 import {
   CliArchiveSchema,
   CliShowSpecSchema,
@@ -126,7 +126,7 @@ const DELTA_WITH_COMMENTED_DRAFT = [
 ].join('\n')
 
 async function prepareProject(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV24Version,
   fixtureRoot: string
 ): Promise<{ project: string; env: NodeJS.ProcessEnv }> {
   const project = join(fixtureRoot, 'project')
@@ -139,7 +139,7 @@ async function prepareProject(
 }
 
 async function prepareDeltaChange(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV24Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string,
@@ -157,7 +157,7 @@ async function prepareDeltaChange(
   await writeFile(join(changeDir, 'specs', 'cap-closing', 'spec.md'), delta)
 }
 
-describe('pinned OpenSpec 2.3 parser acceptance fixtures', () => {
+describe('pinned OpenSpec 2.4 parser acceptance fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -165,7 +165,7 @@ describe('pinned OpenSpec 2.3 parser acceptance fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`reads ## Requirements ## as the requirements section on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-closing-run`)
       const { project, env } = await prepareProject(version, rootOrThrow(fixtureRoot))

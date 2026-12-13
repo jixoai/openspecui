@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (created 2026-12-07 Asia/Shanghai):
- * 1. Prove the two decoders 2.3 widened accept real 2.3.0 payloads: `validate --all` gains a
+ * 1. Prove the two decoders 2.3 widened accept real 2.4.1 payloads: `validate --all` gains a
  *    `config` item plus its summary bucket, and `update --dry-run` grows four skill-reconcile
  *    note codes.
  * 2. Prove both are silent-zero traps worth fixing: before the widening the same payloads fail
@@ -8,7 +8,7 @@
  * 3. Keep the capture honest — the `config` item is captured from a real invalid-lifecycle
  *    project, not hand-authored, so a future contract change shows up as a capture drift.
  *
- * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
+ * Original request (2026-12-05): "我看到的上游已经到 v2.4.1"
  * 2026-12-07 (update-openspec-cli-2): CP4b fixture for the widened validate/update-plan decoders.
  */
 import { execFile } from 'node:child_process'
@@ -16,13 +16,13 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   createPinnedFixtureRoot,
   parsePinnedJson,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v23-fixtures.js'
+} from './__tests__/official-cli-v24-fixtures.js'
 import {
   CliUpdatePlanNoteSchema,
   CliUpdatePlanSchema,
@@ -56,7 +56,7 @@ async function runBoundary(
   return { exitCode: result.code ?? 1, stdout: result.stdout, stderr: result.stderr }
 }
 
-describe('pinned OpenSpec 2.3 widened decoder fixtures', () => {
+describe('pinned OpenSpec 2.4 widened decoder fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -64,7 +64,7 @@ describe('pinned OpenSpec 2.3 widened decoder fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`decodes a config item from validate --all on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-config-item`)
       const root = rootOf(fixtureRoot)
@@ -117,10 +117,12 @@ describe('pinned OpenSpec 2.3 widened decoder fixtures', () => {
         })
       }
       // And a whole plan carrying a 2.3-only note decodes, not just the note in isolation.
+      // `asks` is required on a 2.4 plan (2.4 always emits it), so a synthetic plan needs it too.
       const plan = CliUpdatePlanSchema.parse({
         changes: [{ path: '.agents/skills/openspec', action: 'update', tool: 'agents' }],
         notes: [{ code: 'global-skills', message: 'Skills moved to the shared global folder.' }],
         failures: [],
+        asks: false,
       })
       expect(plan.notes[0]).toMatchObject({ code: 'global-skills' })
     })

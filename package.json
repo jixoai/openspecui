@@ -83,7 +83,9 @@
     "tsx": "^4.20.6",
     "typescript": "^5.7.2",
     "vitest": "^4.1.0",
-    "yargs": "^18.0.0"
+    "yargs": "^18.0.0",
+    "openspec-cli-24": "npm:@fission-ai/openspec@2.4.1",
+    "openspec-cli-240": "npm:@fission-ai/openspec@2.4.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

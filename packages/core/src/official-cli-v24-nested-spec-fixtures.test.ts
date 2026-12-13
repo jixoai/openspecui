@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.3.0 CLI against a recursive owned Spec identity.
+ * 1. Execute the pinned OpenSpec 2.4.1 CLI against a recursive owned Spec identity.
  * 2. Prove list and show preserve every identity segment and requirement content on
  *    the v14 single-series window, now including the 1.14 requirement/scenario name
  *    members on the nested show payload.
@@ -22,14 +22,14 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). Recursive
+ *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Recursive
  *   Spec identity plus `name` members answer identically on 2.3.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -37,10 +37,10 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v23-fixtures.js'
+} from './__tests__/official-cli-v24-fixtures.js'
 import { CliShowSpecSchema, CliSpecListSchema } from './cli-contracts/workflow.js'
 
-describe('pinned OpenSpec 2.3 nested Spec fixtures', () => {
+describe('pinned OpenSpec 2.4 nested Spec fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -48,7 +48,7 @@ describe('pinned OpenSpec 2.3 nested Spec fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`lists and shows platform/auth as one complete Spec identity on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-nested-spec`)
       const project = join(fixtureRoot, 'project')

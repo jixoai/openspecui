@@ -1,8 +1,8 @@
 /**
  * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove the pinned 2.3.0 executable emits a real non-empty `update --dry-run --json`
+ * 1. Prove the pinned 2.4.1 executable emits a real non-empty `update --dry-run --json`
  *    plan over a real Agent workspace: a corrupted managed skill plans `update` and a
- *    deleted tool link plans `add`. 2.3 writes one shared skill copy in `.agents/skills/`
+ *    deleted tool link plans `add`. 2.4 writes one shared skill copy in `.agents/skills/`
  *    with the tool's own folder as a link tree, so those are the two paths a plan reports.
  * 2. Prove the plan is evidence, not a write: the corrupted disk bytes survive the
  *    dry run unchanged, `changes` stays sorted by `path.localeCompare`, and the
@@ -23,7 +23,7 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
- * 2026-12-07 (target/openspec-cli-2): 2.3 real behavior moved the plan's subjects. Measured
+ * 2026-12-07 (target/openspec-cli-2): 2.4 real behavior moved the plan's subjects. Measured
  *   on the pinned binary over an `init --tools claude --scope project` workspace: a corrupted
  *   canonical skill plans `update` on `.agents/skills/<skill>/SKILL.md` with `tool: "openspec"`,
  *   a deleted tool-side skill plans `add` — on POSIX as the replaced folder link at
@@ -38,14 +38,14 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v23-fixtures.js'
+} from './__tests__/official-cli-v24-fixtures.js'
 import { CliUpdatePlanSchema } from './cli-contracts/workflow.js'
 
-describe('pinned OpenSpec 2.3 update dry-run plan fixtures', () => {
+describe('pinned OpenSpec 2.4 update dry-run plan fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -53,7 +53,7 @@ describe('pinned OpenSpec 2.3 update dry-run plan fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`plans real add/update changes for a managed Agent workspace without writing on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-update-plan`)
       const project = join(fixtureRoot, 'project')

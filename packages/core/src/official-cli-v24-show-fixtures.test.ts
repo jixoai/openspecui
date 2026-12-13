@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.3.0 `show` family against a real fixture project:
+ * 1. Execute the pinned OpenSpec 2.4.1 `show` family against a real fixture project:
  *    `show <change> --json --diff` (MODIFIED deltas carry the unified diff body) and
  *    `show <spec> --type spec --json` (1.14 requirement/scenario name members).
  * 2. Prove the diff stays CLI-owned evidence (`@@` hunks, `-`/`+` lines, no warning on
@@ -30,14 +30,14 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). Unified
+ *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Unified
  *   diffs, near-miss header warnings, and Spec `name` members are unchanged on 2.3.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -45,8 +45,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV23Version,
-} from './__tests__/official-cli-v23-fixtures.js'
+  type PinnedOpenspecV24Version,
+} from './__tests__/official-cli-v24-fixtures.js'
 import { CliShowChangeDiffSuccessSchema } from './cli-contracts/show-diff.js'
 import { CliShowSpecDocumentSchema } from './cli-contracts/workflow.js'
 
@@ -66,7 +66,7 @@ const MAIN_SPEC = [
 ].join('\n')
 
 async function initProject(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV24Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -80,7 +80,7 @@ async function initProject(
 }
 
 async function createChangeWithDelta(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV24Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string,
@@ -104,7 +104,7 @@ async function createChangeWithDelta(
   await writeFile(join(changeDir, 'specs', 'billing', 'spec.md'), delta)
 }
 
-describe('pinned OpenSpec 2.3 show fixtures', () => {
+describe('pinned OpenSpec 2.4 show fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -112,7 +112,7 @@ describe('pinned OpenSpec 2.3 show fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`attaches a unified diff with hunks to a clean MODIFIED delta on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-show-diff`)
       const project = join(fixtureRoot, 'project')

@@ -16,7 +16,7 @@
  * Original request (2026-11-11): "开工" — update-openspec-cli-17 Slice 2 fixture matrix.
  * 2026-11-11 (update-openspec-cli-17): created as the positive proof for the 1.17 update
  *   reconcile and command-file deprecation notice.
- * 2026-12-07 (target/openspec-cli-2): 2.3 real behavior removed the deprecation notice entirely
+ * 2026-12-07 (target/openspec-cli-2): 2.4 real behavior removed the deprecation notice entirely
  *   (there is nothing left to deprecate — command generation is gone), renamed the removal
  *   wording to `(OpenSpec 2.0 installs skills only)`, made `config set delivery skills` inert,
  *   and changed the legacy-migration plan rows. Measured against the pinned binary on
@@ -28,14 +28,14 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedVersion,
   parsePinnedJson,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v23-fixtures.js'
+} from './__tests__/official-cli-v24-fixtures.js'
 import { CliUpdatePlanSchema } from './cli-contracts/workflow.js'
 
 /** The below-admitted boundary executable (1.17.0), used as the pre-2.0 project writer. */
@@ -77,7 +77,7 @@ const ALL_COMMAND_FILES = [
   'update.md',
 ]
 
-describe('pinned OpenSpec 2.3 update reconcile fixtures', () => {
+describe('pinned OpenSpec 2.4 update reconcile fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -85,7 +85,7 @@ describe('pinned OpenSpec 2.3 update reconcile fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`keeps a hand-edited command while removing the other five on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-update-reconcile-kept`
@@ -221,7 +221,7 @@ describe('pinned OpenSpec 2.3 update reconcile fixtures', () => {
       expect(await readdir(legacyRoot)).toEqual(['opsx-explore.md'])
       expect(await readFile(join(legacyRoot, 'opsx-explore.md'), 'utf8')).toBe('# legacy command\n')
 
-      // The detection is observable in the tool list 2.3 writes, which is how `update` still
+      // The detection is observable in the tool list 2.4 writes, which is how `update` still
       // knows which tools are configured after every tool shares one folder.
       expect(await readFile(join(project, '.agents', 'skills', '.openspec-target'), 'utf8')).toBe(
         'antigravity\n'
@@ -287,7 +287,7 @@ describe('pinned OpenSpec 2.3 update reconcile fixtures', () => {
 })
 
 async function updatedIsIdempotent(
-  version: (typeof PINNED_OPENSPEC_V23_VERSIONS)[number],
+  version: (typeof PINNED_OPENSPEC_V24_VERSIONS)[number],
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<boolean> {

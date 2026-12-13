@@ -404,6 +404,8 @@ export const CliApplyInstructionsSuccessSchema = z
     // OpenSpec 2.3: resolved lifecycle actions for this operation. Evidence only — it never
     // gates apply state or progress, and it is absent when nothing is configured.
     lifecycle: CliInstructionLifecycleSchema.optional(),
+    // OpenSpec 2.4: the linked preset supplying this change's schema, when metadata names one.
+    preset: z.string().optional(),
     root: CliRootSchema,
   })
   .passthrough()
@@ -422,6 +424,8 @@ export const CliArchiveInstructionsSuccessSchema = z
     operationGuidance: z.array(z.string()).optional(),
     // OpenSpec 2.3: same resolved-action evidence as Apply, scoped to archive hooks.
     lifecycle: CliInstructionLifecycleSchema.optional(),
+    // OpenSpec 2.4: the linked preset supplying this change's schema, when metadata names one.
+    preset: z.string().optional(),
     root: CliRootSchema,
   })
   .passthrough()
@@ -673,6 +677,34 @@ export const CliLifecycleHookSchema = z
   .passthrough()
 
 /**
+ * One linked preset's lifecycle contribution (OpenSpec 2.4).
+ *
+ * Upstream spreads the whole `presets` member only when the project links at least one preset, and a
+ * preset with no lifecycle actions is omitted from the list rather than listed empty. Either shape
+ * carries `error` instead of actions when the preset's config cannot be used, so this is a union.
+ */
+export const CliLifecyclePresetSchema = z.union([
+  z
+    .object({
+      name: z.string(),
+      hooks: z.array(CliLifecycleHookSchema),
+    })
+    .passthrough(),
+  z
+    .object({
+      name: z.string(),
+      actions: z.array(CliLifecycleActionSchema),
+    })
+    .passthrough(),
+  z
+    .object({
+      name: z.string(),
+      error: z.string(),
+    })
+    .passthrough(),
+])
+
+/**
  * The `lifecycle actions --json` document: every configured hook with its resolved actions.
  *
  * A project without a `lifecycle:` block answers `hooks: []`; a broken or unknown value answers the
@@ -682,6 +714,8 @@ export const CliLifecycleActionsSchema = z
   .object({
     root: CliRootSchema.optional(),
     hooks: z.array(CliLifecycleHookSchema),
+    // Absent unless the project links presets; never a synthesized empty array.
+    presets: z.array(CliLifecyclePresetSchema).optional(),
   })
   .passthrough()
 
@@ -691,6 +725,8 @@ export const CliLifecycleHookActionsSchema = z
     hook: z.string(),
     root: CliRootSchema.optional(),
     actions: z.array(CliLifecycleActionSchema),
+    // The `--at` shape carries per-preset action lists instead of per-hook lists.
+    presets: z.array(CliLifecyclePresetSchema).optional(),
   })
   .passthrough()
 
