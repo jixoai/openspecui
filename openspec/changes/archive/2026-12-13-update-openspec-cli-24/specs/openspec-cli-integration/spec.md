@@ -1,4 +1,3 @@
-
 <!--
 Orthogonal intents (created 2026-12-13 Asia/Shanghai):
 1. The admitted window rotates to OpenSpecUI 24: stable >=2.4.0 <2.5.0 current and recommended.

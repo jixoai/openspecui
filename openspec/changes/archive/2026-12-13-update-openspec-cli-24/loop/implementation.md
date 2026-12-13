@@ -11,21 +11,21 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
 
 ## Owner map
 
-| Slice | File(s) | Why |
-| --- | --- | --- |
-| S1 | `packages/core/src/openspec-compat.ts` | The single source of the admitted window, series, ranges, and tag pattern |
-| S1 | `packages/core/src/agent-delivery-registry.ts` | Series union, `parseOpenSpecCliSeries`, provenance union |
-| S1 | `packages/core/src/tool-init-state.ts` | Generator staleness baseline |
-| S2 | `packages/core/src/cli-contracts/workflow.ts` | `CliUpdatePlanSchema` |
-| S2 | `packages/web/src/components/config/agent-integrations-command-dialog.tsx` | Plan preview presentation |
-| S2 | `packages/server/src/router.ts` | `updatePlanPreview` already forwards `force`; no change expected |
-| S3 | `packages/core/src/opsx-entity.ts` | `parseOpsxEntityMetadata` / `ParsedEntityMetadata` — the one parser; `adapter.ts:418` and `opsx-entity.ts:204` both consume it, so the preset branch lands once |
-| S4 | `packages/core/src/planning-config.ts` | `ProjectBindingStore` + diagnostics **and** `ProjectBindingUpdateSchema` / `updateProjectBindingContent` |
-| S4 | `packages/server/src/planning-config-service.ts` | `writeProjectBindingConfig` forwards the update unchanged; it must forward the checkout kind |
-| S4 | `packages/web/src/components/config/project-binding-section.tsx` | Draft payload `store: storeId.trim() \|\| null` currently sends a bare id |
-| S5 | `packages/core/src/cli-contracts/store.ts` | `CliDoctorRootSchema` |
-| S5 | `packages/core/src/cli-contracts/workflow.ts` | lifecycle `presets` members |
-| S6 | `references/openspec-2.4.1-report.md`, `README.md`, `README-zh.md`, `packages/cli/README.md`, `AGENTS.md`, `.changeset/*` | Truth surfaces |
+| Slice | File(s)                                                                                                                   | Why                                                                                                                                                             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1    | `packages/core/src/openspec-compat.ts`                                                                                    | The single source of the admitted window, series, ranges, and tag pattern                                                                                       |
+| S1    | `packages/core/src/agent-delivery-registry.ts`                                                                            | Series union, `parseOpenSpecCliSeries`, provenance union                                                                                                        |
+| S1    | `packages/core/src/tool-init-state.ts`                                                                                    | Generator staleness baseline                                                                                                                                    |
+| S2    | `packages/core/src/cli-contracts/workflow.ts`                                                                             | `CliUpdatePlanSchema`                                                                                                                                           |
+| S2    | `packages/web/src/components/config/agent-integrations-command-dialog.tsx`                                                | Plan preview presentation                                                                                                                                       |
+| S2    | `packages/server/src/router.ts`                                                                                           | `updatePlanPreview` already forwards `force`; no change expected                                                                                                |
+| S3    | `packages/core/src/opsx-entity.ts`                                                                                        | `parseOpsxEntityMetadata` / `ParsedEntityMetadata` — the one parser; `adapter.ts:418` and `opsx-entity.ts:204` both consume it, so the preset branch lands once |
+| S4    | `packages/core/src/planning-config.ts`                                                                                    | `ProjectBindingStore` + diagnostics **and** `ProjectBindingUpdateSchema` / `updateProjectBindingContent`                                                        |
+| S4    | `packages/server/src/planning-config-service.ts`                                                                          | `writeProjectBindingConfig` forwards the update unchanged; it must forward the checkout kind                                                                    |
+| S4    | `packages/web/src/components/config/project-binding-section.tsx`                                                          | Draft payload `store: storeId.trim() \|\| null` currently sends a bare id                                                                                       |
+| S5    | `packages/core/src/cli-contracts/store.ts`                                                                                | `CliDoctorRootSchema`                                                                                                                                           |
+| S5    | `packages/core/src/cli-contracts/workflow.ts`                                                                             | lifecycle `presets` members                                                                                                                                     |
+| S6    | `references/openspec-2.4.1-report.md`, `README.md`, `README-zh.md`, `packages/cli/README.md`, `AGENTS.md`, `.changeset/*` | Truth surfaces                                                                                                                                                  |
 
 ## Measured facts (pinned 2.4.1, before production edits)
 
@@ -35,7 +35,7 @@ Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
   (`...(this.globalPlan && { globalSkills: this.globalPlan })`), so absence means "no machine-wide
   write", never `{write: 'definite', changes: []}`.
 - `asks` is `false` with `--force` and with a non-interactive run that reaches no prompt; a dry run
-  sets `asks = true` when it *would* have prompted (`shouldPrompt()`).
+  sets `asks = true` when it _would_ have prompted (`shouldPrompt()`).
 - `.openspec.yaml` metadata: `schema` optional, `preset` optional, `schema or preset` required
   (`superRefine`). Error code family is `preset_*`.
 - `store:` pointer accepts `<id>` or `{id, checkout: 'shared' | 'dedicated'}`; `readStorePointer`
@@ -70,16 +70,17 @@ Also confirmed inline: `list|status|show|context|schemas|version --json` and
 `instructions apply|archive --json` are byte-unchanged in the range (no touched files), while
 `instructions create --json` gains an optional `preset` member; `docs/agent-contract.md` has no consumer
 in `packages/**` or `scripts/**`, so its byte-identical status carries no risk either way.
+
 ## Independent review round (reviewer channel, 2026-12-13)
 
 Score 6/10 at `ae107cb2`. Every finding below was re-verified before being folded in.
 
 **Fixed as HIGH**
 
-1. **Floor justification was false.** 2.4.0 does *not* ship `globalSkills`: `git show
-   v2.4.0:src/core/update-plan.ts` has `asks` and zero `globalSkills`, and
+1. **Floor justification was false.** 2.4.0 does _not_ ship `globalSkills`: `git show
+v2.4.0:src/core/update-plan.ts` has `asks` and zero `globalSkills`, and
    `v2.4.0:src/core/global-skill-changes.ts` does not exist. `git merge-base --is-ancestor f3909b98
-   v2.4.0` answers NO, so `skillsScope` persistence is 2.4.1-only too. The floor stays 2.4.0 (the
+v2.4.0` answers NO, so `skillsScope` persistence is 2.4.1-only too. The floor stays 2.4.0 (the
    1.16.0/1.16.1 precedent) but the report now carries a per-member introducing-release table and the
    delta forbids reading an absent `globalSkills` as "no machine-wide write" on a 2.4.0 session.
 2. **Pin gate was red.** `node scripts/check-openspec-reference.mjs` exited **1** ("must point to
@@ -98,7 +99,7 @@ Score 6/10 at `ae107cb2`. Every finding below was re-verified before being folde
    dropped twice. New slice S3b.
 5. **The submodule worktree was dirty (43 entries).** An `openspec init --scope project` had been run
    inside the pin during measurement, moving `skills/*/SKILL.md` into `.agents/skills/`. `git checkout --
-   .` + `git clean -fd` restored it; `git status --porcelain` is empty and HEAD is `28818247` (v2.4.1).
+.` + `git clean -fd` restored it; `git status --porcelain` is empty and HEAD is `28818247` (v2.4.1).
 
 **Fixed as MEDIUM**
 

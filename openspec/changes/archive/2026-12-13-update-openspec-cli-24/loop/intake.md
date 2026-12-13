@@ -25,7 +25,7 @@ one-line-per-series cadence (`2.4 -> 24`). The floor is 2.4.0 rather than 2.4.1 
 ships every projected contract; 2.4.1 is an in-window patch, and rejecting 2.4.0 would be a gate
 change.
 
-This is *not* a constant rotation, even though no command was removed:
+This is _not_ a constant rotation, even though no command was removed:
 
 1. `update --dry-run --json` — the one CLI surface OpenSpecUI renders — gains a **required** boolean
    `asks` and an **optional** `globalSkills` object. Our `CliUpdatePlanSchema` (`passthrough`) decodes
