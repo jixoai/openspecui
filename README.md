@@ -26,7 +26,8 @@ OpenSpecUI is a web interface for OpenSpec workflows (live mode + static export)
 
 | OpenSpecUI         | OpenSpec CLI line                                          |
 | ------------------ | ---------------------------------------------------------- |
-| `@latest` / `@^23` | current + supported: `>=2.3.0 <2.4.0`                      |
+| `@latest` / `@^24` | current + supported: `>=2.4.0 <2.5.0`                      |
+| `@^23` (legacy)    | current + supported: `>=2.3.0 <2.4.0`                      |
 | `@^17` (legacy)    | current + supported: `>=1.17.0 <1.18.0`                    |
 | `@^16` (legacy)    | current + supported: `>=1.16.0 <1.17.0`                    |
 | `@^15` (legacy)    | current + supported: `>=1.15.0 <1.16.0`                    |
@@ -44,10 +45,10 @@ OpenSpecUI is a web interface for OpenSpec workflows (live mode + static export)
 | `@^1`              | `>=1.0.0 <1.2.0`                                           |
 
 OpenSpecUI major versions encode OpenSpec CLI's major and minor: `1.7 -> 7`, `1.13 -> 13`,
-`1.17 -> 17`, and now `2.3 -> 23`. OpenSpecUI 23 adapts OpenSpec CLI 2.3.x as a single-series line:
-stable 2.3.x is current and recommended, and `2.4` is not pre-claimed — when it ships, admission is a
-separately verified decision. OpenSpecUI 17 remains the historical 1.17.x product line, OpenSpecUI 16
-the historical 1.16.x line, OpenSpecUI 15 the historical 1.15.x line.
+`1.17 -> 17`, `2.3 -> 23`, and now `2.4 -> 24`. OpenSpecUI 24 adapts OpenSpec CLI 2.4.x as a single-series
+line: stable 2.4.x is current and recommended, and `2.5` is not pre-claimed — when it ships, admission is
+a separately verified decision. OpenSpecUI 23 remains the historical 2.3.x product line, OpenSpecUI 17 the
+historical 1.17.x line, OpenSpecUI 16 the historical 1.16.x line, OpenSpecUI 15 the historical 1.15.x line.
 
 Legacy docs:
 
@@ -80,17 +81,25 @@ Direct Project Web defaults to `http://localhost:3100` when that presentation is
 
 ## OpenSpec CLI Compatibility
 
-- OpenSpecUI 23 accepts stable OpenSpec CLI `>=2.3.0 <2.4.0` and recommends the 2.3 line.
-- Stable 2.3.x is identified as the current line; this is a single-series window.
-- OpenSpec CLI `<2.3.0` (including the whole 1.x history and the 2.0-2.2 lines below this floor),
-  CLI `>=2.4.0`, and every prerelease are unsupported by OpenSpecUI 23 and blocked by default.
+- OpenSpecUI 24 accepts stable OpenSpec CLI `>=2.4.0 <2.5.0` and recommends the 2.4 line.
+- Stable 2.4.x is identified as the current line; this is a single-series window.
+- OpenSpec CLI `<2.4.0` (including the whole 1.x history and the 2.0-2.3 lines below this floor),
+  CLI `>=2.5.0`, and every prerelease are unsupported by OpenSpecUI 24 and blocked by default.
 - The upstream npm package now requires Node.js `>=22.20.0`; the standalone binary does not use
   Node. The repository root declares the same floor for contributors and fixtures.
 - If an incompatible CLI executable is available, the mismatch Dialog offers **Skip version check**.
   This bypass is held only by the current page runtime, clears on refresh/reopen, and does not
   create a compatibility promise.
 
-OpenSpecUI 23 adapts the 2.x breaking line. Agent skills now come from one global install: a
+OpenSpecUI 24 adapts OpenSpec CLI 2.4.x. This line adds presets: a linked preset collection supplies
+a change's schema, context, rules, operation guidance, and lifecycle actions, so a change may declare
+`preset:` instead of `schema:`. It also adds per-project store checkouts — `store:` accepts
+`{ id, checkout: dedicated }`, and `store bind|unbind` manage the checkout — plus a pinned `asks`
+fact on `update --dry-run --json` (whether an interactive update would prompt) and, from 2.4.1,
+machine-wide `globalSkills` rows with per-file edit classification. `preset *` (no `--json`) and the
+checkout lifecycle remain CLI-owned; OpenSpecUI reads and preserves the declarations without creating
+or binding checkouts. The 2.3 Agent model carries forward unchanged. Agent skills come from one global
+install: a
 universal tool reads the shared `~/.agents/skills` tree, and every other tool reads its own global
 folder from the installer catalog (a project may still keep its own copy). Command files are no
 longer generated at all, so `delivery` is a retired key that older configs may still carry and
