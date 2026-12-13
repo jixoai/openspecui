@@ -753,6 +753,34 @@ export const CliUpdatePlanFailureSchema = z
   .passthrough()
 
 /**
+ * One machine-wide skill write in the 2.4 update plan.
+ *
+ * Distinct from the project `changes` rows: paths are absolute (home collapsed to `~`), there is no
+ * `tool` member, and the `edit` classification is the CLI's own judgement about whether the existing
+ * file is unedited (`clean`), edited by the user, or unreadable (`unknown`).
+ */
+export const CliUpdatePlanGlobalSkillChangeSchema = z
+  .object({
+    path: z.string(),
+    action: z.enum(['add', 'update', 'delete']),
+    edit: z.enum(['clean', 'edited', 'unknown']),
+  })
+  .passthrough()
+
+/**
+ * The 2.4 machine-wide write section. Upstream spreads this only when the plan has global-skill
+ * writes, so absence means "no machine-wide write" — never a synthesized empty section.
+ */
+export const CliUpdatePlanGlobalSkillsSchema = z
+  .object({
+    write: z.enum(['definite', 'possible']),
+    // Present when setup has not selected tools yet: the rows cover only the shared folder.
+    toolSelectionPending: z.literal(true).optional(),
+    changes: z.array(CliUpdatePlanGlobalSkillChangeSchema),
+  })
+  .passthrough()
+
+/**
  * Typed result of the OpenSpec 1.15 `openspec update --dry-run --json` command.
  *
  * Upstream (pinned v1.15.0, src/core/update-plan.ts) runs the plan and the real update
@@ -771,6 +799,12 @@ export const CliUpdatePlanSchema = z
     changes: z.array(CliUpdatePlanChangeSchema),
     notes: z.array(CliUpdatePlanNoteSchema),
     failures: z.array(CliUpdatePlanFailureSchema),
+    // OpenSpec 2.4: always emitted, and always false under `--force`. It reports whether an
+    // interactive update would prompt, excluding the CLI upgrade prompt a dry run never checks.
+    // Required rather than optional because 2.4 always emits it; an older payload would fail here
+    // instead of silently presenting "would not prompt" for a CLI that has no such fact.
+    asks: z.boolean(),
+    globalSkills: CliUpdatePlanGlobalSkillsSchema.optional(),
   })
   .passthrough()
 
@@ -806,4 +840,6 @@ export type CliVersion = z.infer<typeof CliVersionSchema>
 export type CliUpdatePlanChange = z.infer<typeof CliUpdatePlanChangeSchema>
 export type CliUpdatePlanNote = z.infer<typeof CliUpdatePlanNoteSchema>
 export type CliUpdatePlanFailure = z.infer<typeof CliUpdatePlanFailureSchema>
+export type CliUpdatePlanGlobalSkillChange = z.infer<typeof CliUpdatePlanGlobalSkillChangeSchema>
+export type CliUpdatePlanGlobalSkills = z.infer<typeof CliUpdatePlanGlobalSkillsSchema>
 export type CliUpdatePlan = z.infer<typeof CliUpdatePlanSchema>

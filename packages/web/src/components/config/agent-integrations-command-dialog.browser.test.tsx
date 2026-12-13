@@ -6,12 +6,15 @@
  *    wrapped paths, notes by code, per-tool failures as amber data rows (never an error
  *    banner), the failed-command envelope as the only destructive alert, and preview
  *    unavailability as a muted line that never disables the real run.
+ * 4. Prove the 2.4 plan members: `asks` and machine-wide `globalSkills` rows render as
+ *    evidence beside the project plan, `toolSelectionPending` is stated, and an omitted
+ *    section renders nothing at all.
  *
  * Original request (2026-08-01): Agents stop at basic component Playwright evidence before owner visual review.
  * Original request (2026-10-29): "检查一下上游openspec是否发布新版本，如果我们按照规范跟进更新" — preview evidence tests (target-openspec-cli-115-line).
  */
 import type { OverallStatus } from '@/lib/use-cli-runner'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -42,6 +45,9 @@ function CommandDialogHarness({ onCancel }: { onCancel: () => void }) {
 }
 
 afterEach(() => {
+  // Unmount every rendered tree, not only close the native dialog: a surviving render keeps its
+  // elements query-visible to the next test, which made a scoped label ambiguous.
+  cleanup()
   document.querySelectorAll('dialog').forEach((dialog) => dialog.close())
 })
 
@@ -116,6 +122,17 @@ describe('AgentIntegrationsCommandDialog update plan preview', () => {
               },
             ],
             failures: [{ tool: 'github-copilot', error: 'cloud sync unreachable' }],
+            asks: true,
+            globalSkills: {
+              write: 'possible',
+              changes: [
+                {
+                  path: '~/.agents/skills/openspec-propose/SKILL.md',
+                  action: 'update',
+                  edit: 'edited',
+                },
+              ],
+            },
           },
         }}
       />
@@ -123,15 +140,86 @@ describe('AgentIntegrationsCommandDialog update plan preview', () => {
 
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveAttribute('open')
-    expect(screen.getByText('update')).toBeInTheDocument()
+    // Scoped to the project-change list: the 2.4 machine-wide section renders the same action
+    // chip vocabulary, so an unscoped text query is ambiguous by design.
+    expect(screen.getByLabelText('Planned changes')).toHaveTextContent('update')
     expect(screen.getByText('.claude/skills/openspec-explore/SKILL.md')).toBeInTheDocument()
-    expect(screen.getByText('add')).toBeInTheDocument()
+    expect(screen.getByLabelText('Planned changes')).toHaveTextContent('add')
     expect(screen.getByText(/would fail: cloud sync unreachable/)).toHaveTextContent(
       'github-copilot'
     )
     expect(screen.getByText(/legacy-tool-directories/)).toBeInTheDocument()
     // Failures are amber data rows, never a destructive alert.
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('renders the 2.4 asks fact and machine-wide rows as evidence beside the project plan', () => {
+    render(
+      <AgentIntegrationsCommandDialog
+        kind="repair"
+        {...baseProps}
+        planPreview={{
+          kind: 'executed',
+          exitCode: 0,
+          contractError: null,
+          diagnostics: [],
+          plan: {
+            changes: [],
+            notes: [],
+            failures: [],
+            asks: true,
+            globalSkills: {
+              write: 'definite',
+              toolSelectionPending: true,
+              changes: [
+                {
+                  path: '~/.agents/skills/openspec-propose/SKILL.md',
+                  action: 'update',
+                  edit: 'edited',
+                },
+                {
+                  path: '~/.claude/skills/openspec-explore',
+                  action: 'add',
+                  edit: 'clean',
+                },
+              ],
+            },
+          },
+        }}
+      />
+    )
+    expect(
+      screen.getByText(/An interactive update would ask before discarding global skill edits/)
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Machine-wide skill changes')).toHaveTextContent(
+      '~/.agents/skills/openspec-propose/SKILL.md'
+    )
+    expect(screen.getByText('(edited)')).toBeInTheDocument()
+    // `toolSelectionPending` must be stated rather than presented as a complete list.
+    expect(
+      screen.getByText(/only shared files are shown until tools are selected/)
+    ).toBeInTheDocument()
+    // Neither member gates the real run.
+    expect(screen.getByRole('button', { name: 'Run command' })).toBeEnabled()
+  })
+
+  it('renders no machine-wide section when the plan omits globalSkills', () => {
+    render(
+      <AgentIntegrationsCommandDialog
+        kind="update"
+        {...baseProps}
+        planPreview={{
+          kind: 'executed',
+          exitCode: 0,
+          contractError: null,
+          diagnostics: [],
+          plan: { changes: [], notes: [], failures: [], asks: false },
+        }}
+      />
+    )
+    expect(screen.queryByLabelText('Machine-wide skill changes')).toBeNull()
+    expect(screen.queryByText(/An interactive update would ask/)).toBeNull()
+    expect(screen.getByText('The plan expects no artifact changes.')).toBeInTheDocument()
   })
 
   it('renders an empty plan and the failed-command envelope as separate truths', () => {
