@@ -794,7 +794,7 @@ describe('OpsxKernel capability-gated batch status transport', () => {
 
   it('loads the status list with one status --all spawn and per-change projections identical to the serial transport', async () => {
     const batch = await prepareBatchKernel('2.4.1')
-    const serial = await prepareBatchKernel('1.17.0')
+    const serial = await prepareBatchKernel('2.3.0')
 
     try {
       await batch.kernel.ensureStatusList()
@@ -911,10 +911,10 @@ describe('OpsxKernel capability-gated batch status transport', () => {
   })
 
   it('keeps the per-change serial transport when the batch capability is not admitted', async () => {
-    // 1.16.0 is inside the retired v16 window: it derives all-false capabilities in the
-    // OpenSpecUI 17 single-series admission, so even a bypassed session must keep the
-    // serial transport and never receive `--all`.
-    const { kernel, readInvocations, dispose } = await prepareBatchKernel('1.17.0')
+    // 2.3.0 is the just-retired v23 window: it derives all-false capabilities under the v24
+    // admission, so even a bypassed session must keep the serial transport and never receive
+    // `--all`.
+    const { kernel, readInvocations, dispose } = await prepareBatchKernel('2.3.0')
 
     try {
       const work = await kernel.readStatusListProjection()
@@ -1199,9 +1199,9 @@ process.exit(1)
   })
 
   it('never composes --report findings argv for a non-admitted session', async () => {
-    // The retired 1.16 line: even a bypassed session derives all-false capabilities,
+    // The retired 2.3 line: even a bypassed session derives all-false capabilities,
     // so the kernel must answer the typed refusal before any validate spawn happens.
-    const retired = await prepareFindingsKernel('1.17.0')
+    const retired = await prepareFindingsKernel('2.3.0')
     try {
       await expect(retired.kernel.readValidationFindingsProjection('all')).resolves.toEqual({
         kind: 'unavailable',
