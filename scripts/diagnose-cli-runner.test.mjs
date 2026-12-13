@@ -6,7 +6,7 @@
  * 4. Compare `where.exe` evidence through canonical paths because hosted runners mix 8.3 short
  *    forms (RUNNER~1) with long forms in TEMP-derived fixture roots.
  * 5. Keep the diagnostic's fallback candidate set pinned to the Core-admitted CLI series.
- * 6. Prove the rotated mirror rejects a retired series while the 2.3 fallback spec
+ * 6. Prove the rotated mirror rejects a retired series while the 2.4 fallback spec
  *    resolves an admitted series, and keep the setup-example runner mirror on the same
  *    rotated constant.
  *
@@ -62,7 +62,7 @@ describe('CLI runner diagnostic candidate parity', () => {
     expect(source).not.toMatch(/'@fission-ai\/openspec'/)
   })
 
-  it('rejects a retired 1.13 probe resolution while the rotated 2.3 fallback spec stays admitted', async () => {
+  it('rejects a retired 2.3 probe resolution while the rotated 2.4 fallback spec stays admitted', async () => {
     const { readFile } = await import('node:fs/promises')
     const source = await readFile(DIAGNOSTIC_SCRIPT, 'utf8')
     const { classifyOpenSpecCliVersion, OPENSPEC_CLI_TARGET_SERIES } = await import(
@@ -71,16 +71,16 @@ describe('CLI runner diagnostic candidate parity', () => {
 
     // The rotated mirror builds its fallback spec from the admitted series only; a stale
     // 1.13 mirror spec must not survive the constants rotation.
-    expect(OPENSPEC_CLI_TARGET_SERIES).toBe('2.3')
+    expect(OPENSPEC_CLI_TARGET_SERIES).toBe('2.4')
     expect(source).toContain(
       'const OPENSPEC_CLI_FALLBACK_SPEC = `@fission-ai/openspec@${OPENSPEC_CLI_TARGET_SERIES}`'
     )
-    expect(source).not.toContain('@fission-ai/openspec@1.13')
-    expect(source).not.toContain("'1.13'")
+    expect(source).not.toContain('@fission-ai/openspec@2.3')
+    expect(source).not.toContain("'2.3'")
 
     // A probe that resolves the retired 1.13 series reports a version the gate blocks,
     // while the pinned fallback resolves the admitted current series.
-    expect(classifyOpenSpecCliVersion('1.13.5')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.3.5')).toMatchObject({
       status: 'unsupported',
       blocksCoreInteractions: true,
     })

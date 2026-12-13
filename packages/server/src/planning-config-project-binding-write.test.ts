@@ -93,7 +93,7 @@ describe('Project Binding physical/reactive launch owner', () => {
       format: 'yaml',
       content: expected.content,
     })
-    expect(launchWrite.binding.store).toEqual({ state: 'declared', id: 'store-b' })
+    expect(launchWrite.binding.store).toEqual({ state: 'declared', id: 'store-b', checkout: 'shared' })
     await stream.return(undefined)
   })
 
@@ -160,7 +160,7 @@ describe('Project Binding physical/reactive launch owner', () => {
       content: expectedContent,
     })
     expect(launchWrite.binding).toMatchObject({
-      store: { state: 'declared', id: 'store-b' },
+      store: { state: 'declared', id: 'store-b', checkout: 'shared' },
       references: { state: 'declared', entries: [{ id: 'platform' }] },
     })
     await stream.return(undefined)
