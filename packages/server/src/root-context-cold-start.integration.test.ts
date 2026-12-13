@@ -29,7 +29,7 @@
  *   pinned cold-start evidence reports the 1.17.0 CLI.
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
  *   — the pin rotates to v2.4.1 (28818247) with the v24 window; pinned cold-start evidence
- *   reports the 2.3.0 CLI.
+ *   reports the 2.4.1 CLI.
  */
 import {
   ConfigManager,
@@ -278,12 +278,12 @@ describe('pinned OpenSpec 1.17 Root Context cold start', () => {
       expect(httpState.data).toMatchObject({
         planningRoot: { path: planningRootPath, source: 'declared', store_id: 'plan-a' },
         storeId: 'plan-a',
-        cli: { available: true, version: '2.3.0' },
+        cli: { available: true, version: '2.4.1' },
       })
       expect(wsState.data).toMatchObject({
         planningRoot: { path: planningRootPath, source: 'declared', store_id: 'plan-a' },
         storeId: 'plan-a',
-        cli: { available: true, version: '2.3.0' },
+        cli: { available: true, version: '2.4.1' },
       })
       expect(wsStates).toContain('ready')
       expect(wsNotices.every((notice) => !Object.hasOwn(Object(notice), 'data'))).toBe(true)

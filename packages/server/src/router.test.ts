@@ -3221,7 +3221,7 @@ apply:
           status: [],
         },
         storeId: 'shared',
-        cli: { available: true, version: '2.3.0' },
+        cli: { available: true, version: '2.4.1' },
       }
       const caller = appRouter.createCaller(context)
 

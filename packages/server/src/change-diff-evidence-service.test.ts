@@ -108,7 +108,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.3.0' }),
+      rootContextFixture({ version: '2.4.1' }),
       'add-search'
     )
 
@@ -145,7 +145,7 @@ describe('readChangeDiffEvidence', () => {
     const projection = await readChangeDiffEvidence(
       deps,
       rootContextFixture({
-        version: '2.3.0',
+        version: '2.4.1',
         planningRoot: { path: '/store/repo', source: 'store' },
         storeId: 'team-store',
       }),
@@ -216,7 +216,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.3.0', planningRoot: null }),
+      rootContextFixture({ version: '2.4.1', planningRoot: null }),
       'add-search'
     )
 
@@ -228,14 +228,14 @@ describe('readChangeDiffEvidence', () => {
     const deps = depsFixture({ kind: 'unavailable', capability: 'requirementDiff' })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.3.0' }),
+      rootContextFixture({ version: '2.4.1' }),
       'add-search'
     )
 
     expect(projection).toEqual({
       kind: 'unavailable',
       reason: 'capability',
-      detectedVersion: '2.3.0',
+      detectedVersion: '2.4.1',
     })
   })
 
@@ -249,7 +249,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.3.0' }),
+      rootContextFixture({ version: '2.4.1' }),
       'missing-change'
     )
 
@@ -274,7 +274,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       drift,
-      rootContextFixture({ version: '2.3.0' }),
+      rootContextFixture({ version: '2.4.1' }),
       'add-search'
     )
 
@@ -296,7 +296,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.3.0' }),
+      rootContextFixture({ version: '2.4.1' }),
       'add-search'
     )
 

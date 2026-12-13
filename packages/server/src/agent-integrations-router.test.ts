@@ -112,7 +112,7 @@ async function createFixture() {
   })
   vi.spyOn(server.cliExecutor, 'checkAvailability').mockResolvedValue({
     available: true,
-    version: '2.3.0',
+    version: '2.4.1',
   })
   disposals.push(async () => {
     vi.restoreAllMocks()
@@ -272,7 +272,7 @@ describe('agentIntegrationsRouter', () => {
     vi.spyOn(fixture.server.agentDeliveryProjectionService, 'getCurrent').mockResolvedValue({
       // The admitted 1.17 fixture must offer the requested tool: explicit Init tools are
       // validated against the projection registry before any CLI spawn.
-      registry: selectAgentDeliveryRegistry('2.3.0'),
+      registry: selectAgentDeliveryRegistry('2.4.1'),
       policy: { profile: 'custom', delivery: 'commands', workflows: ['verify'] },
       states: [],
     })

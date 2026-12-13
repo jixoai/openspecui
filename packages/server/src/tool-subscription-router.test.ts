@@ -203,7 +203,7 @@ async function createRouterFixture(
   const releaseLaunchObservation = await server.observationEnvironment.acquireRoot(launchRoot)
   vi.spyOn(server.cliExecutor, 'checkAvailability').mockResolvedValue({
     available: true,
-    version: '2.3.0',
+    version: '2.4.1',
   })
   const environment = {
     kind: 'environment-global',
