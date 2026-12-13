@@ -125,7 +125,7 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(commit).toBe('288182470c89874d098609396b98ce129ff4d4ab')
   })
 
-  it('locks the 2.3 update dry-run UpdatePlan contract sources', () => {
+  it('locks the 2.4 update dry-run UpdatePlan contract sources', () => {
     const updatePlan = readPinned('src/core/update-plan.ts')
     const cliIndex = readPinned('src/cli/index.ts')
 
@@ -146,11 +146,14 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(updatePlan).toContain('changes: UpdatePlanChange[]')
     expect(updatePlan).toContain('notes: UpdatePlanNote[]')
     expect(updatePlan).toContain('failures: UpdatePlanFailure[]')
+    // 2.4 adds the prompt fact and the machine-wide section; both are decoded as evidence.
+    expect(updatePlan).toContain('asks: boolean')
+    expect(updatePlan).toContain('globalSkills?:')
 
     // The --json contract is dry-run-only and fails with the shared status envelope.
     expect(cliIndex).toContain('--json is only available with --dry-run.')
     expect(cliIndex).toContain("fallbackCode: 'update_error'")
-    expect(cliIndex).toContain('payload: { changes: [], notes: [], failures: [] }')
+    expect(cliIndex).toContain('payload: { changes: [], notes: [], failures: [], asks: false }')
   })
 
   it('locks the retained planning-completion, schemas sum type, and archived validation sources', () => {
@@ -162,9 +165,14 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(instructionLoader).toContain('isPlanningComplete: isComplete,')
     expect(instructionLoader).toContain('/** Compatibility alias for isPlanningComplete */')
     expect(schemas).toContain('failurePayload: { schemas: [], root: null }')
+    // 2.4 restructured this emission: a preset error may withhold `root`, so the failure payload
+    // is spread first and `status` follows. The contract fact being locked is unchanged — one
+    // spread payload plus the error diagnostic — so the assertion follows the new shape.
+    expect(rootSelection).toContain('const payload = output.failurePayload ?? {}')
     expect(rootSelection).toContain(
-      '{ ...(output.failurePayload ?? {}), status: [error.diagnostic] }'
+      "...(root && 'root' in payload ? { root: toRootOutput(root) } : {})"
     )
+    expect(rootSelection).toContain('status: [error.diagnostic],')
     expect(validate).toContain('options.archived')
     expect(validate).toContain('incomplete task')
   })

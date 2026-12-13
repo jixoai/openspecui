@@ -24,8 +24,8 @@
  *   1.16.0 per the v16 window.
  * 2026-11-11 (update-openspec-cli-17): the admitted-session fixture sample rotates to 1.17.0
  *   per the v17 window.
- * 2026-12-07 (target/openspec-cli-2): the admitted-session fixture sample rotates to 2.3.0 per
- *   the v23 window (>=2.3.0 <2.4.0); the retired 1.13.0 samples that prove no command is offered
+ * 2026-12-07 (target/openspec-cli-2): the admitted-session fixture sample rotates to 2.4.1 per
+ *   the v24 window (>=2.4.0 <2.5.0); the retired 1.13.0 samples that prove no command is offered
  *   keep their own series literals.
  */
 import { isStaticMode } from '@/lib/static-mode'
@@ -57,7 +57,7 @@ const rootActionStateMock = vi.hoisted(() => ({
     message: '',
     evidence: [],
     context: {
-      cli: { available: true, version: '2.3.0' },
+      cli: { available: true, version: '2.4.1' },
     },
     observedAt: 1,
   },
@@ -133,7 +133,7 @@ describe('ValidationFindingsEvidence', () => {
       message: '',
       evidence: [],
       context: {
-        cli: { available: true, version: '2.3.0' },
+        cli: { available: true, version: '2.4.1' },
       },
       observedAt: 1,
     }

@@ -6,7 +6,7 @@
  *    armed watcher, the shared missing-path fallback, and no tier that scales with workflows.
  * 3. Project OpenSpec 2.3 generated-version provenance from the installer's `.skill-lock.json`,
  *    because 2.0 stopped stamping `generatedBy` into SKILL.md, and judge currency series-aware:
- *    only the admitted stable 2.3.x line is current; the whole 1.x history, an earlier 2.x minor,
+ *    only the admitted stable 2.4.x line is current; the whole 1.x history, an earlier 2.x minor,
  *    and unparseable provenance are stale.
  * 4. Prove the retired `delivery` policy is inert: every admitted tool now gets skills, and no
  *    tool gets command files, so `skills` / `commands` / `both` project the same expected surface.
@@ -43,7 +43,7 @@
  *   line and every positive sample generator stamp to 1.17.0; 1.16.x joins the below-admitted
  *   stale set.
  * 2026-12-07 (update-openspec-cli-2): the 2.3 admission line rotates the currency line to stable
- *   2.3.x and rewrites the expected surface for the 2.0 delivery model: zero expected command
+ *   2.4.x and rewrites the expected surface for the 2.0 delivery model: zero expected command
  *   artifacts, pre-2.0 command files demoted to removable legacy evidence, origin moved from the
  *   `delivery` policy to the project's `skillsScope: project` choice, and generator provenance
  *   read from the installer lock instead of SKILL.md frontmatter.
@@ -99,7 +99,7 @@ async function writeArtifact(filePath: string): Promise<void> {
 /**
  * Write the installer lock the 2.x `skills` package records beside the shared global skills.
  *
- * 2.0 stopped stamping `generatedBy` into SKILL.md; the release ref `v2.3.0` in this lock is the
+ * 2.0 stopped stamping `generatedBy` into SKILL.md; the release ref `v2.4.1` in this lock is the
  * only provenance a real install carries, and it is shared state for the whole `~/.agents/skills`
  * install rather than a per-tool fact.
  */
@@ -187,7 +187,7 @@ describe('getToolInitStates', () => {
 
   it('projects the shared global copy from the installer lock for a universal .agents tool', async () => {
     await writeUnstampedSkill(join(tempHome, '.agents', 'skills', 'openspec-explore', 'SKILL.md'))
-    await writeSkillsLock(tempHome, 'v2.3.0')
+    await writeSkillsLock(tempHome, 'v2.4.1')
 
     const states = await getToolInitStates(tempDir, {
       delivery: 'skills',
@@ -202,7 +202,7 @@ describe('getToolInitStates', () => {
       expectedSkillCount: 1,
       presentExpectedSkillCount: 1,
       // Provenance is the lock's release ref, not a SKILL.md field 2.3 no longer writes.
-      generatedByVersion: '2.3.0',
+      generatedByVersion: '2.4.1',
       issues: [],
     })
     // 2.0 stopped emitting command files: nothing is ever expected on that surface.
@@ -219,7 +219,7 @@ describe('getToolInitStates', () => {
     await mkdir(join(stateHome, 'skills'), { recursive: true })
     await writeFile(
       join(stateHome, 'skills', '.skill-lock.json'),
-      JSON.stringify({ version: 3, skills: { 'openspec-explore': { ref: 'v2.3.2' } } }),
+      JSON.stringify({ version: 3, skills: { 'openspec-explore': { ref: 'v2.4.2' } } }),
       'utf8'
     )
 
@@ -230,14 +230,14 @@ describe('getToolInitStates', () => {
 
     expect(states.find((entry) => entry.toolId === 'agents')).toMatchObject({
       status: 'initialized',
-      generatedByVersion: '2.3.2',
+      generatedByVersion: '2.4.2',
     })
   })
 
   it('applies lock provenance only to a tool that actually delivered skills', async () => {
     // The lock is shared state, so it must not launder an uninstalled tool into looking
     // provenanced: nothing is on Claude Code's delivery tree, so nothing inherits the ref.
-    await writeSkillsLock(tempHome, 'v2.3.0')
+    await writeSkillsLock(tempHome, 'v2.4.1')
 
     const states = await getToolInitStates(tempDir, {
       delivery: 'skills',
@@ -255,11 +255,11 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-apply-change', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const states = await getToolInitStates(tempDir, {
@@ -276,14 +276,14 @@ describe('getToolInitStates', () => {
       presentExpectedSkillCount: 2,
       expectedCommandCount: 0,
       presentExpectedCommandCount: 0,
-      generatedByVersion: '2.3.0',
+      generatedByVersion: '2.4.1',
     })
   })
 
   it('accepts the explicit project-local-copy option instead of the config key', async () => {
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const states = await getToolInitStates(tempDir, {
@@ -302,7 +302,7 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const projections = await Promise.all(
@@ -329,7 +329,7 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const states = await getToolInitStates(tempDir, {
@@ -351,11 +351,11 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-apply-change', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const states = await getToolInitStates(tempDir, {
@@ -372,7 +372,7 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const states = await getToolInitStates(tempDir, {
@@ -394,7 +394,7 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.codex', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const states = await getToolInitStates(tempDir, {
@@ -416,7 +416,7 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
     await writeArtifact(join(tempDir, 'codex-home', 'prompts', 'opsx-explore.md'))
 
@@ -429,7 +429,7 @@ describe('getToolInitStates', () => {
     expect(state?.status).toBe('cleanup-needed')
     expect(state?.expectedSkillCount).toBe(1)
     expect(state?.expectedCommandCount).toBe(0)
-    expect(state).toHaveProperty('generatedByVersion', '2.3.0')
+    expect(state).toHaveProperty('generatedByVersion', '2.4.1')
     expect(state).toHaveProperty('cleanup.required', true)
     expect(state).toHaveProperty('cleanup.workflows', ['explore'])
   })
@@ -437,7 +437,7 @@ describe('getToolInitStates', () => {
   it('observes MiniMax Code at its dedicated global root without project-local artifacts', async () => {
     await writeLegacyStampedSkill(
       join(tempHome, '.minimax', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const states = await getToolInitStates(tempDir, {
@@ -501,7 +501,7 @@ describe('getToolInitStates', () => {
     const absent = await getToolInitStates(tempDir, {
       delivery: 'skills',
       workflows: ['explore'],
-      generatorVersion: '2.3.0',
+      generatorVersion: '2.4.1',
     })
     expect(absent.find((entry) => entry.toolId === 'claude')).toMatchObject({
       readiness: 'initialized',
@@ -510,28 +510,29 @@ describe('getToolInitStates', () => {
       issues: [],
     })
 
-    // A stamp that does exist still governs currency, whichever line wrote it.
+    // A stamp that does exist still governs currency, whichever line wrote it: a 2.4 stamp reads
+    // current under the 2.4 gate.
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.3'
+      '2.4.1'
     )
     clearCache()
     const runtimeMatched = await getToolInitStates(tempDir, {
       delivery: 'skills',
       workflows: ['explore'],
-      generatorVersion: '2.3.0',
+      generatorVersion: '2.4.1',
     })
     expect(runtimeMatched.find((entry) => entry.toolId === 'claude')).toMatchObject({
       readiness: 'initialized',
       status: 'initialized',
-      generatedByVersion: '2.3.3',
+      generatedByVersion: '2.4.1',
       issues: [],
     })
   })
 
-  it('treats every stable 2.3.x release ref as current regardless of the runtime patch', async () => {
+  it('treats every stable 2.4.x release ref as current regardless of the runtime patch', async () => {
     await writeUnstampedSkill(join(tempHome, '.claude', 'skills', 'openspec-explore', 'SKILL.md'))
-    await writeSkillsLock(tempHome, 'v2.3.4')
+    await writeSkillsLock(tempHome, 'v2.4.9')
 
     const states = await getToolInitStates(tempDir, {
       delivery: 'both',
@@ -540,19 +541,19 @@ describe('getToolInitStates', () => {
     })
     const state = states.find((entry) => entry.toolId === 'claude')
 
-    expect(PINNED_AGENT_GENERATOR_VERSION).toBe('2.3.0')
+    expect(PINNED_AGENT_GENERATOR_VERSION).toBe('2.4.1')
     expect(state).toMatchObject({
       readiness: 'initialized',
       status: 'initialized',
-      generatedByVersion: '2.3.4',
+      generatedByVersion: '2.4.9',
       issues: [],
     })
   })
 
   it('flags below-admitted generator versions stale inside an admitted session', async () => {
     await keepProjectSkills(tempDir)
-    // The retired 1.x history and the earlier 2.2 minor are below-admitted: trees those lines
-    // generated must read stale under a 2.3 session.
+    // The retired 1.x history, the 2.2 minor, and the just-retired 2.3 line are below-admitted:
+    // trees those lines generated must read stale under a 2.4 session.
     for (const belowAdmitted of [
       '1.17.0',
       '1.17.2',
@@ -565,6 +566,8 @@ describe('getToolInitStates', () => {
       '1.10.2',
       '1.9.0',
       '2.2.9',
+      '2.3.0',
+      '2.3.4',
     ] as const) {
       await writeLegacyStampedSkill(
         join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
@@ -633,7 +636,7 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.qwen', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
     await writeArtifact(join(tempDir, '.qwen', 'commands', 'opsx-explore.md'))
 
@@ -651,7 +654,7 @@ describe('getToolInitStates', () => {
       expectedCommandCount: 0,
       detectedCommandCount: 1,
       unexpectedCommandWorkflows: ['explore'],
-      generatedByVersion: '2.3.0',
+      generatedByVersion: '2.4.1',
     })
     // The universal `.agents` target stays a separate physical inventory.
     expect(states.find((entry) => entry.toolId === 'agents')).toMatchObject({
@@ -664,7 +667,7 @@ describe('getToolInitStates', () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.windsurf', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
     await writeArtifact(join(tempDir, '.windsurf', 'workflows', 'opsx-explore.md'))
 
@@ -790,7 +793,7 @@ describe('getToolInitStates', () => {
 
     await writeLegacyStampedSkill(
       join(tempDir, '.claude', 'skills', 'openspec-explore', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
 
     const after = await getToolInitStates(tempDir, {
@@ -801,9 +804,9 @@ describe('getToolInitStates', () => {
     expect(after.find((entry) => entry.toolId === 'claude')?.status).toBe('initialized')
   })
 
-  it('retains the selected 2.3 registry across replacement emissions', async () => {
+  it('retains the selected 2.4 registry across replacement emissions', async () => {
     await keepProjectSkills(tempDir)
-    const admitted = selectAgentDeliveryRegistry('2.3.0')
+    const admitted = selectAgentDeliveryRegistry('2.4.1')
     expect(admitted).toHaveLength(ADMITTED_ENTRY_COUNT)
     const environment = new ReactiveObservationEnvironment()
     const releaseRoot = await environment.acquireRoot(tempDir)
@@ -879,7 +882,7 @@ describe('getToolInitStates', () => {
     const states = await getToolInitStates(tempDir, {
       delivery: 'both',
       workflows: ['explore'],
-      generatorVersion: '2.3.0',
+      generatorVersion: '2.4.1',
     })
     const state = states.find((entry) => entry.toolId === 'antigravity')
 
@@ -1115,7 +1118,7 @@ describe('getToolInitStates', () => {
       const skillStart = emissions.length
       await writeLegacyStampedSkill(
         join(tempDir, '.agents', 'skills', 'openspec-update-change', 'SKILL.md'),
-        '2.3.0'
+        '2.4.1'
       )
       // Slow watchers can emit intermediate projections before the skill pair settles;
       // wait for the terminal status itself, not merely for a new emission count.
@@ -1131,7 +1134,7 @@ describe('getToolInitStates', () => {
         status: 'initialized',
         expectedSkillCount: 1,
         presentExpectedSkillCount: 1,
-        generatedByVersion: '2.3.0',
+        generatedByVersion: '2.4.1',
       })
     } finally {
       controller.abort()
@@ -1141,16 +1144,16 @@ describe('getToolInitStates', () => {
     }
   })
 
-  it('detects 2.3 update skills for Oh My Pi and Trae with no expected command surface', async () => {
+  it('detects 2.4 update skills for Oh My Pi and Trae with no expected command surface', async () => {
     await keepProjectSkills(tempDir)
     await writeLegacyStampedSkill(
       join(tempDir, '.omp', 'skills', 'openspec-update-change', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
     await writeArtifact(join(tempDir, '.omp', 'commands', 'opsx-update.md'))
     await writeLegacyStampedSkill(
       join(tempDir, '.trae', 'skills', 'openspec-update-change', 'SKILL.md'),
-      '2.3.0'
+      '2.4.1'
     )
     await writeArtifact(join(tempDir, '.trae', 'commands', 'opsx-update.md'))
 
