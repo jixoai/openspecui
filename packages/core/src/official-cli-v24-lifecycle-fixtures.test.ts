@@ -8,21 +8,21 @@
  * 3. Prove the authored shape differs from the resolved one (mode lives on the trigger upstream),
  *    because writing the decode against the wrong one is the failure this fixture exists to catch.
  *
- * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
+ * Original request (2026-12-05): "我看到的上游已经到 v2.4.1"
  * 2026-12-07 (update-openspec-cli-2): CP4 lifecycle-contract fixture.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedVersion,
   parsePinnedJson,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v23-fixtures.js'
+} from './__tests__/official-cli-v24-fixtures.js'
 import {
   CliApplyInstructionsSchema,
   CliArchiveInstructionsSchema,
@@ -46,7 +46,7 @@ lifecycle:
       mode: suggest
 `
 
-describe('pinned OpenSpec 2.3 lifecycle contract fixtures', () => {
+describe('pinned OpenSpec 2.4 lifecycle contract fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -54,7 +54,7 @@ describe('pinned OpenSpec 2.3 lifecycle contract fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`projects the resolved hook list on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-lifecycle-list`

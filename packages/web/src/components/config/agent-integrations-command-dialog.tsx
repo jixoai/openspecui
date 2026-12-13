@@ -7,14 +7,19 @@
  *    evidence: action chips and wrapped paths, closed note codes, per-tool failures as
  *    amber data rows (never an error banner), and the failed-command envelope as the only
  *    destructive row; preview absence never gates the real mutation.
+ * 5. Render the 2.4 plan members as evidence too: `asks` says whether an interactive update
+ *    would prompt, and `globalSkills` rows are machine-wide writes outside the project plan.
+ *    Neither member gates the Run control.
  *
  * Original request (2026-08-01): Agent operations require Terminal evidence, loading locks, and cancel.
  * Original request (2026-10-29): "检查一下上游openspec是否发布新版本，如果我们按照规范跟进更新" — update plan preview evidence (target-openspec-cli-115-line).
+ * 2026-12-13 (update-openspec-cli-24): the 2.4 plan gains `asks` and `globalSkills`; both render as
+ *   evidence beside the existing project rows and neither gates the Run control.
  */
 import { CliTerminal } from '@/components/cli-terminal'
 import { Dialog } from '@/components/dialog'
 import type { CliRunnerLine, OverallStatus } from '@/lib/use-cli-runner'
-import type { CliUpdatePlanNote } from '@openspecui/core'
+import type { CliUpdatePlanGlobalSkillChange, CliUpdatePlanNote } from '@openspecui/core'
 import { AlertTriangle, TerminalSquare } from 'lucide-react'
 
 export type AgentCommandKind = 'init' | 'repair' | 'update'
@@ -33,6 +38,14 @@ export interface AgentUpdatePlanPreview {
     changes: ReadonlyArray<{ path: string; action: 'add' | 'update' | 'delete'; tool: string }>
     notes: ReadonlyArray<CliUpdatePlanNote>
     failures: ReadonlyArray<{ tool: string; error: string }>
+    /** OpenSpec 2.4: whether an interactive update would prompt (always false under `--force`). */
+    asks?: boolean
+    /** OpenSpec 2.4: machine-wide skill writes, absent when there are none. */
+    globalSkills?: {
+      write: 'definite' | 'possible'
+      toolSelectionPending?: true
+      changes: ReadonlyArray<CliUpdatePlanGlobalSkillChange>
+    }
   } | null
   exitCode?: number | null
   diagnostics?: ReadonlyArray<{ severity: string; code?: string; message: string }>
@@ -93,7 +106,12 @@ function PlanPreviewSection({ preview }: { preview: AgentUpdatePlanPreview }) {
   }
   const plan = preview.plan
   if (!plan) return null
-  if (plan.changes.length === 0 && plan.failures.length === 0 && plan.notes.length === 0) {
+  if (
+    plan.changes.length === 0 &&
+    plan.failures.length === 0 &&
+    plan.notes.length === 0 &&
+    (plan.globalSkills?.changes.length ?? 0) === 0
+  ) {
     return (
       <p className="text-muted-foreground border-border rounded-md border border-dashed p-3 text-xs">
         The plan expects no artifact changes.
@@ -107,6 +125,11 @@ function PlanPreviewSection({ preview }: { preview: AgentUpdatePlanPreview }) {
         {preview.exitCode === 0 ? '' : ` (exit ${preview.exitCode})`}: {plan.changes.length}{' '}
         artifact change(s), {plan.failures.length} would fail.
       </p>
+      {plan.asks === true ? (
+        <p className="mb-2" aria-label="Interactive update would prompt">
+          An interactive update would ask before discarding global skill edits.
+        </p>
+      ) : null}
       {plan.changes.length > 0 ? (
         <ul className="max-h-40 space-y-1 overflow-y-auto" aria-label="Planned changes">
           {plan.changes.map((change) => (
@@ -123,6 +146,32 @@ function PlanPreviewSection({ preview }: { preview: AgentUpdatePlanPreview }) {
             </li>
           ))}
         </ul>
+      ) : null}
+      {plan.globalSkills && plan.globalSkills.changes.length > 0 ? (
+        <div className="mt-3" aria-label="Machine-wide skill changes">
+          <p className="text-muted-foreground mb-1">
+            Outside this project ({plan.globalSkills.write} write)
+            {plan.globalSkills.toolSelectionPending
+              ? ' — only shared files are shown until tools are selected'
+              : ''}
+            :
+          </p>
+          <ul className="max-h-40 space-y-1 overflow-y-auto">
+            {plan.globalSkills.changes.map((change) => (
+              <li key={`global:${change.action}:${change.path}`} className="flex items-start gap-2">
+                <span
+                  className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-medium ${PLAN_ACTION_BADGE[change.action]}`}
+                >
+                  {change.action}
+                </span>
+                <span className="min-w-0 break-all font-mono">{change.path}</span>
+                {change.edit === 'clean' ? null : (
+                  <span className="text-muted-foreground shrink-0">({change.edit})</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {plan.notes.map((note) => (
         <p key={note.code} className="text-muted-foreground mt-2">

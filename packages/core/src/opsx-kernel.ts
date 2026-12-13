@@ -373,6 +373,9 @@ function projectWorkflowStatus(
     // by this object rebuild. Absent stays absent — never a synthesized empty array —
     // and the member never gates planning facts.
     ...(data.warnings !== undefined ? { warnings: data.warnings } : {}),
+    // OpenSpec 2.4: the linked preset supplying this change's schema. Same rebuild rule as
+    // `warnings`: copied explicitly, absent stays absent.
+    ...(data.preset !== undefined ? { preset: data.preset } : {}),
     provenance: {
       kind: 'cli',
       planningHome: data.planningHome,

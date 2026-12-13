@@ -18,15 +18,15 @@ Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，�
 
 A visual interface for [OpenSpec](https://openspec.dev) — the visual projection and operator for spec-driven development with AI agents.
 
-OpenSpecUI 23 gives OpenSpec projects a reactive dashboard, an objective change workflow, a config workbench, real terminals, and static export — while the OpenSpec CLI stays the source of truth for every workflow fact.
+OpenSpecUI 24 gives OpenSpec projects a reactive dashboard, an objective change workflow, a config workbench, real terminals, and static export — while the OpenSpec CLI stays the source of truth for every workflow fact.
 
 ## Requirements
 
-- **OpenSpec CLI**: `>=2.3.0 <2.4.0` — the stable 2.3 line is current and recommended (single-series window). Older lines (including the whole 1.x history), prereleases, and `>=2.4.0` are blocked by default.
+- **OpenSpec CLI**: `>=2.4.0 <2.5.0` — the stable 2.4 line is current and recommended (single-series window). Older lines (including the whole 1.x history and the 2.3 line), prereleases, and `>=2.5.0` are blocked by default.
 - **Node.js**: `>= 22.12.0` (the upstream npm package's floor; the standalone binary does not use Node)
 
 ```bash
-npm install -g @fission-ai/openspec@2.3
+npm install -g @fission-ai/openspec@2.4
 ```
 
 ## Quick start
@@ -91,7 +91,9 @@ URL-valued App mode is not supported: the daemon always serves the App shell bun
 - **Change evidence** — MODIFIED deltas can present the CLI's own requirement diff and warning evidence (`show --diff`) beside the local delta projection, validation findings reports (`validate --report findings`) with informational merge-conflict findings, `status` advisory warnings as a collapsed direct-plane summary row, Apply task `sourcePath`/`line` source locations, spec requirement/scenario names from `show --type spec`, and per-entry `archived` inventory facts from `list --archived`/`--all`
 - **Dashboard** — active changes with CLI-owned applying progress and a curated Code Git snapshot
 - **Config workbench** — route-backed owners for project binding, active root, environment globals, and schemas, plus an adaptive setup guide and `init --language` on the admitted CLI line
-- **Agent delivery** — the CLI-owned registry projects 87 tools on the 2.3 line (49 registry-declared plus 38 from the upstream installer catalog); skills come from one global install (the shared `~/.agents/skills` tree for universal tools, each other tool's own catalogued folder), command files no longer exist as a delivery target, `delivery` is a retired key shown as evidence, Amazon Q Developer is retired in favour of Kiro, and generator provenance is read from `~/.agents/.skill-lock.json`
+- **Presets and store checkouts** — a linked preset may supply a change's schema and lifecycle actions (`preset:` in `.openspec.yaml`), and a project may declare `store: { id, checkout: dedicated }`; OpenSpecUI reads and preserves both declarations while `preset *` and the checkout lifecycle stay CLI-owned
+- **Update plan evidence** — `update --dry-run --json` renders the plan's `asks` fact (whether an interactive update would prompt) and, from 2.4.1, machine-wide `globalSkills` rows with per-file edit classification
+- **Agent delivery** — the CLI-owned registry projects 87 tools on the 2.4 line (upstream added none in 2.4.0/2.4.1, so the inventory carries forward from 2.3) (49 registry-declared plus 38 from the upstream installer catalog); skills come from one global install (the shared `~/.agents/skills` tree for universal tools, each other tool's own catalogued folder), command files no longer exist as a delivery target, `delivery` is a retired key shown as evidence, Amazon Q Developer is retired in favour of Kiro, and generator provenance is read from `~/.agents/.skill-lock.json`
 - **Terminals** — multi-tab PTY sessions (xterm and ghostty-web) with direct agent send
 - **Git view** — commits, patches, and worktrees with explicit code/planning scope
 - **Search** — reactive in live mode, worker-backed in static exports

@@ -403,7 +403,7 @@ describe('ConfigAgents', () => {
     const codexState = inventoryReplacement.states.find((state) => state.toolId === 'codex')
     if (!codexState) throw new Error('Codex inventory fixture is unavailable.')
     inventoryReplacement.states = inventoryReplacement.states.map((state) =>
-      state === codexState ? { ...state, generatedByVersion: '2.3.0' } : state
+      state === codexState ? { ...state, generatedByVersion: '2.4.1' } : state
     )
     useAgentIntegrationsMock.mockReturnValue({
       data: inventoryReplacement,

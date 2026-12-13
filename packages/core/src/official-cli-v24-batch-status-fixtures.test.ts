@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.3.0 `status --all --json` batch envelope against a
+ * 1. Execute the pinned OpenSpec 2.4.1 `status --all --json` batch envelope against a
  *    real fixture project: healthy-entry field parity, in-place failure entries, and
  *    the empty-set message shape.
  * 2. Prove partial failure keeps stdout one complete valid JSON document while the
@@ -23,14 +23,14 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). The batch
+ *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The batch
  *   status envelope is unchanged on 2.3, so no expectation changed.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -39,8 +39,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV23Version,
-} from './__tests__/official-cli-v23-fixtures.js'
+  type PinnedOpenspecV24Version,
+} from './__tests__/official-cli-v24-fixtures.js'
 import {
   CliBatchStatusSchema,
   isCliBatchStatusEntryFailure,
@@ -49,7 +49,7 @@ import {
 import { CliWorkflowStatusSuccessSchema } from './cli-contracts/workflow.js'
 
 async function initProject(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV24Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -62,7 +62,7 @@ async function initProject(
   expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
 }
 
-describe('pinned OpenSpec 2.3 batch status fixtures', () => {
+describe('pinned OpenSpec 2.4 batch status fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -70,7 +70,7 @@ describe('pinned OpenSpec 2.3 batch status fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`returns healthy entries with single-change Status fields and one envelope root on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-batch-healthy`)
       const project = join(fixtureRoot, 'project')

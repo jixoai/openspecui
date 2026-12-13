@@ -248,7 +248,7 @@ describe('AgentDeliveryProjectionService settlement seam', () => {
     const cliExecutor = {
       async checkAvailability() {
         availabilityCalls += 1
-        return { available: true, version: '2.3.0' }
+        return { available: true, version: '2.4.1' }
       },
     }
     const service = new AgentDeliveryProjectionService({

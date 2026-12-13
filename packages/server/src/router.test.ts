@@ -1519,7 +1519,7 @@ describe('appRouter', () => {
 
       expect(binding.kind).toBe('project-binding-update')
       expect(binding.launchWrite.owner.path).toBe(launchProject)
-      expect(binding.launchWrite.binding.store).toEqual({ state: 'declared', id: 'shared' })
+      expect(binding.launchWrite.binding.store).toEqual({ state: 'declared', id: 'shared', checkout: 'shared' })
       expect(active.owner).toMatchObject({
         path: planningRoot,
         source: 'store',
@@ -3221,7 +3221,7 @@ apply:
           status: [],
         },
         storeId: 'shared',
-        cli: { available: true, version: '2.3.0' },
+        cli: { available: true, version: '2.4.1' },
       }
       const caller = appRouter.createCaller(context)
 

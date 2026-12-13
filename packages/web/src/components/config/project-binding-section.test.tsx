@@ -66,7 +66,7 @@ function bindingConfig() {
       content: 'store: shared\nreferences: [platform]\n',
     },
     binding: {
-      store: { state: 'declared' as const, id: 'shared' },
+      store: { state: 'declared' as const, id: 'shared', checkout: 'shared' as const },
       references: {
         state: 'declared' as const,
         entries: [{ id: 'platform' }],
@@ -125,7 +125,7 @@ function updatedBindingConfig() {
       content: 'store: design-system\nreferences: [platform-next]\n',
     },
     binding: {
-      store: { state: 'declared' as const, id: 'design-system' },
+      store: { state: 'declared' as const, id: 'design-system', checkout: 'shared' as const },
       references: {
         state: 'declared' as const,
         entries: [{ id: 'platform-next' }],
@@ -770,5 +770,34 @@ describe('ProjectBindingSection', () => {
 
     expect(screen.getByText('Project Binding is not included in this static export.')).toBeTruthy()
     expect(updateProjectBindingMock).not.toHaveBeenCalled()
+  })
+  it('keeps a declared dedicated checkout when the binding is re-saved', async () => {
+    // The regression this guards: the draft sent only the id, so saving dropped `checkout: dedicated`.
+    bindingSubscriptionMock.mockReturnValue({
+      data: {
+        ...bindingConfig(),
+        binding: {
+          store: { state: 'declared' as const, id: 'shared', checkout: 'dedicated' as const },
+          references: { state: 'declared' as const, entries: [{ id: 'platform' }] },
+          diagnostics: [],
+        },
+      },
+      isLoading: false,
+      error: null,
+    })
+    renderSection(<ProjectBindingSection isStatic={false} />)
+
+    expect(screen.getByText(/never creates, binds, or unbinds the checkout/)).toBeVisible()
+    fireEvent.change(screen.getByLabelText('Reference Store id'), {
+      target: { value: 'platform-next' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save binding' }))
+
+    await waitFor(() => {
+      expect(updateProjectBindingMock).toHaveBeenCalledWith({
+        store: { id: 'shared', checkout: 'dedicated' },
+        references: [{ id: 'platform-next' }],
+      })
+    })
   })
 })

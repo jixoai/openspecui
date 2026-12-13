@@ -329,6 +329,12 @@ importers:
       openspec-cli-2:
         specifier: npm:@fission-ai/openspec@2.3.0
         version: '@fission-ai/openspec@2.3.0(@types/node@22.19.1)'
+      openspec-cli-24:
+        specifier: npm:@fission-ai/openspec@2.4.1
+        version: '@fission-ai/openspec@2.4.1(@types/node@22.19.1)'
+      openspec-cli-240:
+        specifier: npm:@fission-ai/openspec@2.4.0
+        version: '@fission-ai/openspec@2.4.0(@types/node@22.19.1)'
       tsdown:
         specifier: ^0.16.6
         version: 0.16.6(typescript@5.9.3)
@@ -2209,6 +2215,22 @@ packages:
     resolution:
       {
         integrity: sha512-WhV/S7DBDKW0ukNjfIXV8nNpmUCK6u/1xGvpudWBgztnBNbwMsBCjuwL56InmIwhXQI9iEC8IWo9wrfrcLs6VQ==,
+      }
+    engines: { node: '>=22.20.0' }
+    hasBin: true
+
+  '@fission-ai/openspec@2.4.0':
+    resolution:
+      {
+        integrity: sha512-FJTFweSS7fTSRQkK3wPkQk7j+QbBqHi4RX30uGQMJpJVtffaPyM/sIdTXOKwyiNAYFZVV6lOeqqWO8fQVT7eRQ==,
+      }
+    engines: { node: '>=22.20.0' }
+    hasBin: true
+
+  '@fission-ai/openspec@2.4.1':
+    resolution:
+      {
+        integrity: sha512-sHQEVw9/o4K4CVLONr8kt2zIAUqruOw8snOz7AS4SdaXuecGLLJgkyO0/GXC5pD6ad2SLltXkm57+Cs4gGlI+A==,
       }
     engines: { node: '>=22.20.0' }
     hasBin: true
@@ -11295,6 +11317,14 @@ packages:
     engines: { node: '>=22.20.0' }
     hasBin: true
 
+  skills@1.9.1:
+    resolution:
+      {
+        integrity: sha512-apCGOld13FyVhv3282T/PmDKdtaH/UI5idOGvzAfhOEsFu5lR5ih+oaYk8QbruH8Zyxh2DgBJORnnmOpz5s1Rw==,
+      }
+    engines: { node: '>=22.20.0' }
+    hasBin: true
+
   slash@3.0.0:
     resolution:
       {
@@ -13741,6 +13771,42 @@ snapshots:
       skills: 1.9.0
       tinyglobby: 0.2.17
       yaml: 2.9.0
+      zod: 4.4.3
+    transitivePeerDependencies:
+      - '@types/node'
+
+  '@fission-ai/openspec@2.4.0(@types/node@22.19.1)':
+    dependencies:
+      '@inquirer/core': 12.0.1(@types/node@22.19.1)
+      '@inquirer/prompts': 8.7.0(@types/node@22.19.1)
+      brace-expansion: 5.0.12
+      chalk: 6.0.1
+      commander: 14.0.3
+      cross-spawn: 7.1.2
+      diff: 9.0.0
+      ora: 9.4.1
+      picomatch: 4.0.7
+      skills: 1.9.0
+      tinyglobby: 0.2.17
+      yaml: 2.9.1
+      zod: 4.4.3
+    transitivePeerDependencies:
+      - '@types/node'
+
+  '@fission-ai/openspec@2.4.1(@types/node@22.19.1)':
+    dependencies:
+      '@inquirer/core': 12.0.1(@types/node@22.19.1)
+      '@inquirer/prompts': 8.7.0(@types/node@22.19.1)
+      brace-expansion: 5.0.12
+      chalk: 6.0.1
+      commander: 14.0.3
+      cross-spawn: 7.1.2
+      diff: 9.0.0
+      ora: 9.4.1
+      picomatch: 4.0.7
+      skills: 1.9.1
+      tinyglobby: 0.2.17
+      yaml: 2.9.1
       zod: 4.4.3
     transitivePeerDependencies:
       - '@types/node'
@@ -19476,6 +19542,12 @@ snapshots:
   sisteransi@1.0.5: {}
 
   skills@1.9.0:
+    dependencies:
+      nostics: 1.4.0
+      tar: 7.5.24
+      yaml: 2.9.1
+
+  skills@1.9.1:
     dependencies:
       nostics: 1.4.0
       tar: 7.5.24

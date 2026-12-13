@@ -61,11 +61,11 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the capability-transport fixture set rotates to the
- *   admitted 1.17 line (admitted 1.17.0 as `capabilities23`; first below-window refusal
+ *   admitted 1.17 line (admitted 1.17.0 as `capabilities24`; first below-window refusal
  *   1.16.0); captured 1.14/1.15 decode payloads keep their own version literals because they
  *   are executable evidence, not admission facts.
  * 2026-12-07 (target/openspec-cli-2): the set rotates to OpenSpec 2.3 (admitted 2.3.0 as
- *   `capabilities23`; first below-window refusal is now the retained 1.17.0 as
+ *   `capabilities24`; first below-window refusal is now the retained 1.17.0 as
  *   `capabilities117`). Lifecycle is the one 2.3-only reader: its gated method is proven to
  *   refuse before any argv exists on a non-admitted session.
  */
@@ -338,11 +338,11 @@ describe('OpenSpec 1.8/1.9 workflow CLI contracts', () => {
   })
 })
 
-// Capabilities under the OpenSpecUI 23 single-series window: stable 2.3.x derives every
-// command-surface capability plus the 2.3-only lifecycle reader; every retired line
-// (1.17/1.15/1.14/1.13/1.12/1.11/1.10) derives none and proves capability-boundary
+// Capabilities under the OpenSpecUI 24 single-series window: stable 2.4.x derives every
+// command-surface capability, including the 2.3-introduced lifecycle reader; every retired
+// line (2.3/1.17/1.15/1.14/1.13/1.12/1.11/1.10) derives none and proves capability-boundary
 // rejections only.
-const capabilities23 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.3.0'))
+const capabilities24 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.4.0'))
 const capabilities117 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.17.0'))
 const capabilities115 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.15.0'))
 const capabilities112 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.12.0'))
@@ -846,7 +846,7 @@ describe('OpenSpec 1.12 validate findings contract executor', () => {
   it('composes the findings argv only through the capability-gated findings method', async () => {
     const findings = await contracts.validateFindings({
       target: { kind: 'scope', scope: 'all' },
-      capabilities: capabilities23,
+      capabilities: capabilities24,
     })
 
     expect(findings.kind).toBe('executed')
@@ -1081,7 +1081,7 @@ describe('capability-gated 1.11 command argv', () => {
 
   it('builds status --all --json argv only for the admitted batch capability', async () => {
     const admitted = await contracts.workflowStatusAll({
-      capabilities: capabilities23,
+      capabilities: capabilities24,
       schema: 'custom',
       store: 'shared',
     })
@@ -1116,7 +1116,7 @@ describe('capability-gated 1.11 command argv', () => {
 
   it('builds show <change> --json --diff argv only for the admitted diff capability', async () => {
     const admitted = await contracts.showChangeDiff('add-auth', {
-      capabilities: capabilities23,
+      capabilities: capabilities24,
       store: 'shared',
     })
 
@@ -1780,6 +1780,16 @@ const executedUpdatePlan115 = {
     },
   ],
   failures: [{ tool: 'github-copilot', error: 'cloud sync unreachable' }],
+  // OpenSpec 2.4 always emits it; a plan whose interoperability prompts would ask says true.
+  asks: true,
+  // Machine-wide writes are their own section, with `~`-collapsed absolute paths and no `tool`.
+  globalSkills: {
+    write: 'possible',
+    changes: [
+      { path: '~/.agents/skills/openspec-propose/SKILL.md', action: 'update', edit: 'edited' },
+      { path: '~/.claude/skills/openspec-explore', action: 'add', edit: 'clean' },
+    ],
+  },
 } as const
 
 describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
@@ -1792,11 +1802,60 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
   })
 
   it('keeps the three keys always present and always arrays, never sparse', () => {
-    const empty = CliUpdatePlanSchema.parse({ changes: [], notes: [], failures: [] })
-    expect(empty).toEqual({ changes: [], notes: [], failures: [] })
+    const empty = CliUpdatePlanSchema.parse({ changes: [], notes: [], failures: [], asks: false })
+    expect(empty).toEqual({ changes: [], notes: [], failures: [], asks: false })
     expect(CliUpdatePlanSchema.safeParse({ changes: [], notes: [] }).success).toBe(false)
     expect(CliUpdatePlanSchema.safeParse({ changes: [], failures: [] }).success).toBe(false)
     expect(CliUpdatePlanSchema.safeParse({ notes: [], failures: [] }).success).toBe(false)
+  })
+
+  it('requires the 2.4 asks member and keeps globalSkills absent when upstream omits it', () => {
+    // 2.4 always emits `asks`; a payload without it is not a 2.4 plan.
+    expect(CliUpdatePlanSchema.safeParse({ changes: [], notes: [], failures: [] }).success).toBe(
+      false
+    )
+    const noGlobals = CliUpdatePlanSchema.parse({
+      changes: [],
+      notes: [],
+      failures: [],
+      asks: false,
+    })
+    expect(noGlobals).not.toHaveProperty('globalSkills')
+  })
+
+  it('decodes the 2.4 global-skills section with its write classification and edit facts', () => {
+    const parsed = CliUpdatePlanSchema.parse(executedUpdatePlan115)
+    expect(parsed.asks).toBe(true)
+    expect(parsed.globalSkills?.write).toBe('possible')
+    expect(parsed.globalSkills?.changes[0]).toMatchObject({
+      path: '~/.agents/skills/openspec-propose/SKILL.md',
+      action: 'update',
+      edit: 'edited',
+    })
+  })
+
+  it('rejects a global-skills shape outside the closed 2.4 unions', () => {
+    expect(
+      CliUpdatePlanSchema.safeParse({
+        changes: [],
+        notes: [],
+        failures: [],
+        asks: false,
+        globalSkills: { write: 'certain', changes: [] },
+      }).success
+    ).toBe(false)
+    expect(
+      CliUpdatePlanSchema.safeParse({
+        changes: [],
+        notes: [],
+        failures: [],
+        asks: false,
+        globalSkills: {
+          write: 'definite',
+          changes: [{ path: 'a', action: 'add', edit: 'modified' }],
+        },
+      }).success
+    ).toBe(false)
   })
 
   it('rejects actions and note codes outside the closed unions', () => {
@@ -1824,6 +1883,7 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
           changes: [],
           notes: [],
           failures: [],
+          asks: false,
           status: [
             {
               severity: 'error',
@@ -1839,7 +1899,7 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     )
     expect(result.exitCode).toBe(1)
     expect(result.success).toBe(false)
-    expect(result.data).toMatchObject({ changes: [], notes: [], failures: [] })
+    expect(result.data).toMatchObject({ changes: [], notes: [], failures: [], asks: false })
     expect(result.diagnostics).toEqual([
       {
         severity: 'error',
@@ -1859,7 +1919,7 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     }))
     const contracts = new OpenSpecCliContractExecutor(execute)
 
-    const gated = await contracts.updatePlan({ capabilities: capabilities23 })
+    const gated = await contracts.updatePlan({ capabilities: capabilities24 })
     expect(gated.kind).toBe('executed')
     if (gated.kind !== 'executed') return
     expect(gated.result.exitCode).toBe(0)
@@ -1871,7 +1931,7 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
   it('builds the dry-run argv only for the admitted updateDryRun capability', async () => {
     const execute = vi.fn(async (_args: string[]) => ({
       success: true,
-      stdout: JSON.stringify({ changes: [], notes: [], failures: [] }),
+      stdout: JSON.stringify({ changes: [], notes: [], failures: [], asks: false }),
       stderr: '',
       exitCode: 0,
     }))
@@ -1886,11 +1946,11 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     ).toEqual({ kind: 'unavailable', capability: 'updateDryRun' })
     expect(execute).not.toHaveBeenCalled()
 
-    const admitted = await contracts.updatePlan({ capabilities: capabilities23 })
+    const admitted = await contracts.updatePlan({ capabilities: capabilities24 })
     expect(admitted.kind).toBe('executed')
     expect(execute.mock.calls[0]?.[0]).toEqual(['update', '--dry-run', '--json'])
 
-    await contracts.updatePlan({ capabilities: capabilities23, force: true })
+    await contracts.updatePlan({ capabilities: capabilities24, force: true })
     expect(execute.mock.calls[1]?.[0]).toEqual(['update', '--dry-run', '--json', '--force'])
   })
 
@@ -1909,11 +1969,11 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     expect(refused.kind === 'unavailable' && refused.capability).not.toBe(undefined)
     expect(execute).not.toHaveBeenCalled()
 
-    const listed = await contracts.lifecycleActions({ capabilities: capabilities23 })
+    const listed = await contracts.lifecycleActions({ capabilities: capabilities24 })
     expect(listed.kind).toBe('executed')
     expect(execute.mock.calls[0]?.[0]).toEqual(['lifecycle', 'actions', '--json'])
 
-    await contracts.lifecycleActions({ capabilities: capabilities23, at: 'change.apply.before' })
+    await contracts.lifecycleActions({ capabilities: capabilities24, at: 'change.apply.before' })
     expect(execute.mock.calls[1]?.[0]).toEqual([
       'lifecycle',
       'actions',

@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Lock the Web compatibility gate to the OpenSpecUI 23 / CLI 2.3 single-series line.
+ * 1. Lock the Web compatibility gate to the OpenSpecUI 24 / CLI 2.4 single-series line.
  * 2. Prove incompatible-version blocking (retired 1.x windows, prereleases, next series) and
  *    the current-page-runtime escape hatch.
  * 3. Prove shared Root Context is the gate's only CLI availability truth and refresh is readonly.
@@ -29,9 +29,9 @@
  * admitted 1.17.x, retired v16 window (1.14/1.15/1.16), prerelease-in-range 1.17.0-rc.1,
  * next-series block at 1.18.0+.
  * 2026-12-07 (target/openspec-cli-2): the gate boundary rotates to the v23 window on a new
- * major — admitted 2.3.x, the whole 1.x line is below-admitted (1.9/1.15/1.16/1.17 samples),
- * prerelease-in-window 2.3.0-rc.1 stays blocked, next-series block at 2.4.0+. The retired
- * samples are 1.x literals because 2.3 is the first admitted 2.x series.
+ * major — admitted 2.4.x, everything below is below-admitted (the just-retired 2.3 line plus the
+ * 1.9/1.15/1.16/1.17 samples), prerelease-in-window 2.4.0-rc.1 stays blocked, next-series block at
+ * 2.5.0+.
  */
 import type { RootContext, RootContextState } from '@openspecui/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -148,7 +148,7 @@ function renderGate() {
 
 describe('CliHealthGate', () => {
   beforeEach(() => {
-    setAvailability({ available: true, version: '2.3.0' })
+    setAvailability({ available: true, version: '2.4.1' })
     config = undefined
     rootRefreshCalls = 0
   })
@@ -157,8 +157,8 @@ describe('CliHealthGate', () => {
     cleanup()
   })
 
-  it('does not render for the current recommended OpenSpec CLI 2.3.x line', async () => {
-    setAvailability({ available: true, version: '2.3.1' })
+  it('does not render for the current recommended OpenSpec CLI 2.4.x line', async () => {
+    setAvailability({ available: true, version: '2.4.1' })
     renderGate()
 
     await waitFor(() => {
@@ -167,10 +167,11 @@ describe('CliHealthGate', () => {
     })
   })
 
-  it('blocks the retired OpenSpec CLI 1.15.x/1.16.x/1.17.x windows in OpenSpecUI 23', async () => {
-    // Every 1.x sample is below the admitted floor, including the last admitted v17 line: 2.3
-    // opened a new major, so nothing in the whole 1.x line stays supported non-current.
+  it('blocks the retired 1.15.x/1.16.x/1.17.x windows and the 2.3 line in OpenSpecUI 24', async () => {
+    // Every 1.x sample is below the admitted floor, and 2.3 is the just-retired v23 window: 2.4
+    // opened a new major, so nothing below it stays supported non-current.
     const retired = [
+      { version: '2.3.0', detected: /Detected OpenSpec CLI 2\.3\.0/ },
       { version: '1.17.0', detected: /Detected OpenSpec CLI 1\.17\.0/ },
       { version: '1.16.0', detected: /Detected OpenSpec CLI 1\.16\.0/ },
       { version: '1.15.0', detected: /Detected OpenSpec CLI 1\.15\.0/ },
@@ -181,7 +182,7 @@ describe('CliHealthGate', () => {
       renderGate()
 
       expect(
-        await screen.findByText(/OpenSpec CLI >=2\.3\.0 <2\.4\.0 Required/)
+        await screen.findByText(/OpenSpec CLI >=2\.4\.0 <2\.5\.0 Required/)
       ).toBeInTheDocument()
       expect(screen.getByText(sample.detected)).toBeInTheDocument()
 
@@ -189,34 +190,34 @@ describe('CliHealthGate', () => {
     }
   })
 
-  it('blocks the retired OpenSpec CLI 1.9.x line in OpenSpecUI 23', async () => {
+  it('blocks the retired OpenSpec CLI 1.9.x line in OpenSpecUI 24', async () => {
     setAvailability({ available: true, version: '1.9.0' })
 
     renderGate()
 
-    expect(await screen.findByText(/OpenSpec CLI >=2\.3\.0 <2\.4\.0 Required/)).toBeInTheDocument()
+    expect(await screen.findByText(/OpenSpec CLI >=2\.4\.0 <2\.5\.0 Required/)).toBeInTheDocument()
     expect(screen.getByText(/Detected OpenSpec CLI 1\.9\.0/)).toBeInTheDocument()
     // The legacy 1.9 line is below the admitted floor, so the copy can only point at the
     // recommended 2.3 range — never at the retired 1.9 line it just rejected.
-    expect(screen.getByText(/recommends >=2\.3\.0 <2\.4\.0/)).toBeInTheDocument()
+    expect(screen.getByText(/recommends >=2\.4\.0 <2\.5\.0/)).toBeInTheDocument()
   })
 
   it('blocks prerelease versions inside the accepted window', async () => {
-    setAvailability({ available: true, version: '2.3.0-rc.1' })
+    setAvailability({ available: true, version: '2.4.0-rc.1' })
 
     renderGate()
 
-    expect(await screen.findByText(/OpenSpec CLI >=2\.3\.0 <2\.4\.0 Required/)).toBeInTheDocument()
-    expect(screen.getByText(/Detected OpenSpec CLI 2\.3\.0-rc\.1/)).toBeInTheDocument()
+    expect(await screen.findByText(/OpenSpec CLI >=2\.4\.0 <2\.5\.0 Required/)).toBeInTheDocument()
+    expect(screen.getByText(/Detected OpenSpec CLI 2\.4\.0-rc\.1/)).toBeInTheDocument()
   })
 
-  it('blocks OpenSpec CLI 2.4.0 and newer', async () => {
-    setAvailability({ available: true, version: '2.4.0' })
+  it('blocks OpenSpec CLI 2.5.0 and newer', async () => {
+    setAvailability({ available: true, version: '2.5.0' })
 
     renderGate()
 
-    expect(await screen.findByText(/OpenSpec CLI >=2\.3\.0 <2\.4\.0 Required/)).toBeInTheDocument()
-    expect(screen.getByText(/Detected OpenSpec CLI 2\.4\.0/)).toBeInTheDocument()
+    expect(await screen.findByText(/OpenSpec CLI >=2\.4\.0 <2\.5\.0 Required/)).toBeInTheDocument()
+    expect(screen.getByText(/Detected OpenSpec CLI 2\.5\.0/)).toBeInTheDocument()
   })
 
   it('recommends installing the admitted CLI series instead of an unversioned @latest', async () => {
@@ -224,13 +225,13 @@ describe('CliHealthGate', () => {
 
     renderGate()
 
-    expect(await screen.findByText(/OpenSpec CLI >=2\.3\.0 <2\.4\.0 Required/)).toBeInTheDocument()
-    expect(screen.getByText(/npm install -g @fission-ai\/openspec@2\.3/)).toBeInTheDocument()
+    expect(await screen.findByText(/OpenSpec CLI >=2\.4\.0 <2\.5\.0 Required/)).toBeInTheDocument()
+    expect(screen.getByText(/npm install -g @fission-ai\/openspec@2\.4/)).toBeInTheDocument()
     expect(screen.queryByText(/^npm install -g @fission-ai\/openspec$/)).not.toBeInTheDocument()
   })
 
   it('offers a skip-version-check escape hatch when the CLI is available', async () => {
-    setAvailability({ available: true, version: '2.4.0' })
+    setAvailability({ available: true, version: '2.5.0' })
 
     renderGate()
 
@@ -246,13 +247,13 @@ describe('CliHealthGate', () => {
     fireEvent.click(skip)
 
     await waitFor(() => {
-      expect(screen.queryByText(/OpenSpec CLI >=2\.3\.0 <2\.4\.0 Required/)).not.toBeInTheDocument()
+      expect(screen.queryByText(/OpenSpec CLI >=2\.4\.0 <2\.5\.0 Required/)).not.toBeInTheDocument()
     })
 
     firstRuntime.unmount()
     renderGate()
 
-    expect(await screen.findByText(/OpenSpec CLI >=2\.3\.0 <2\.4\.0 Required/)).toBeInTheDocument()
+    expect(await screen.findByText(/OpenSpec CLI >=2\.4\.0 <2\.5\.0 Required/)).toBeInTheDocument()
     expect(screen.getByText(/Detected OpenSpec CLI 1\.9\.0/)).toBeInTheDocument()
   })
 
@@ -261,7 +262,7 @@ describe('CliHealthGate', () => {
 
     renderGate()
 
-    expect(await screen.findByText(/OpenSpec CLI >=2\.3\.0 <2\.4\.0 Required/)).toBeInTheDocument()
+    expect(await screen.findByText(/OpenSpec CLI >=2\.4\.0 <2\.5\.0 Required/)).toBeInTheDocument()
     expect(screen.queryByText(/Skip version check/)).not.toBeInTheDocument()
   })
 

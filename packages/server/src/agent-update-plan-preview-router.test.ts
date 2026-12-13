@@ -40,6 +40,13 @@ function planPayload() {
       },
     ],
     failures: [{ tool: 'github-copilot', error: 'cloud sync unreachable' }],
+    asks: true,
+    globalSkills: {
+      write: 'possible',
+      changes: [
+        { path: '~/.agents/skills/openspec-propose/SKILL.md', action: 'update', edit: 'edited' },
+      ],
+    },
   }
 }
 
@@ -48,6 +55,7 @@ function updateErrorEnvelope() {
     changes: [],
     notes: [],
     failures: [],
+    asks: false,
     status: [
       {
         severity: 'error',
@@ -106,8 +114,8 @@ function createPreviewCallerFixture(
 }
 
 describe('agentIntegrations.updatePlanPreview transport', () => {
-  it('previews the typed plan through the real contract executor on an admitted 2.3 session', async () => {
-    const fixture = createPreviewCallerFixture('2.3.0', () => ({
+  it('previews the typed plan through the real contract executor on an admitted 2.4 session', async () => {
+    const fixture = createPreviewCallerFixture('2.4.1', () => ({
       stdout: JSON.stringify(planPayload()),
       exitCode: 0,
     }))
@@ -124,7 +132,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
   })
 
   it('keeps non-empty failures plan data beside exit 0, never a route error', async () => {
-    const fixture = createPreviewCallerFixture('2.3.0', () => ({
+    const fixture = createPreviewCallerFixture('2.4.1', () => ({
       stdout: JSON.stringify(planPayload()),
       exitCode: 0,
     }))
@@ -134,7 +142,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
   })
 
   it('surfaces the failed-command envelope as executed evidence with diagnostics and a null plan', async () => {
-    const fixture = createPreviewCallerFixture('2.3.0', () => ({
+    const fixture = createPreviewCallerFixture('2.4.1', () => ({
       stdout: JSON.stringify(updateErrorEnvelope()),
       exitCode: 1,
     }))
@@ -144,7 +152,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
     if (result.kind !== 'executed') return
     // The envelope still decodes through the passthrough plan schema: the empty plan keys
     // stay visible while the executor's exit/`success` facts carry the failure truth.
-    expect(result.plan).toMatchObject({ changes: [], notes: [], failures: [] })
+    expect(result.plan).toMatchObject({ changes: [], notes: [], failures: [], asks: false })
     expect(result.diagnostics).toEqual([
       {
         severity: 'error',
@@ -163,7 +171,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
     const result = await fixture.caller.agentIntegrations.updatePlanPreview(undefined)
     expect(result).toMatchObject({
       kind: 'unavailable',
-      reason: expect.stringContaining('>=2.3.0 <2.4.0'),
+      reason: expect.stringContaining('>=2.4.0 <2.5.0'),
     })
     expect(fixture.executedArgv).toEqual([])
   })

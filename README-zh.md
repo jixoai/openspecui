@@ -25,7 +25,8 @@ OpenSpecUI 是 OpenSpec 工作流的 Web 界面（动态模式 + 静态导出）
 
 | OpenSpecUI         | OpenSpec CLI 线                                      |
 | ------------------ | ---------------------------------------------------- |
-| `@latest` / `@^23` | 当前 + 已支持：`>=2.3.0 <2.4.0`                      |
+| `@latest` / `@^24` | 当前 + 已支持：`>=2.4.0 <2.5.0`                      |
+| `@^23`（历史）     | 当前 + 已支持：`>=2.3.0 <2.4.0`                      |
 | `@^17`（历史）     | 当前 + 已支持：`>=1.17.0 <1.18.0`                    |
 | `@^16`（历史）     | 当前 + 已支持：`>=1.16.0 <1.17.0`                    |
 | `@^15`（历史）     | 当前 + 已支持：`>=1.15.0 <1.16.0`                    |
@@ -43,7 +44,7 @@ OpenSpecUI 是 OpenSpec 工作流的 Web 界面（动态模式 + 静态导出）
 | `@^1`              | `>=1.0.0 <1.2.0`                                     |
 
 OpenSpecUI 的 major 编码 OpenSpec CLI 的 major 与 minor：`1.7 → 7`、`1.13 → 13`、`1.17 → 17`，
-现在 `2.3 → 23`。OpenSpecUI 23 以单系列线适配 OpenSpec CLI 2.3.x：稳定版 2.3.x 是当前推荐线；
+`2.3 → 23`，现在 `2.4 → 24`。OpenSpecUI 24 以单系列线适配 OpenSpec CLI 2.4.x：稳定版 2.4.x 是当前推荐线；
 `2.4` 不做预先承诺——发布后另行验证决定。OpenSpecUI 17 保留为历史 1.17.x 产品线，OpenSpecUI 16
 保留为历史 1.16.x 产品线，OpenSpecUI 15 保留为历史 1.15.x 产品线。
 
@@ -78,13 +79,18 @@ openspecui
 
 ## OpenSpec CLI 兼容性
 
-- OpenSpecUI 23 接受稳定版 OpenSpec CLI `>=2.3.0 <2.4.0`，并推荐 2.3 线。
-- 稳定版 2.3.x 会被识别为当前线；这是单系列窗口。
-- OpenSpec CLI `<2.3.0`（含全部 1.x 历史线与低于本下限的 2.0-2.2 线）、CLI `>=2.4.0` 以及所有预发布版均不受 OpenSpecUI 23 支持，并会被默认阻断。
+- OpenSpecUI 24 接受稳定版 OpenSpec CLI `>=2.4.0 <2.5.0`，并推荐 2.4 线。
+- 稳定版 2.4.x 会被识别为当前线；这是单系列窗口。
+- OpenSpec CLI `<2.4.0`（含全部 1.x 历史线与低于本下限的 2.0-2.3 线）、CLI `>=2.5.0` 以及所有预发布版均不受 OpenSpecUI 24 支持，并会被默认阻断。
 - 上游 npm 包现在要求 Node.js `>=22.20.0`；standalone 二进制不依赖 Node。仓库根为贡献者与 fixture 声明同一下限。
 - 若不兼容的 CLI 可执行文件仍然存在，版本不匹配对话框会提供 **Skip version check**。该绕过只在当前页面运行期有效，刷新或重新打开后清除，也不构成兼容性承诺。
 
-OpenSpecUI 23 适配 2.x 破坏性线。Agent 技能改为一次全局安装：universal 工具读共享的
+OpenSpecUI 24 适配 OpenSpec CLI 2.4.x。本线引入 preset（预设集合）：链接的预设提供 change 的 schema、
+context、rules、operation guidance 与 lifecycle actions，因此 change 可以声明 `preset:` 而不是 `schema:`。
+它还引入按项目的 store checkout：`store:` 接受 `{ id, checkout: dedicated }`，`store bind|unbind` 管理
+checkout；`update --dry-run --json` 新增固定的 `asks`（交互式更新是否会提问），2.4.1 起再新增机器级
+`globalSkills` 行及逐文件 edit 分类。`preset *`（无 `--json`）与 checkout 生命周期仍归 CLI 所有；
+OpenSpecUI 只读取并保留声明，不创建或绑定 checkout。2.3 的 Agent 模型原样沿用。Agent 技能改为一次全局安装：universal 工具读共享的
 `~/.agents/skills`，其余工具读 installer catalog 声明的各自全局目录（项目仍可保留自己的一份）；命令
 文件彻底不再生成，因此 `delivery` 成为退休键——旧配置仍可携带，OpenSpecUI 只把它当证据展示，不再当开关。已接受清单为 87 个工具（49 个注册表声明 + 38 个来自上游
 installer catalog），Amazon Q Developer 退役并由 Kiro 接替。生成来源从 `SKILL.md` 的 `generatedBy`

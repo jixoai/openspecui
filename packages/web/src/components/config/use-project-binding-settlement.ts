@@ -6,9 +6,12 @@
  * 4. Keep launch-owned repair controls available outside the actual mutation request.
  *
  * Original request (2026-07-19): "Stale/error Project Binding must preserve a generation-safe repair path."
+ * 2026-12-13 (update-openspec-cli-24): the draft carries the declared checkout kind so a save keeps
+ *   the 2.4 `store: {id, checkout}` form instead of flattening it to the bare id.
  */
 import type {
   PlanningConfigReference,
+  ProjectBindingCheckoutKind,
   ProjectBindingConfig,
   ProjectBindingUpdateResult,
 } from '@openspecui/core'
@@ -31,6 +34,11 @@ interface PendingConvergence {
 
 interface SettlementState {
   storeId: string
+  /**
+   * OpenSpec 2.4: the declared checkout kind travels with the id so a save never drops the
+   * request. Observed from the projection; the owner does not invent a checkout here.
+   */
+  storeCheckout: ProjectBindingCheckoutKind
   references: ProjectBindingReferenceDraft[]
   dirty: boolean
   generation: number
@@ -62,6 +70,7 @@ function createReferenceDraft(reference: PlanningConfigReference): ProjectBindin
 function bindingDrafts(binding: ProjectBindingConfig['binding']) {
   return {
     storeId: binding.store.state === 'declared' ? binding.store.id : '',
+    storeCheckout: binding.store.state === 'declared' ? binding.store.checkout : 'shared',
     references: binding.references.entries.map(createReferenceDraft),
   }
 }
@@ -155,7 +164,7 @@ function settlementReducer(state: SettlementState, action: SettlementAction): Se
   }
 
   if (action.type === 'store-edited') {
-    return { ...editedState(state), storeId: action.value }
+    return { ...editedState(state), storeId: action.value, storeCheckout: state.storeCheckout }
   }
   if (action.type === 'reference-edited') {
     return {
@@ -200,6 +209,7 @@ function settlementReducer(state: SettlementState, action: SettlementAction): Se
 
 const initialState: SettlementState = {
   storeId: '',
+  storeCheckout: 'shared',
   references: [],
   dirty: false,
   generation: 0,

@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-10-24 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.3.0 `validate --report findings --json` contract
+ * 1. Execute the pinned OpenSpec 2.4.1 `validate --report findings --json` contract
  *    against real fixture projects: the populated findings document, empty-scope
  *    documents, and the typed request-error envelope.
  * 2. Prove the merge-conflict INFO class stays verdict-neutral (`valid: true`, exit 0)
@@ -38,14 +38,14 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.3.0 executable through the v23 helper (v17 identifiers retired). Every findings
+ *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Every findings
  *   case is unchanged on 2.3; the widened `config` item type is owned by the v23 widened-decoders fixture.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -54,8 +54,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV23Version,
-} from './__tests__/official-cli-v23-fixtures.js'
+  type PinnedOpenspecV24Version,
+} from './__tests__/official-cli-v24-fixtures.js'
 import { CliDiagnosticFailureSchema } from './cli-contracts/common.js'
 import {
   CliValidateFindingsResultSchema,
@@ -70,7 +70,7 @@ const REPORT_REQUEST_FIX =
   'without an item name. Do not combine archived and active scopes.'
 
 async function initProject(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV24Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -85,7 +85,7 @@ async function initProject(
 
 /** A change whose delta MODIFIES requirements of a spec that does not exist. */
 async function createModifiedAgainstMissingSpecChange(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV24Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string
@@ -123,7 +123,7 @@ async function createModifiedAgainstMissingSpecChange(
 
 /** A loadable change that fails validation through an ERROR issue. */
 async function createFailingChange(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV24Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string
@@ -189,7 +189,7 @@ async function writeMainSpec(
   )
 }
 
-describe('pinned OpenSpec 2.3 validation findings fixtures', () => {
+describe('pinned OpenSpec 2.4 validation findings fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -197,7 +197,7 @@ describe('pinned OpenSpec 2.3 validation findings fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`returns a populated findings document whose merge-conflict INFO stays verdict-neutral on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-findings-populated`

@@ -64,6 +64,7 @@ export function ProjectBindingSection({ isStatic }: { isStatic: boolean }) {
     pendingConvergence,
     references,
     storeId,
+    storeCheckout,
   } = settlement
 
   const saveMutation = useMutation({
@@ -76,7 +77,13 @@ export function ProjectBindingSection({ isStatic }: { isStatic: boolean }) {
         normalizedReferences.push(remote ? { id, remote } : { id })
       }
       return trpcClient.planningConfig.updateProjectBinding.mutate({
-        store: storeId.trim() || null,
+        // A declared dedicated checkout keeps its map form; anything else saves the bare id, which
+        // the CLI reads as the shared default. Saving must never drop the checkout request.
+        store: (() => {
+          const id = storeId.trim()
+          if (!id) return null
+          return storeCheckout === 'dedicated' ? { id, checkout: 'dedicated' } : id
+        })(),
         references: normalizedReferences.length > 0 ? normalizedReferences : null,
       })
     },
@@ -208,6 +215,17 @@ export function ProjectBindingSection({ isStatic }: { isStatic: boolean }) {
             placeholder="No declared Store"
             onChange={settlement.editStore}
           />
+          {storeCheckout === 'dedicated' ? (
+            <p className="text-muted-foreground flex items-center gap-2 text-[11px]">
+              <span className="border-border bg-muted inline-flex items-center rounded border px-1.5 py-0.5 font-medium">
+                dedicated checkout
+              </span>
+              <span>
+                This project declares its own store checkout. OpenSpecUI keeps the declaration but
+                never creates, binds, or unbinds the checkout.
+              </span>
+            </p>
+          ) : null}
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
             {storeSuggestions.length > 0 ? (
               <span>{storeSuggestions.length} registered suggestions available</span>

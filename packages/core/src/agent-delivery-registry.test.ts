@@ -1,13 +1,13 @@
 /**
  * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Lock the complete pinned OpenSpec 2.3 Agent delivery registry at the public Core boundary.
+ * 1. Lock the complete pinned OpenSpec 2.4 Agent delivery registry at the public Core boundary.
  * 2. Prove capability, command format/invocation, alias, detection, setup, cleanup, migration,
  *    global skill roots, legacy roots, and IDE restart facts stay co-located.
- * 3. Prove the admitted 2.3 inventory is exactly 87 entries: 49 hand-declared upstream rows (the
+ * 3. Prove the admitted 2.4 inventory is exactly 87 entries: 49 hand-declared upstream rows (the
  *    1.17 physical facts carried forward, ten 1.14 entries included) plus 38 installer-catalog rows
  *    generated from the same `skills` package the pinned CLI depends on. The catalog half is
  *    skills-only, so 33 entries carry a command artifact and 54 do not.
- * 4. Prove version-selected inventories admit only stable 2.3.x — every retired 1.x window and
+ * 4. Prove version-selected inventories admit only stable 2.4.x — every retired 1.x window, the
  *    every other 2.x minor selects nothing — and declare the five-valued shared-root owner
  *    candidate set as the pinned upstream source does.
  * 5. Prove the retirement boundary: Amazon Q Developer is absent from the admitted registry and
@@ -36,6 +36,8 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the v17 admission line rotates the admitted series to
  *   '1.17'; 1.16 becomes a rejected line and joins the typed provenance union.
+ * 2026-12-13 (update-openspec-cli-24): the 2.4 admission line rotates the admitted series to '2.4' and
+ *   moves '2.3' into the provenance union; the 2.3 window becomes the below-admitted boundary.
  * 2026-12-07 (update-openspec-cli-2): the 2.3 admission line rotates the admitted series to '2.3'
  *   and rebases the registry on upstream truth: 87 entries (49 hand-declared + 38 installer
  *   catalog), Amazon Q Developer retired into `RETIRED_AGENT_TOOLS`, and command artifacts kept
@@ -831,7 +833,7 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
 
 /** Assert the admitted per-series inventory against the selection boundary itself. */
 function assertAdmittedSeriesInventories(): void {
-  const admitted = selectAgentDeliveryRegistry('2.3.0')
+  const admitted = selectAgentDeliveryRegistry('2.4.0')
 
   // The admitted line ships the complete official tool set: the hand-declared rows carry every
   // 1.17 physical fact, and the generated catalog rows join without any series gate.
@@ -908,7 +910,8 @@ function assertAdmittedSeriesInventories(): void {
   expect(selectAgentDeliveryRegistry('1.10.7')).toEqual([])
   expect(selectAgentDeliveryRegistry('2.0.0')).toEqual([])
   expect(selectAgentDeliveryRegistry('2.2.0')).toEqual([])
-  expect(selectAgentDeliveryRegistry('2.4.0')).toEqual([])
+  expect(selectAgentDeliveryRegistry('2.3.0')).toEqual([])
+  expect(selectAgentDeliveryRegistry('2.5.0')).toEqual([])
 }
 
 function cloneRegistry(): ToolConfig[] {
@@ -943,7 +946,7 @@ const EXPECTED_RESTART_TOOLS = [
   'trae',
 ] as const
 
-describe('OpenSpec 2.3 Agent delivery registry (pinned base)', () => {
+describe('OpenSpec 2.4 Agent delivery registry (pinned base)', () => {
   it('pins the 87-entry admitted inventory, its command split, and every command format', () => {
     assertPinnedRegistry(AI_TOOLS)
   })
@@ -1022,8 +1025,8 @@ describe('retired Agent tools', () => {
   })
 })
 
-describe('per-series inventory selection (2.3 single-series window)', () => {
-  it('selects the 2.3 official inventory — 87 admitted entries with the carried 1.17 physical facts', () => {
+describe('per-series inventory selection (2.4 single-series window)', () => {
+  it('selects the 2.4 official inventory — 87 admitted entries with the carried 2.3 physical facts', () => {
     assertAdmittedSeriesInventories()
   })
 
@@ -1051,9 +1054,11 @@ describe('per-series inventory selection (2.3 single-series window)', () => {
       '2.0.0',
       '2.1.0',
       '2.2.0',
-      '2.3.0-rc.1',
-      '2.3.0-beta.1',
-      '2.4.0',
+      '2.3.0',
+      '2.3.1',
+      '2.4.0-rc.1',
+      '2.4.0-beta.1',
+      '2.5.0',
       '1.17.0-beta.1',
       'garbage',
       '',
@@ -1064,9 +1069,9 @@ describe('per-series inventory selection (2.3 single-series window)', () => {
   })
 
   it.each([
-    ['2.3.0', '2.3'],
-    ['2.3.2', '2.3'],
-    ['2.3.9', '2.3'],
+    ['2.4.0', '2.4'],
+    ['2.4.1', '2.4'],
+    ['2.4.9', '2.4'],
   ])('parses stable %s as the %s Agent inventory line', (cliVersion, expectedSeries) => {
     expect(parseOpenSpecCliSeries(cliVersion)).toBe(expectedSeries)
   })
@@ -1076,6 +1081,14 @@ describe('per-series inventory selection (2.3 single-series window)', () => {
     expect(provenance117).toBe('1.17')
     expect(parseOpenSpecCliSeries('1.17.0')).toBeNull()
     expect(selectAgentDeliveryRegistry('1.17.0')).toEqual([])
+    // The 2.3 window OpenSpecUI 23 admitted joins that history.
+    const provenance23: AgentProvenanceCliSeries = '2.3'
+    expect(provenance23).toBe('2.3')
+    expect(parseOpenSpecCliSeries('2.3.0')).toBeNull()
+    expect(selectAgentDeliveryRegistry('2.3.0')).toEqual([])
+    // The admitted 2.4 line does select an inventory; that is what makes it admitted.
+    expect(parseOpenSpecCliSeries('2.4.0')).toBe('2.4')
+    expect(selectAgentDeliveryRegistry('2.4.0')).toHaveLength(ADMITTED_ENTRY_COUNT)
   })
 
   it.each([
@@ -1098,8 +1111,9 @@ describe('per-series inventory selection (2.3 single-series window)', () => {
     '2.0.0',
     '2.1.0',
     '2.2.0',
-    '2.4.0',
-    '2.3.0-rc.1',
+    '2.3.0',
+    '2.5.0',
+    '2.4.0-rc.1',
     '1.12.0-rc.1',
     '1.17.0-beta.1',
     'garbage',
@@ -1109,11 +1123,11 @@ describe('per-series inventory selection (2.3 single-series window)', () => {
     expect(parseOpenSpecCliSeries(cliVersion)).toBeNull()
   })
 
-  it('declares that the admitted 2.3 line generates no per-tool command files', () => {
+  it('declares that the admitted 2.4 line generates no per-tool command files', () => {
     // 2.0 stopped emitting command files, but the CLI still ships `command-generation/` and
     // `getCommandContents`, so an import-based probe would keep succeeding. The series fact, not
     // a capability probe, is what keeps pre-2.0 leftovers from reading as current delivery.
-    expect(openSpecCliSeriesGeneratesCommands('2.3')).toBe(false)
+    expect(openSpecCliSeriesGeneratesCommands('2.4')).toBe(false)
     expect(openSpecCliSeriesGeneratesCommands(null)).toBe(false)
   })
 
@@ -1128,7 +1142,7 @@ describe('per-series inventory selection (2.3 single-series window)', () => {
     // Antigravity shares the root but is adapter-backed; its own `.agents/workflows` commands
     // root is unaffected by that exclusion.
     expect(SHARED_AGENTS_SKILLS_OWNER_CANDIDATES).not.toContain('antigravity')
-    expect(registryEntry(selectAgentDeliveryRegistry('2.3.0'), 'antigravity')?.capability).toBe(
+    expect(registryEntry(selectAgentDeliveryRegistry('2.4.0'), 'antigravity')?.capability).toBe(
       'adapter-backed'
     )
     for (const candidate of SHARED_AGENTS_SKILLS_OWNER_CANDIDATES) {
@@ -1158,7 +1172,7 @@ describe('per-series inventory selection (2.3 single-series window)', () => {
     }
   })
 
-  it('rejects stripping the Antigravity migration evidence from the 2.3 snapshot', () => {
+  it('rejects stripping the Antigravity migration evidence from the 2.4 snapshot', () => {
     const antigravity = requireRegistryEntry(AI_TOOLS, 'antigravity')
     const migrations = antigravity.migrations
     antigravity.migrations = []

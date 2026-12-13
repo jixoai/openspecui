@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.3.0 delivery contract against an isolated machine
+ * 1. Execute the pinned OpenSpec 2.4.1 delivery contract against an isolated machine
  *    environment: the default init scope is **global**, so the default core profile writes
  *    seven skills (six workflows plus the `openspec` router) into `$HOME/.agents/skills/`
  *    and no project artifacts at all. Command generation is retired in 2.0, so no
@@ -29,7 +29,7 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
- * 2026-12-07 (target/openspec-cli-2): 2.3 real behavior replaced every per-tool project
+ * 2026-12-07 (target/openspec-cli-2): 2.4 real behavior replaced every per-tool project
  *   artifact assertion. Measured on the pinned binary: default init scope is global (7
  *   skills in `$HOME/.agents/skills/`, 0 project files), `--scope project` is the opt-out
  *   that writes `.agents/skills/` + `.openspec-target` + a link tree, no scope generates
@@ -51,11 +51,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   createPinnedFixtureRoot,
   expectPinnedVersion,
-  PINNED_OPENSPEC_V23_VERSIONS,
+  PINNED_OPENSPEC_V24_VERSIONS,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v23-fixtures.js'
+} from './__tests__/official-cli-v24-fixtures.js'
 
 /**
  * The default core profile's skill ids on 2.3, plus the router skill every profile
@@ -81,7 +81,7 @@ async function pathExists(path: string): Promise<boolean> {
   }
 }
 
-describe('pinned OpenSpec 2.3 Agent delivery fixtures', () => {
+describe('pinned OpenSpec 2.4 Agent delivery fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -89,7 +89,7 @@ describe('pinned OpenSpec 2.3 Agent delivery fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V23_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
     it(`delivers seven global skills for codeassistant and no project artifacts on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-codeassistant`)
       const project = join(fixtureRoot, 'project')

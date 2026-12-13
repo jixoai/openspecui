@@ -162,6 +162,13 @@ export const ChangeStatusSchema = z.object({
    * decode-side `.passthrough()` retention does not survive the object rebuild.
    */
   warnings: z.array(z.string()).optional(),
+  /**
+   * OpenSpec 2.4: the linked preset this change uses, when metadata names one. The preset supplies
+   * the schema, so `schemaName` is the preset's schema name and this member is the provenance of it.
+   * Absent when the change uses a plain schema. Copied explicitly by `projectWorkflowStatus` for the
+   * same reason as `warnings`: the rebuild strips the decode-side passthrough retention.
+   */
+  preset: z.string().optional(),
   provenance: z.discriminatedUnion('kind', [
     z.object({
       kind: z.literal('cli'),

@@ -1,11 +1,10 @@
 /**
  * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
- * 1. Run the pinned OpenSpec 1.17.0 npm executable for the v17 fixture matrix (the
- *    just-retired 1.16.1 line stays available through the kept `openspec-cli-116`
- *    alias and serves as this line's below-admitted boundary executable).
+ * 1. Run the pinned OpenSpec 2.4.1 npm executable for the v24 fixture matrix, plus the 2.4.0
+ *    floor executable that proves which members the line's own first release does not emit.
  * 2. Share one isolated fixture environment and hidden-console runner across fixture files.
  * 3. Keep fixture identity explicit so a passing matrix always names its executable line.
- * 4. Assert the 1.17 JSON stream discipline.
+ * 4. Assert the 2.3 JSON stream discipline.
  *
  * Original request (2026-10-25): "开工"
  *   — window rotation moves the pinned positive-line executable from 1.14.3 (c794978f)
@@ -22,6 +21,11 @@
  *   from 1.16.1 (0fa4a970) to the released v1.17.0 tag (579fcac5) inside the new
  *   `>=1.17.0 <1.18.0` window; the v16 helper retires with its boundary role, and the
  *   kept `openspec-cli-116` executable (1.16.1) becomes the below-admitted boundary.
+ * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
+ *   — the v23 line pin: `openspec-cli-2` (2.3.0) is the positive executable and the kept
+ *   `openspec-cli-117` (1.17.0) becomes the below-admitted boundary for the `>=2.3.0 <2.4.0`
+ *   window. Upstream 2.0 is a breaking release (shared global skills, no command generation,
+ *   delivery retired), so the matrix rotates identity and the model work lands separately.
  */
 import { execFile } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -29,14 +33,22 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { expect } from 'vitest'
 
-/** OpenSpec CLI line admitted by the OpenSpecUI 17 compatibility law (single-series window). */
-export const PINNED_OPENSPEC_V17_VERSIONS = ['1.17.0'] as const
+/** OpenSpec CLI line admitted by the OpenSpecUI 24 compatibility law (single-series window). */
+export const PINNED_OPENSPEC_V24_VERSIONS = ['2.4.1'] as const
 
-export type PinnedOpenspecV17Version = (typeof PINNED_OPENSPEC_V17_VERSIONS)[number]
+/** The line's own floor release: proves which 2.4 members a 2.4.0 executable does NOT emit. */
+export const OPENSPEC_V24_FLOOR_VERSION = '2.4.0' as const
 
-const PINNED_V17_BINS = {
-  '1.17.0': resolve(import.meta.dirname, '../../node_modules/openspec-cli-117/bin/openspec.js'),
-} satisfies Record<PinnedOpenspecV17Version, string>
+export type PinnedOpenspecV24Version = (typeof PINNED_OPENSPEC_V24_VERSIONS)[number]
+
+const PINNED_V24_BINS = {
+  '2.4.1': resolve(import.meta.dirname, '../../node_modules/openspec-cli-24/bin/openspec.js'),
+} satisfies Record<PinnedOpenspecV24Version, string>
+
+const FLOOR_V24_BIN = resolve(
+  import.meta.dirname,
+  '../../node_modules/openspec-cli-240/bin/openspec.js'
+)
 
 export interface CliRunResult {
   exitCode: number
@@ -57,7 +69,8 @@ export function pinnedFixtureEnv(root: string): NodeJS.ProcessEnv {
   return {
     ...process.env,
     HOME: home,
-    // Windows `os.homedir()` reads USERPROFILE, not HOME.
+    // Windows `os.homedir()` reads USERPROFILE, not HOME: without this the CLI writes its
+    // global skills tree and installer lock into the runner's real profile.
     USERPROFILE: home,
     XDG_CONFIG_HOME: join(root, 'config'),
     XDG_DATA_HOME: join(root, 'data'),
@@ -69,9 +82,8 @@ export function pinnedFixtureEnv(root: string): NodeJS.ProcessEnv {
   }
 }
 
-/** Execute one pinned OpenSpec executable with hidden console windows. */
-export function runPinnedOpenspec(
-  version: PinnedOpenspecV17Version,
+/** Execute the 2.4.0 floor executable (same isolation, same discipline). */
+export function runFloorOpenspec(
   args: readonly string[],
   cwd: string,
   env: NodeJS.ProcessEnv
@@ -79,7 +91,37 @@ export function runPinnedOpenspec(
   return new Promise((complete) => {
     execFile(
       process.execPath,
-      [PINNED_V17_BINS[version], ...args],
+      [FLOOR_V24_BIN, ...args],
+      { cwd, env, maxBuffer: 4 * 1024 * 1024, timeout: 30_000, windowsHide: true },
+      (error, stdout, stderr) => {
+        complete({
+          exitCode: typeof error?.code === 'number' ? error.code : error ? 1 : 0,
+          stdout,
+          stderr,
+        })
+      }
+    )
+  })
+}
+
+/** Assert the floor executable really is 2.4.0 before using it as evidence. */
+export async function expectFloorVersion(cwd: string, env: NodeJS.ProcessEnv): Promise<void> {
+  const result = await runFloorOpenspec(['--version'], cwd, env)
+  expect(result.exitCode, result.stdout + '\n' + result.stderr).toBe(0)
+  expect(result.stdout.trim()).toBe(OPENSPEC_V24_FLOOR_VERSION)
+}
+
+/** Execute one pinned OpenSpec executable with hidden console windows. */
+export function runPinnedOpenspec(
+  version: PinnedOpenspecV24Version,
+  args: readonly string[],
+  cwd: string,
+  env: NodeJS.ProcessEnv
+): Promise<CliRunResult> {
+  return new Promise((complete) => {
+    execFile(
+      process.execPath,
+      [PINNED_V24_BINS[version], ...args],
       { cwd, env, maxBuffer: 4 * 1024 * 1024, timeout: 30_000, windowsHide: true },
       (error, stdout, stderr) => {
         complete({
@@ -100,7 +142,7 @@ export function runPinnedOpenspec(
  * so a passing matrix always proves it ran the 1.17.0 line.
  */
 export async function expectPinnedVersion(
-  version: PinnedOpenspecV17Version,
+  version: PinnedOpenspecV24Version,
   cwd: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {

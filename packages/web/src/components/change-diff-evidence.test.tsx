@@ -54,7 +54,7 @@ const rootActionStateMock = vi.hoisted(() => ({
     message: null,
     evidence: [] as string[],
     context: {
-      cli: { available: true, version: '2.3.0' },
+      cli: { available: true, version: '2.4.1' },
     } as { cli: { available: boolean; version: string } } | null,
     observedAt: 1,
   },
@@ -120,7 +120,7 @@ describe('ChangeDiffEvidence', () => {
       message: null,
       evidence: [],
       context: {
-        cli: { available: true, version: '2.3.0' },
+        cli: { available: true, version: '2.4.1' },
       },
       observedAt: 1,
     }
@@ -270,7 +270,7 @@ describe('ChangeDiffEvidence', () => {
     diffEvidenceQuery.mockRejectedValue(new Error('planning root unresolved'))
     rootActionStateMock.state = {
       ...rootActionStateMock.state,
-      context: { cli: { available: true, version: '2.3.0' } },
+      context: { cli: { available: true, version: '2.4.1' } },
     }
     rerender(<ChangeDiffEvidence changeId="add-search" onChip={onChip} />)
     await waitFor(() => expect(onChip).toHaveBeenLastCalledWith({ label: 'error', tone: 'error' }))

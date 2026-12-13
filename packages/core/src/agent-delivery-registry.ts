@@ -126,7 +126,7 @@ export interface AIToolOption {
 }
 
 /** Official OpenSpec CLI lines with distinct Agent inventories admitted by this release line. */
-export type AgentCliSeries = '2.3'
+export type AgentCliSeries = '2.4'
 
 /**
  * Historical provenance lines for registry facts that predate or retire out of the
@@ -146,12 +146,13 @@ export type AgentProvenanceCliSeries =
   | '1.15'
   | '1.16'
   | '1.17'
+  | '2.3'
   | AgentCliSeries
 
 /**
  * Per-series divergence applied when one admitted CLI line pins a different physical
  * reality than the newest line. The base registry always mirrors the newest admitted
- * line (2.3); an override replaces the listed fields for an older admitted line
+ * line (2.4); an override replaces the listed fields for an older admitted line
  * when a future release widens the window again. A field explicitly set to
  * `undefined` clears the newest-line value.
  */
@@ -186,6 +187,8 @@ function agentCliSeriesOrder(series: AgentProvenanceCliSeries): number {
       return 17
     case '2.3':
       return 23
+    case '2.4':
+      return 24
   }
 }
 
@@ -223,14 +226,14 @@ export const SHARED_AGENTS_SKILLS_OWNER_CANDIDATES: readonly [
 /**
  * Select the official Agent delivery inventory for one CLI version string.
  *
- * Only a stable, admitted version — stable 1.17.x on this single-series line —
- * selects an inventory. Unsupported forms (prereleases, >=1.18, below-range lines
- * including the retired 1.10/1.11/1.12/1.13/1.14/1.15/1.16 windows and 1.8/1.9) and
+ * Only a stable, admitted version — stable 2.4.x on this single-series line —
+ * selects an inventory. Unsupported forms (prereleases, >=2.5, below-range lines
+ * including the retired 2.0-2.3 lines and the whole 1.x history) and
  * unparseable output select none: a page-level version bypass must not manufacture
  * an admitted inventory for a CLI the release line refuses to admit. The returned
- * snapshot carries the 1.17 physical reality — upstream added no tools in 1.16.0 or
- * 1.17.0, a pure series rotation: the ten 1.14 Agent tools (amp, atomcode, codestudio, dsh, easycode,
- * gigacode, grok, gsd, veai, warp) and every 1.13/1.12 root fact carry forward.
+ * snapshot carries the 2.4 physical reality — upstream added no tools in 2.4.0 or
+ * 2.4.1, a pure series rotation: the 2.3 inventory (87 admitted entries, global skills, no command
+ * files) and every earlier root fact carry forward.
  */
 /**
  * Whether an admitted CLI series writes per-tool command files at all.
@@ -238,7 +241,7 @@ export const SHARED_AGENTS_SKILLS_OWNER_CANDIDATES: readonly [
  * OpenSpec 2.0 stopped generating them, but the CLI still ships `command-generation/` and
  * `getCommandContents`, so an import-based probe keeps succeeding and would report a project's
  * leftover pre-2.0 files as current delivery. This is therefore a series fact, not a capability
- * probe: the 2.3 line generates no command files for any tool.
+ * probe: neither the retired 2.3 line nor the admitted 2.4 line generates command files for any tool.
  */
 export function openSpecCliSeriesGeneratesCommands(series: AgentCliSeries | null): boolean {
   if (series === null) return false
@@ -286,7 +289,7 @@ export function selectAgentDeliveryRegistry(cliVersion: string | null): ToolConf
 export function parseOpenSpecCliSeries(cliVersion: string | null): AgentCliSeries | null {
   const version = parseOpenSpecCliVersion(cliVersion ?? undefined)
   if (!version || version.prerelease !== null) return null
-  if (version.major === 2 && version.minor === 3) return '2.3'
+  if (version.major === 2 && version.minor === 4) return '2.4'
   return null
 }
 

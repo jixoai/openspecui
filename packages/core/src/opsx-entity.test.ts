@@ -161,4 +161,58 @@ apply:
       }),
     ])
   })
+
+  it('accepts a preset-only .openspec.yaml as complete metadata (OpenSpec 2.4)', async () => {
+    const changeDir = join(tempDir, 'openspec', 'changes', 'preset-linked')
+    await mkdir(changeDir, { recursive: true })
+    // 2.4 metadata may name a linked preset instead of a schema: the preset supplies the schema.
+    await writeFile(join(changeDir, '.openspec.yaml'), 'preset: team-flow\ncreated: 2026-12-13\n')
+    await writeFile(join(changeDir, 'proposal.md'), '# Proposal\n')
+
+    const detail = await adapter.readEntityDetail('change', 'preset-linked', { schemas: {} })
+    // Identity is reported as the preset; the document is not an unusable-metadata defect.
+    expect(detail?.presetName).toBe('team-flow')
+    expect(detail?.schemaName).toBeUndefined()
+    expect(
+      detail?.diagnostics.some((diagnostic) =>
+        diagnostic.message.includes('neither a schema nor a preset')
+      )
+    ).toBe(false)
+  })
+
+  it('names the linked preset when its schema is not enumerable locally', async () => {
+    const changeDir = join(tempDir, 'openspec', 'changes', 'preset-unlisted')
+    await mkdir(changeDir, { recursive: true })
+    // Upstream reports the preset's schema name beside `preset`, but `schemas --json` does not
+    // enumerate preset collections, so the local schema map cannot hold it.
+    await writeFile(
+      join(changeDir, '.openspec.yaml'),
+      'schema: team-flow\npreset: team\ncreated: 2026-12-13\n'
+    )
+
+    const detail = await adapter.readEntityDetail('change', 'preset-unlisted', { schemas: {} })
+    expect(detail?.schemaName).toBe('team-flow')
+    expect(detail?.presetName).toBe('team')
+    expect(detail?.artifacts).toEqual([])
+    expect(
+      detail?.diagnostics.some((diagnostic) =>
+        diagnostic.message.includes('comes from the linked preset "team"')
+      )
+    ).toBe(true)
+  })
+
+  it('still reports metadata that declares neither a schema nor a preset', async () => {
+    const changeDir = join(tempDir, 'openspec', 'changes', 'no-identity')
+    await mkdir(changeDir, { recursive: true })
+    await writeFile(join(changeDir, '.openspec.yaml'), 'created: 2026-12-13\n')
+
+    const detail = await adapter.readEntityDetail('change', 'no-identity', { schemas: {} })
+    expect(detail?.schemaName).toBeUndefined()
+    expect(detail?.presetName).toBeUndefined()
+    expect(
+      detail?.diagnostics.some((diagnostic) =>
+        diagnostic.message.includes('neither a schema nor a preset')
+      )
+    ).toBe(true)
+  })
 })

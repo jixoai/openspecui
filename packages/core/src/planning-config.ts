@@ -54,10 +54,34 @@ export const PlanningConfigReferenceSchema = z
 /** Normalized project-declared Store Reference entry. */
 export type PlanningConfigReference = z.infer<typeof PlanningConfigReferenceSchema>
 
+/** The checkout kind a store pointer may request (OpenSpec 2.4 store map form). */
+export const ProjectBindingCheckoutKindSchema = z.enum(['shared', 'dedicated'])
+
+export type ProjectBindingCheckoutKind = z.infer<typeof ProjectBindingCheckoutKindSchema>
+
+/**
+ * Project binding mutation.
+ *
+ * OpenSpec 2.4's `store:` accepts either a bare id or `{id, checkout}`. The update accepts both, so a
+ * save in a project that requested a dedicated checkout does not silently rewrite the declaration into
+ * the bare id — which would drop the checkout request with no diagnostic.
+ */
+export const ProjectBindingStoreUpdateSchema = z.union([
+  z.string().min(1),
+  z
+    .object({
+      id: z.string().min(1),
+      checkout: ProjectBindingCheckoutKindSchema.optional(),
+    })
+    .strict(),
+])
+
+export type ProjectBindingStoreUpdate = z.infer<typeof ProjectBindingStoreUpdateSchema>
+
 /** Runtime schema for project binding mutations. */
 export const ProjectBindingUpdateSchema = z
   .object({
-    store: z.string().min(1).nullable().optional(),
+    store: ProjectBindingStoreUpdateSchema.nullable().optional(),
     references: z.array(PlanningConfigReferenceSchema).nullable().optional(),
   })
   .refine((value) => value.store !== undefined || value.references !== undefined, {
@@ -80,7 +104,7 @@ export interface PlanningConfigDiagnostic {
   code:
     | 'config-unparseable'
     | 'config-not-mapping'
-    | 'store-not-string'
+    | 'store-not-id-or-map'
     | 'references-not-array'
     | 'reference-entry-invalid'
   message: string
@@ -89,7 +113,7 @@ export interface PlanningConfigDiagnostic {
 /** Project Store binding state without registry inference. */
 export type ProjectBindingStore =
   | { state: 'absent'; id: null }
-  | { state: 'declared'; id: string }
+  | { state: 'declared'; id: string; checkout: ProjectBindingCheckoutKind }
   | { state: 'invalid'; id: null }
 
 /** Project Reference declaration state and normalized entries. */
@@ -269,13 +293,31 @@ export function inspectProjectBinding(content: string | null): ProjectBindingIns
   const diagnostics: PlanningConfigDiagnostic[] = []
   let store: ProjectBindingStore = { state: 'absent', id: null }
   if (raw.store !== undefined) {
+    // OpenSpec 2.4: `store: <id>` uses the registered shared checkout, while `{id, checkout}` may
+    // request a dedicated one. Both are legal; a strict shape check rejects unknown keys because the
+    // CLI parses this pointer strictly too.
     if (typeof raw.store === 'string' && raw.store.length > 0) {
-      store = { state: 'declared', id: raw.store }
+      store = { state: 'declared', id: raw.store, checkout: 'shared' }
+    } else if (
+      isRecord(raw.store) &&
+      typeof raw.store.id === 'string' &&
+      raw.store.id.length > 0 &&
+      (raw.store.checkout === undefined ||
+        raw.store.checkout === 'shared' ||
+        raw.store.checkout === 'dedicated') &&
+      Object.keys(raw.store).every((key) => key === 'id' || key === 'checkout')
+    ) {
+      store = {
+        state: 'declared',
+        id: raw.store.id,
+        checkout: raw.store.checkout ?? 'shared',
+      }
     } else {
       store = { state: 'invalid', id: null }
       diagnostics.push({
-        code: 'store-not-string',
-        message: 'The store field must be one non-empty Store id string.',
+        code: 'store-not-id-or-map',
+        message:
+          'The store field must be one non-empty Store id string, or a map of { id, checkout: shared|dedicated }.',
       })
     }
   }
@@ -323,8 +365,24 @@ export function updateProjectBindingContent(
   }
 
   if (update.store !== undefined) {
-    if (update.store === null) document.delete('store')
-    else document.set('store', update.store)
+    if (update.store === null) {
+      document.delete('store')
+    } else if (typeof update.store === 'string') {
+      // A bare id keeps today's authored shape only when the existing declaration was already a
+      // bare id; a declared map is re-emitted as a map so its checkout request survives the save.
+      const existing = document.get('store', true) as unknown
+      const existingCheckout =
+        existing !== null && typeof existing === 'object' && 'get' in existing
+          ? (existing as { get(key: string, keepScalar?: boolean): unknown }).get('checkout')
+          : undefined
+      if (typeof existingCheckout === 'string') {
+        document.set('store', { id: update.store, checkout: existingCheckout })
+      } else {
+        document.set('store', update.store)
+      }
+    } else {
+      document.set('store', update.store)
+    }
   }
   if (update.references !== undefined) {
     if (update.references === null) {
