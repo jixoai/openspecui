@@ -48,7 +48,7 @@ references:
     remote: https://example.test/design-system.git
 `)
     ).toEqual({
-      store: { state: 'declared', id: 'shared' },
+      store: { state: 'declared', id: 'shared', checkout: 'shared' },
       references: {
         state: 'declared',
         entries: [
@@ -75,7 +75,7 @@ references:
       store: { state: 'invalid', id: null },
       references: { state: 'invalid', entries: [{ id: 'valid' }] },
       diagnostics: [
-        expect.objectContaining({ code: 'store-not-string' }),
+        expect.objectContaining({ code: 'store-not-id-or-map' }),
         expect.objectContaining({ code: 'reference-entry-invalid' }),
       ],
     })
@@ -107,7 +107,7 @@ references:
     expect(updated).toContain('context: keep me')
     expect(updated).toContain('keep this rule')
     expect(inspectProjectBinding(updated)).toMatchObject({
-      store: { state: 'declared', id: 'shared' },
+      store: { state: 'declared', id: 'shared', checkout: 'shared' },
       references: {
         state: 'declared',
         entries: [
@@ -137,7 +137,70 @@ references:
     expect(updated).toContain('defaultStore: machine-fallback')
     expect(inspectProjectBinding(updated).store).toEqual({
       state: 'declared',
+      checkout: 'shared',
       id: 'project-store',
     })
+  })
+  it('reads the OpenSpec 2.4 store map form with its checkout kind', () => {
+    const source =
+      'schema: spec-driven\nstore:\n  id: platform\n  checkout: dedicated\nreferences: [platform]\n'
+
+    const binding = inspectProjectBinding(source)
+    expect(binding.store).toEqual({
+      state: 'declared',
+      id: 'platform',
+      checkout: 'dedicated',
+    })
+    expect(binding.diagnostics).toEqual([])
+  })
+
+  it('treats a store map without checkout as the shared default', () => {
+    expect(inspectProjectBinding('store:\n  id: platform\n').store).toEqual({
+      state: 'declared',
+      id: 'platform',
+      checkout: 'shared',
+    })
+  })
+
+  it('rejects a store shape that is neither the id nor the strict map', () => {
+    for (const source of [
+      'store: []\n',
+      'store:\n  id: platform\n  checkout: pinned\n',
+      'store:\n  id: platform\n  extra: 1\n',
+      'store:\n  checkout: dedicated\n',
+    ]) {
+      const binding = inspectProjectBinding(source)
+      expect(binding.store).toEqual({ state: 'invalid', id: null })
+      expect(binding.diagnostics).toEqual([
+        expect.objectContaining({ code: 'store-not-id-or-map' }),
+      ])
+    }
+  })
+
+  it('does not flatten a declared dedicated checkout when the id is re-saved', () => {
+    // The regression this guards: a bare-id update wrote `store: <id>` over the map form, so a user
+    // saving any unrelated Project Binding edit silently dropped the checkout request.
+    const source = 'schema: spec-driven\nstore:\n  id: platform\n  checkout: dedicated\n'
+    const updated = updateProjectBindingContent(source, { store: 'platform' })
+
+    expect(inspectProjectBinding(updated).store).toEqual({
+      state: 'declared',
+      id: 'platform',
+      checkout: 'dedicated',
+    })
+    expect(updated).toContain('checkout: dedicated')
+  })
+
+  it('writes an explicit store map form when the update supplies a checkout kind', () => {
+    const updated = updateProjectBindingContent('schema: spec-driven\nstore: platform\n', {
+      store: { id: 'platform', checkout: 'dedicated' },
+    })
+
+    expect(inspectProjectBinding(updated).store).toEqual({
+      state: 'declared',
+      id: 'platform',
+      checkout: 'dedicated',
+    })
+    expect(updated).toContain('schema: spec-driven')
   })
 })
