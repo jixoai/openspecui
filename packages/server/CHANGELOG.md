@@ -1,5 +1,17 @@
 # @openspecui/server
 
+## 24.0.0
+
+### Patch Changes
+
+- Updated dependencies [53680e0]
+  - @openspecui/core@24.0.0
+  - @openspecui/local-ct2-translator@24.0.0
+  - @openspecui/local-llama-translator@24.0.0
+  - @openspecui/local-translator@24.0.0
+  - @openspecui/openai-completion-translator@24.0.0
+  - @openspecui/search@24.0.0
+
 ## 23.0.0
 
 ### Patch Changes
