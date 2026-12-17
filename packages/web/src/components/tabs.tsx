@@ -1,17 +1,20 @@
 /**
- * Orthogonal intents (updated 2026-08-01 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
  * 1. Render persistent, reorderable tab triggers and state-preserving content panels.
- * 2. Keep tab-local actions as accessible siblings instead of nested interactive controls.
+ * 2. Keep tab-local actions as independent accessible controls outside the tablist and tab trigger.
  * 3. Own selection-indicator geometry and the tab strip's bounded horizontal scroll.
+ * 4. Delegate tablist semantics and manual keyboard focus to the approved UI SDK primitive.
  *
  * Owner direction (2026-07-29): Workspace tabs expose an Open in browser icon button.
  * Owner correction (2026-07-31): Inactive Workspace color fills the complete tab item, including sibling controls.
  * Owner-reported defect (2026-08-01): Safari/WebKit routes mouse-wheel to the topmost-painted iframe regardless of pointer-events:none / opacity-0 / visibility:hidden, so only the newest Workspace tab scrolled. `display:none` is the only property that hard-removes an iframe from WebKit's wheel hit testing; React keeps the iframe node (and its connection/state) alive across the show/hide toggle, verified to preserve content on tab switch.
  */
+import { TabsList, TabsPanel, TabsTab, Tabs as UiTabs } from '@ui-sdk/react/tabs'
 import { X } from 'lucide-react'
 import {
   forwardRef,
   useCallback,
+  useEffect,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -53,6 +56,7 @@ export interface TabsClassNames {
   headerFrame?: string
   strip?: string
   list?: string
+  listItems?: string
   item?: string
   activeItem?: string
   inactiveItem?: string
@@ -88,6 +92,8 @@ export interface TabsProps {
   /** Called when the tabs bar is double-clicked (usually on empty space) */
   onTabBarDoubleClick?: () => void
   className?: string
+  /** Accessible name for the tablist; defaults to "OpenSpecUI tabs". */
+  ariaLabel?: string
   classNames?: TabsClassNames
   showHeaderShell?: boolean
   showSelectionIndicator?: boolean
@@ -124,7 +130,7 @@ const tabsStyleText = (id: string) => {
       position: relative;
     }
 
-    #${id} .tabs-button > [data-tab-item='true'] {
+    #${id} .tabs-button [data-tab-item='true'] {
       scroll-snap-align: start;
     }
 
@@ -204,6 +210,7 @@ function TabsImpl(
     actions,
     onTabBarDoubleClick,
     className = '',
+    ariaLabel = 'OpenSpecUI tabs',
     classNames,
     showHeaderShell = true,
     showSelectionIndicator = true,
@@ -214,6 +221,7 @@ function TabsImpl(
 ) {
   const [uncontrolled, setUncontrolled] = useState<string>(tabs[0]?.id ?? '')
   const [dropIndicator, setDropIndicator] = useState<DropIndicator | null>(null)
+  const [hoveredTabId, setHoveredTabId] = useState<string | null>(null)
   const dropIndicatorRef = useRef<DropIndicator | null>(null)
   const contentOrderRef = useRef<string[]>(tabs.map((tab) => tab.id))
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -224,12 +232,20 @@ function TabsImpl(
   const stripRef = useRef<HTMLDivElement | null>(null)
   const selectionIndicatorRef = useRef<HTMLDivElement | null>(null)
   const tabsButtonRef = useRef<HTMLDivElement | null>(null)
+  const trackRef = useRef<HTMLDivElement | null>(null)
   const triggerRefs = useRef(new Map<string, HTMLButtonElement | null>())
+  const itemRefs = useRef(new Map<string, HTMLDivElement | null>())
+  const actionSlotRefs = useRef(new Map<string, HTMLSpanElement | null>())
   const panelRefs = useRef(new Map<string, HTMLDivElement | null>())
+  const tabIdsRef = useRef<string[]>([])
   const activeTab = controlled ?? uncontrolled
   const reorderable = typeof onTabOrderChange === 'function' && tabs.length > 1
   const tabIds = tabs.map((tab) => tab.id)
   const tabLayoutSignature = tabIds.join('|')
+  const actionPresenceSignature = tabs
+    .map((tab) => `${tab.id}:${tab.action ? '1' : '0'}:${tab.closable && onTabClose ? '1' : '0'}`)
+    .join('|')
+  tabIdsRef.current = tabIds
   const tabsById = useMemo(() => new Map(tabs.map((tab) => [tab.id, tab] as const)), [tabs])
   const contentTabIds = useMemo(() => {
     const nextOrder = buildStableContentTabIds(contentOrderRef.current, tabIds)
@@ -242,6 +258,20 @@ function TabsImpl(
   const id = useId().replace(/:/g, '_')
   const headStyleText = useMemo(() => tabsStyleText(id), [id])
   useHeadStyle(`tabs:${id}`, headStyleText)
+
+  useEffect(() => {
+    if (controlled !== undefined || tabs.length === 0) {
+      return
+    }
+    if (tabs.some((tab) => tab.id === uncontrolled)) {
+      return
+    }
+    const firstTabId = tabs[0]?.id
+    if (!firstTabId) {
+      return
+    }
+    setUncontrolled(firstTabId)
+  }, [controlled, tabs, uncontrolled])
 
   useImperativeHandle(
     ref,
@@ -318,6 +348,59 @@ function TabsImpl(
     }px)`
   }, [activeTab, selectionIndicatorLayout, showSelectionIndicator])
 
+  const syncActionLayout = useCallback(() => {
+    const track = trackRef.current
+    if (!track) {
+      return
+    }
+    const trackRect = track.getBoundingClientRect()
+    for (const tabId of tabIdsRef.current) {
+      const item = itemRefs.current.get(tabId)
+      if (!item) {
+        continue
+      }
+      const slot = actionSlotRefs.current.get(tabId)
+      const actionWidth = slot ? slot.offsetWidth : 0
+      item.style.setProperty('--tab-actions-width', `${actionWidth}px`)
+      if (!slot) {
+        continue
+      }
+      const itemRect = item.getBoundingClientRect()
+      slot.style.left = `${itemRect.right - actionWidth - trackRect.left}px`
+      slot.style.top = `${itemRect.top - trackRect.top}px`
+      slot.style.height = `${itemRect.height}px`
+      slot.style.visibility = 'visible'
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    syncActionLayout()
+  })
+
+  useLayoutEffect(() => {
+    syncActionLayout()
+    const track = trackRef.current
+    if (!track || typeof ResizeObserver === 'undefined') {
+      return
+    }
+    const observer = new ResizeObserver(() => {
+      syncActionLayout()
+    })
+    observer.observe(track)
+    if (tabsButtonRef.current) {
+      observer.observe(tabsButtonRef.current)
+    }
+    for (const item of itemRefs.current.values()) {
+      if (item) observer.observe(item)
+    }
+    for (const slot of actionSlotRefs.current.values()) {
+      if (slot) observer.observe(slot)
+    }
+    return () => {
+      observer.disconnect()
+    }
+  }, [actionPresenceSignature, activeTab, syncActionLayout, tabLayoutSignature])
+
   useLayoutEffect(() => {
     syncSelectionIndicator()
   }, [syncSelectionIndicator, tabs])
@@ -372,8 +455,11 @@ function TabsImpl(
     }
   }, [activeTab, showSelectionIndicator, syncSelectionIndicator, tabLayoutSignature])
 
-  const handleChange = (id: string) => {
-    if (!controlled) {
+  const handleChange = (id: string | null) => {
+    if (id === null) {
+      return
+    }
+    if (controlled === undefined) {
       setUncontrolled(id)
     }
     onTabChange?.(id)
@@ -520,9 +606,11 @@ function TabsImpl(
   )
 
   const listClassName = cn(
-    'tabs-button scrollbar-none flex min-w-0 flex-1 gap-1 overflow-x-auto',
+    'tabs-button scrollbar-none flex min-w-0 flex-1 overflow-x-auto',
     classNames?.list
   )
+
+  const listItemsClassName = cn('flex min-w-max items-stretch gap-1', classNames?.listItems)
 
   const itemClassName = cn(
     'group relative z-10 flex h-full shrink-0 items-stretch',
@@ -552,7 +640,10 @@ function TabsImpl(
 
   const inactiveButtonInnerClassName = cn(classNames?.inactiveButtonInner)
 
-  const tabActionsClassName = cn('relative z-20 flex shrink-0 items-center', classNames?.tabActions)
+  const tabActionsClassName = cn(
+    'pointer-events-auto invisible absolute z-20 flex w-max shrink-0 items-center',
+    classNames?.tabActions
+  )
 
   const actionsClassName = cn(
     'tabs-actions relative flex shrink-0 items-center px-1',
@@ -585,11 +676,16 @@ function TabsImpl(
 
   const handleTabBarDoubleClick = (event: ReactMouseEvent<HTMLDivElement>) => {
     if (!onTabBarDoubleClick) return
-    if ((event.target as HTMLElement).closest('[data-tab-item="true"]')) return
+    if (
+      (event.target as HTMLElement).closest(
+        '[data-tab-item="true"], [data-tabs-tab-actions="true"]'
+      )
+    )
+      return
     onTabBarDoubleClick()
   }
 
-  const tabButtons = tabs.map((tab) => {
+  const tabItems = tabs.map((tab) => {
     const dragIndicatorStyle: CSSProperties | undefined =
       dropIndicator?.tabId === tab.id
         ? {
@@ -599,26 +695,41 @@ function TabsImpl(
                 : 'inset -2px 0 0 var(--border)',
           }
         : undefined
+    const hasActions = Boolean(tab.action || (tab.closable && onTabClose))
+    const itemStyle: CSSProperties = dragIndicatorStyle ? { ...dragIndicatorStyle } : {}
+    if (hasActions) {
+      itemStyle.paddingRight = 'var(--tab-actions-width, 0px)'
+    }
 
     return (
       <div
         key={tab.id}
+        ref={(element) => {
+          itemRefs.current.set(tab.id, element)
+        }}
         data-tab-item="true"
         data-tab-id={tab.id}
         className={cn(
           itemClassName,
           activeTab === tab.id ? activeItemClassName : inactiveItemClassName
         )}
-        style={dragIndicatorStyle}
+        style={itemStyle}
+        onMouseEnter={() => setHoveredTabId(tab.id)}
+        onMouseLeave={() => setHoveredTabId((current) => (current === tab.id ? null : current))}
       >
-        <button
+        <TabsTab
           ref={(element) => {
             triggerRefs.current.set(tab.id, element)
           }}
+          value={tab.id}
           data-tab-trigger="true"
           data-tab-id={tab.id}
           draggable={reorderable}
-          onClick={() => handleChange(tab.id)}
+          onClick={() => {
+            if (activeTab === tab.id) {
+              handleChange(tab.id)
+            }
+          }}
           onDragStart={(event) => handleDragStart(event, tab.id)}
           onDragEnd={handleDragEnd}
           onDragOver={(event) => handleItemDragOver(event, tab.id)}
@@ -645,51 +756,63 @@ function TabsImpl(
               {tab.badge}
             </span>
           )}
-        </button>
-        {(tab.action || (tab.closable && onTabClose)) && (
-          <span data-tabs-tab-actions="true" className={tabActionsClassName}>
-            {tab.action}
-            {tab.closable && onTabClose && (
-              <button
-                type="button"
-                aria-label={`Close ${tab.title ?? tab.id}`}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  onTabClose(tab.id)
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.stopPropagation()
-                    onTabClose(tab.id)
-                  }
-                }}
-                draggable={false}
-                className={`rounded-[var(--tabs-close-radius,0.25rem)] p-1 transition ${
-                  tab.closeButtonVisibility === 'always'
-                    ? 'opacity-100'
-                    : 'opacity-0 focus-visible:opacity-100 group-hover:opacity-100'
-                } ${
-                  activeTab === tab.id
-                    ? cn('text-current/80 hover:text-foreground', classNames?.closeButtonActive)
-                    : cn(
-                        'text-muted-foreground hover:text-foreground',
-                        classNames?.closeButtonInactive
-                      )
-                }`}
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </span>
-        )}
+        </TabsTab>
       </div>
     )
   })
 
+  const tabActionSlots = tabs.map((tab) => {
+    const hasClose = Boolean(tab.closable && onTabClose)
+    if (!tab.action && !hasClose) {
+      return null
+    }
+
+    return (
+      <span
+        key={tab.id}
+        ref={(element) => {
+          actionSlotRefs.current.set(tab.id, element)
+        }}
+        data-tabs-tab-actions="true"
+        data-tab-id={tab.id}
+        className={tabActionsClassName}
+        onMouseEnter={() => setHoveredTabId(tab.id)}
+        onMouseLeave={() => setHoveredTabId((current) => (current === tab.id ? null : current))}
+      >
+        {tab.action}
+        {tab.closable && onTabClose && (
+          <button
+            type="button"
+            aria-label={`Close ${tab.title ?? tab.id}`}
+            onClick={(event) => {
+              event.stopPropagation()
+              onTabClose(tab.id)
+            }}
+            draggable={false}
+            className={`rounded-[var(--tabs-close-radius,0.25rem)] p-1 transition ${
+              tab.closeButtonVisibility === 'always' || hoveredTabId === tab.id
+                ? 'opacity-100'
+                : 'opacity-0 focus-visible:opacity-100'
+            } ${
+              activeTab === tab.id
+                ? cn('text-current/80 hover:text-foreground', classNames?.closeButtonActive)
+                : cn('text-muted-foreground hover:text-foreground', classNames?.closeButtonInactive)
+            }`}
+          >
+            <X className="h-3 w-3" />
+          </button>
+        )}
+      </span>
+    )
+  })
+
   return (
-    <div
+    <UiTabs
       id={id}
       ref={rootRef}
+      value={activeTab}
+      activation="manual"
+      onValueChange={handleChange}
       data-tabs-strip-decoration={decorateStrip ? 'on' : 'off'}
       className={`relative isolate flex min-h-0 min-w-0 flex-1 flex-col ${className}`}
     >
@@ -716,7 +839,18 @@ function TabsImpl(
                   onDragOver={handleListDragOver}
                   onDrop={handleListDrop}
                 >
-                  {tabButtons}
+                  <div
+                    ref={trackRef}
+                    className="relative flex w-max min-w-full shrink-0 items-stretch"
+                  >
+                    <TabsList aria-label={ariaLabel} className={listItemsClassName}>
+                      {tabItems}
+                    </TabsList>
+                    {/* Action controls stay outside the tablist; this overlay aligns them to reserved item space. */}
+                    <div className="pointer-events-none absolute inset-0 z-30">
+                      {tabActionSlots}
+                    </div>
+                  </div>
                 </div>
                 {showSelectionIndicator && (
                   <div className={selectionIndicatorViewportClassName}>
@@ -745,8 +879,10 @@ function TabsImpl(
         {contentTabs.map((tab) =>
           tab.unmountOnHide ? (
             activeTab === tab.id && (
-              <div
+              <TabsPanel
                 key={tab.id}
+                value={tab.id}
+                keepMounted={false}
                 ref={(element) => {
                   panelRefs.current.set(tab.id, element)
                 }}
@@ -755,11 +891,13 @@ function TabsImpl(
                 className="flex min-h-0 flex-1 flex-col"
               >
                 {tab.content}
-              </div>
+              </TabsPanel>
             )
           ) : (
-            <div
+            <TabsPanel
               key={tab.id}
+              value={tab.id}
+              keepMounted
               ref={(element) => {
                 panelRefs.current.set(tab.id, element)
               }}
@@ -773,11 +911,11 @@ function TabsImpl(
               }
             >
               {tab.content}
-            </div>
+            </TabsPanel>
           )
         )}
       </div>
-    </div>
+    </UiTabs>
   )
 }
 

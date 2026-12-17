@@ -1,7 +1,7 @@
 /**
- * Orthogonal intents (updated 2026-08-03 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
  * 1. Verify Archive route identity, loading, missing, and error boundaries.
- * 2. Preserve schema-driven Artifact/Content plus Folder presentation.
+ * 2. Preserve schema-driven Artifact/Content plus Folder presentation through shared tab roles.
  * 3. Prove active-Change supplementary Evidence never leaks into Archive Detail.
  *
  * Original request (2026-07-15): project Archives resolve from the current writable Planning root.
@@ -119,14 +119,21 @@ vi.mock('@/components/tabs', () => ({
     selectedTab?: string
   }) => (
     <div>
-      <nav>
+      <div role="tablist">
         {tabs.map((tab) => (
-          <button key={tab.id} type="button">
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={tab.id === (selectedTab ?? tabs[0]?.id)}
+          >
             {tab.label}
           </button>
         ))}
-      </nav>
-      <div>{tabs.find((tab) => tab.id === selectedTab)?.content ?? tabs[0]?.content}</div>
+      </div>
+      <div role="tabpanel">
+        {tabs.find((tab) => tab.id === selectedTab)?.content ?? tabs[0]?.content}
+      </div>
     </div>
   ),
 }))
@@ -179,9 +186,9 @@ describe('ArchiveView', () => {
     expect(screen.getAllByText('summary').length).toBeGreaterThan(0)
     expect(screen.getByText('# Processed summary')).toBeTruthy()
     expect(screen.getByText(/Schema: custom-audit/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'summary' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Folder' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Evidence' })).toBeNull()
+    expect(screen.getByRole('tab', { name: 'summary' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Folder' })).toBeTruthy()
+    expect(screen.queryByRole('tab', { name: 'Evidence' })).toBeNull()
     expect(screen.getByText('1 file')).toBeTruthy()
     expect(artifactOutputSubscriptionMock).not.toHaveBeenCalled()
     expect(globArtifactFilesSubscriptionMock).not.toHaveBeenCalled()

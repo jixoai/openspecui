@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-07-31 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
  * 1. Prove TerminalTabs projects shared Tabs through terminal-palette chrome.
  * 2. Prove fixed-width tab items contain sibling actions without widening the page owner or splitting their surface color.
  * 3. Prove tab foreground content remains above the animated selection surface without vertical strip scrolling.
@@ -54,7 +54,8 @@ describe('TerminalTabs', () => {
       headerForeground: 'z-auto flex-1',
       headerFrame: 'items-end',
       strip: 'min-w-0 flex-1 items-end border-b border-terminal-foreground/20 px-4 rounded-none',
-      list: 'flex-1 items-end overflow-y-clip pt-2 [&::scroll-button(*)]:mt-3',
+      list: 'flex-1 overflow-y-clip pt-2 [&::scroll-button(*)]:mt-3',
+      listItems: 'items-end',
       item: 'z-20 w-[clamp(8.5rem,18vw,13rem)] rounded-t-[8px] transition-[background-color,transform,filter] duration-180 ease-[cubic-bezier(0.22,0.61,0.36,1)]',
       activeItem: 'bg-transparent [filter:brightness(1)] [transform:translateY(0)]',
       inactiveItem: 'bg-terminal [filter:brightness(0.9)] hover:[filter:brightness(0.96)]',

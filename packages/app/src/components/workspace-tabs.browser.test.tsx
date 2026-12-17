@@ -1,8 +1,8 @@
 /**
- * Orthogonal intents (updated 2026-07-31 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
  * 1. Prove the Workspace tab surface contains narrow-width overflow in its internal strip.
- * 2. Prove tab trigger, browser action, and close remain separate native controls in Chromium.
- * 3. Prove the selected-tab surface cannot paint over its foreground content.
+ * 2. Prove the SDK-backed tab trigger, browser action, and close remain separate native controls in Chromium.
+ * 3. Prove the selected-tab surface cannot paint over its foreground content and hidden Workspace iframes stay mounted while display:none.
  * 4. Prove Home is content-sized and inactive color fills the complete tab item.
  * 5. Prove the tab strip cannot scroll vertically and Close has stable hover-only chrome.
  *
@@ -12,7 +12,8 @@
  */
 import { TerminalTabs } from '@openspecui/web-src/components/terminal/terminal-tabs'
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import '../index.css'
@@ -95,10 +96,22 @@ describe('Workspace tabs browser boundary', () => {
     const inactiveInner = item!.querySelector<HTMLElement>('[data-tabs-button-inner="true"]')
     expect(getComputedStyle(item!).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
     expect(getComputedStyle(inactiveInner!).backgroundColor).toBe('rgba(0, 0, 0, 0)')
-    const controls = within(item!).getAllByRole('button')
-    expect(controls).toHaveLength(2)
-    expect(controls.every((control) => control.parentElement !== controls[0])).toBe(true)
-    const closeButton = within(item!).getByRole('button', { name: 'Close a' })
+    const items = view.container.querySelectorAll<HTMLElement>('[data-tab-item="true"]')
+    expect(items).toHaveLength(4)
+    expect(within(item!).getAllByRole('tab')).toHaveLength(1)
+    expect(within(item!).queryAllByRole('button')).toHaveLength(0)
+    const closeButton = view.getByRole('button', { name: 'Close a' })
+    const tab = within(item!).getByRole('tab', { name: 'Workspace A' })
+    expect(closeButton.closest('[role="tab"]')).toBeNull()
+    expect(closeButton.closest('[role="tablist"]')).toBeNull()
+    expect(closeButton.closest('[data-tab-item="true"]')).toBeNull()
+    expect(tab.contains(closeButton)).toBe(false)
+    const itemRect = item!.getBoundingClientRect()
+    const closeRect = closeButton.getBoundingClientRect()
+    expect(closeRect.left).toBeGreaterThanOrEqual(itemRect.left)
+    expect(closeRect.right).toBeLessThanOrEqual(itemRect.right + 1)
+    expect(closeRect.top).toBeGreaterThanOrEqual(itemRect.top - 1)
+    expect(closeRect.bottom).toBeLessThanOrEqual(itemRect.bottom + 1)
     const closeStyle = getComputedStyle(closeButton)
     expect(closeStyle.backgroundColor).toBe('rgba(0, 0, 0, 0)')
     expect(closeStyle.width).toBe('23px')
@@ -111,5 +124,80 @@ describe('Workspace tabs browser boundary', () => {
     expect(
       view.container.querySelector('[data-tabs-actions="true"] [data-workspace-browser-action]')
     ).toBeTruthy()
+  })
+
+  it('keeps hidden Workspace iframe nodes and documents mounted while removing them from hit testing', async () => {
+    function WorkspaceIframeHarness() {
+      const [selectedTab, setSelectedTab] = useState('a')
+
+      return (
+        <main className="hosted-shell-root flex h-48 w-full min-w-0 overflow-hidden">
+          <TerminalTabs
+            className="hosted-shell-tabs h-full min-w-0"
+            selectedTab={selectedTab}
+            onTabChange={setSelectedTab}
+            tabs={[
+              {
+                id: 'a',
+                label: 'Workspace A',
+                content: (
+                  <iframe
+                    title="Workspace A frame"
+                    srcDoc="<p id='frame-a'>A frame</p>"
+                    className="h-full w-full"
+                  />
+                ),
+              },
+              {
+                id: 'b',
+                label: 'Workspace B',
+                content: (
+                  <iframe
+                    title="Workspace B frame"
+                    srcDoc="<p id='frame-b'>B frame</p>"
+                    className="h-full w-full"
+                  />
+                ),
+              },
+            ]}
+          />
+        </main>
+      )
+    }
+
+    const view = render(<WorkspaceIframeHarness />)
+    const frameA = view.getByTitle('Workspace A frame') as HTMLIFrameElement
+    const frameB = view.getByTitle('Workspace B frame') as HTMLIFrameElement
+
+    await waitFor(() => {
+      expect(frameA.contentDocument?.getElementById('frame-a')?.textContent).toBe('A frame')
+      expect(frameB.contentDocument?.getElementById('frame-b')?.textContent).toBe('B frame')
+    })
+
+    const documentA = frameA.contentDocument
+    const documentB = frameB.contentDocument
+    const panelA = frameA.closest<HTMLElement>('[data-tab-panel]')
+    const panelB = frameB.closest<HTMLElement>('[data-tab-panel]')
+    expect(panelA).not.toBeNull()
+    expect(panelB).not.toBeNull()
+    expect(getComputedStyle(panelA!).display).not.toBe('none')
+    expect(getComputedStyle(panelB!).display).toBe('none')
+
+    fireEvent.click(view.getByRole('tab', { name: 'Workspace B' }))
+
+    await waitFor(() => {
+      expect(view.getByRole('tab', { name: 'Workspace B' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+    })
+
+    expect(view.getByTitle('Workspace A frame')).toBe(frameA)
+    expect(view.getByTitle('Workspace B frame')).toBe(frameB)
+    expect(frameA.contentDocument).toBe(documentA)
+    expect(frameB.contentDocument).toBe(documentB)
+    expect(getComputedStyle(panelA!).display).toBe('none')
+    expect(getComputedStyle(panelB!).display).not.toBe('none')
+    expect(frameA.getBoundingClientRect().width).toBe(0)
   })
 })

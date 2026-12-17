@@ -1,7 +1,7 @@
 /**
- * Orthogonal intents (updated 2026-07-31 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
  * 1. Prove health metadata creates the canonical authenticated Project Web iframe.
- * 2. Prove refresh, tab switching, and Launcher transition/persistence target the intended Workspace.
+ * 2. Prove refresh, SDK tab-role switching, and Launcher transition/persistence target the intended Workspace.
  * 3. Preserve per-tab iframe sessions and runtime identity across ordinary shell updates.
  * 4. Keep a rendered iframe mounted while backend health is revalidated or temporarily offline, with
  *    distinct visual loading and terminal frame-error evidence.
@@ -575,7 +575,7 @@ describe('HostedShell', () => {
     expect(betaPanel?.getAttribute('data-tab-panel-state')).toBe('inactive')
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /beta.*\/tmp\/beta/i }))
+      fireEvent.click(screen.getByRole('tab', { name: /beta.*\/tmp\/beta/i }))
     })
 
     expect(alphaFrame?.src).toContain('session=session-alpha')

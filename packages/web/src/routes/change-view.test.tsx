@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-11-04 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
  * 1. Verify change detail fallbacks and schema-driven artifact rendering.
  * 2. Verify retained errors and non-current authority lock actions without entering the Header.
  * 3. Verify Apply inputs remain separate and open from a Header Action Dialog.
@@ -31,6 +31,7 @@
  *   per the v17 window.
  * 2026-12-07 (target/openspec-cli-2): the admitted-session fixture sample rotates to 2.4.1 per
  *   the v24 window (>=2.4.0 <2.5.0).
+ * 2026-12-15 (adopt-ui-sdk-behaviors): shared tab roles align the Tabs test double.
  */
 import type { RootActionState } from '@/lib/use-root-action-state'
 import type { ChangeStatus } from '@openspecui/core'
@@ -249,14 +250,21 @@ vi.mock('@/components/tabs', () => ({
     selectedTab?: string
   }) => (
     <div>
-      <nav>
+      <div role="tablist">
         {tabs.map((tab) => (
-          <button key={tab.id} type="button">
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={tab.id === (selectedTab ?? tabs[0]?.id)}
+          >
             {tab.label}
           </button>
         ))}
-      </nav>
-      <div>{tabs.find((tab) => tab.id === selectedTab)?.content ?? tabs[0]?.content}</div>
+      </div>
+      <div role="tabpanel">
+        {tabs.find((tab) => tab.id === selectedTab)?.content ?? tabs[0]?.content}
+      </div>
     </div>
   ),
 }))
@@ -519,10 +527,10 @@ describe('ChangeView', () => {
     )
     expect(screen.getByRole('button', { name: 'Update' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Verify' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'intake' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'implementation' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Folder' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Evidence' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'intake' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'implementation' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Folder' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Evidence' })).toBeTruthy()
     expect(screen.getByText('artifact:implementation')).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Change Evidence' })).toBeNull()
     const header = screen.getByTestId('opsx-detail-header')
@@ -1144,9 +1152,9 @@ describe('ChangeView', () => {
 
     render(<ChangeView />)
 
-    expect(screen.getByRole('button', { name: 'Content' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Folder' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Evidence' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Content' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Folder' })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: 'Evidence' })).toBeTruthy()
     expect(screen.getByText('fallback:Content')).toBeTruthy()
   })
 
