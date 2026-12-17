@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-07-27 Asia/Shanghai):
- * 1. Prove responsive Git file-tree, patch loading, and scroll continuity.
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
+ * 1. Prove responsive Git file-tree, shared tab roles, patch loading, and scroll continuity.
  * 2. Prove on-demand patch requests retain repository binding provenance.
  * 3. Prove a replacement Planning binding reaches the real getEntryPatch owner.
  *
@@ -88,7 +88,12 @@ vi.mock('@/components/tabs', () => ({
       >
         <div ref={headerShellRef} data-tabs-header-shell="true" />
         <div ref={selectionIndicatorRef} data-tabs-selection-indicator="true" />
-        <div ref={headerForegroundRef} data-tabs-header-foreground="true" className="tabs-strip">
+        <div
+          ref={headerForegroundRef}
+          data-tabs-header-foreground="true"
+          className="tabs-strip"
+          role="tablist"
+        >
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -96,6 +101,8 @@ vi.mock('@/components/tabs', () => ({
                 triggerRefs.current.set(tab.id, node)
               }}
               type="button"
+              role="tab"
+              aria-selected={tab.id === activeTab?.id}
               onClick={() => onTabChange?.(tab.id)}
             >
               {tab.label}
@@ -108,6 +115,7 @@ vi.mock('@/components/tabs', () => ({
             ref={(node) => {
               panelRefs.current.set(tab.id, node)
             }}
+            role="tabpanel"
             data-tab-panel={tab.id}
             hidden={tab.id !== activeTab?.id}
             aria-hidden={tab.id !== activeTab?.id}
@@ -454,12 +462,12 @@ describe('GitEntryDetailPanel', () => {
     )
 
     expect(screen.getByTestId('tabs')).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Diff Stream/i })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /File Tree/i })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /Diff Stream/i })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /File Tree/i })).toBeTruthy()
 
     expect(getEntryPatchMock).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole('button', { name: /File Tree/i }))
+    fireEvent.click(screen.getByRole('tab', { name: /File Tree/i }))
     expect(screen.getByRole('tree').style.maxHeight).toBe('')
     fireEvent.click(screen.getByRole('treeitem', { name: /src\/git-panel\.ts/i }))
 
@@ -524,7 +532,7 @@ describe('GitEntryDetailPanel', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: /File Tree/i }))
+    fireEvent.click(screen.getByRole('tab', { name: /File Tree/i }))
 
     await waitFor(() => {
       expect(screen.getByTestId('tabs')).toHaveAttribute('data-active-tab', 'files')
@@ -568,7 +576,7 @@ describe('GitEntryDetailPanel', () => {
       />
     )
 
-    fireEvent.click(screen.getByRole('button', { name: /File Tree/i }))
+    fireEvent.click(screen.getByRole('tab', { name: /File Tree/i }))
 
     await waitFor(() => {
       expect(screen.getByTestId('tabs')).toHaveAttribute('data-active-tab', 'files')
@@ -589,12 +597,12 @@ describe('GitEntryDetailPanel', () => {
 
     const initialFrameCount = frameStates.length
 
-    fireEvent.click(screen.getByRole('button', { name: /File Tree/i }))
+    fireEvent.click(screen.getByRole('tab', { name: /File Tree/i }))
     await waitFor(() => {
       expect(screen.getByTestId('tabs')).toHaveAttribute('data-active-tab', 'files')
     })
 
-    fireEvent.click(screen.getByRole('button', { name: /Diff Stream/i }))
+    fireEvent.click(screen.getByRole('tab', { name: /Diff Stream/i }))
     await waitFor(() => {
       expect(screen.getByTestId('tabs')).toHaveAttribute('data-active-tab', 'diff')
     })
@@ -670,7 +678,7 @@ describe('GitEntryDetailPanel', () => {
         expect(renderedCount).toBe(largeDiffFiles.length)
       })
 
-      fireEvent.click(screen.getByRole('button', { name: /File Tree/i }))
+      fireEvent.click(screen.getByRole('tab', { name: /File Tree/i }))
       fireEvent.click(screen.getByRole('treeitem', { name: /src\/large-file-28\.ts/i }))
 
       await waitFor(() => {
@@ -792,7 +800,7 @@ describe('GitEntryDetailPanel', () => {
         value: scrollToMock,
       })
 
-      fireEvent.click(screen.getByRole('button', { name: /File Tree/i }))
+      fireEvent.click(screen.getByRole('tab', { name: /File Tree/i }))
       fireEvent.click(screen.getByRole('treeitem', { name: new RegExp(targetFile.displayPath) }))
 
       await waitFor(() => {
@@ -944,7 +952,7 @@ describe('GitEntryDetailPanel', () => {
         value: scrollToMock,
       })
 
-      fireEvent.click(screen.getByRole('button', { name: /File Tree/i }))
+      fireEvent.click(screen.getByRole('tab', { name: /File Tree/i }))
       await waitFor(() => {
         expect(screen.getByTestId('tabs')).toHaveAttribute('data-active-tab', 'files')
       })
@@ -969,7 +977,7 @@ describe('GitEntryDetailPanel', () => {
 
       scrollToMock.mockClear()
 
-      fireEvent.click(screen.getByRole('button', { name: /File Tree/i }))
+      fireEvent.click(screen.getByRole('tab', { name: /File Tree/i }))
       await waitFor(() => {
         expect(screen.getByTestId('tabs')).toHaveAttribute('data-active-tab', 'files')
       })

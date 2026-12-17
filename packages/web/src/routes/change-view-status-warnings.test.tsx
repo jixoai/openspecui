@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-16 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
  * 1. Verify the OpenSpec 1.14 Status top-level `warnings` reach the Change Detail direct
  *    status plane: the advisory summary row mounts the status region on its own — without
  *    any other direct-status condition — carrying the CLI count and attribution.
@@ -7,6 +7,7 @@
  *    command bar stays enabled while the advisory is visible.
  * 3. Verify the route-level expansion reveals the verbatim upstream warning strings with
  *    the CLI attribution heading on the same direct plane.
+ * 4. Keep the routed view's Tabs double aligned with shared tab roles.
  *
  * This file is deliberately separate from change-view.test.tsx: the status-warnings route
  * case owns its own fixture projection while the shared file rotates admitted CLI fixture
@@ -97,14 +98,21 @@ vi.mock('@/components/tabs', () => ({
     selectedTab?: string
   }) => (
     <div>
-      <nav>
+      <div role="tablist">
         {tabs.map((tab) => (
-          <button key={tab.id} type="button">
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={tab.id === (selectedTab ?? tabs[0]?.id)}
+          >
             {tab.label}
           </button>
         ))}
-      </nav>
-      <div>{tabs.find((tab) => tab.id === selectedTab)?.content ?? tabs[0]?.content}</div>
+      </div>
+      <div role="tabpanel">
+        {tabs.find((tab) => tab.id === selectedTab)?.content ?? tabs[0]?.content}
+      </div>
     </div>
   ),
 }))

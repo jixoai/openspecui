@@ -1,3 +1,10 @@
+/**
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
+ * 1. Prove routed carousel tab selection, scroll memory, and commit-detail continuity in jsdom.
+ * 2. Query shared tab triggers through their SDK tab role without changing route callbacks.
+ *
+ * Original request (2026-12-15): "批准" — adopt the approved UI SDK Tabs behavior slice.
+ */
 import { GitEntryDetailPanel } from '@/components/git/git-panel-detail'
 import { Tabs, type Tab } from '@/components/tabs'
 import type {
@@ -522,7 +529,7 @@ describe('useRoutedCarouselTabs', () => {
 
     render(<RoutedTabsScrollHarness />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
     await waitFor(() => {
       expect(runViewTransitionMock).toHaveBeenCalledTimes(1)
@@ -536,7 +543,7 @@ describe('useRoutedCarouselTabs', () => {
     try {
       viewport.scrollTop = 420
 
-      fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
       await waitFor(() => {
         const activePanel = screen
@@ -546,7 +553,7 @@ describe('useRoutedCarouselTabs', () => {
       })
 
       viewport.scrollTop = 300
-      fireEvent.click(screen.getByRole('button', { name: 'Diff' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Diff' }))
 
       await waitFor(() => {
         const activePanel = screen
@@ -612,7 +619,7 @@ describe('useRoutedCarouselTabs', () => {
     try {
       viewport.scrollTop = diffScrollSequence[0]
 
-      fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
       await waitFor(() => {
         expect(getActivePanel()?.dataset.tabPanel).toBe('files')
@@ -621,7 +628,7 @@ describe('useRoutedCarouselTabs', () => {
       viewport.scrollTop = fileScrollSequence[0]
 
       for (let iteration = 0; iteration < 10; iteration += 1) {
-        fireEvent.click(screen.getByRole('button', { name: 'Diff' }))
+        fireEvent.click(screen.getByRole('tab', { name: 'Diff' }))
 
         await waitFor(() => {
           expect(getActivePanel()?.dataset.tabPanel).toBe('diff')
@@ -631,7 +638,7 @@ describe('useRoutedCarouselTabs', () => {
         const nextDiffScrollTop = diffScrollSequence[(iteration + 1) % diffScrollSequence.length]
         viewport.scrollTop = nextDiffScrollTop
 
-        fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+        fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
         await waitFor(() => {
           expect(getActivePanel()?.dataset.tabPanel).toBe('files')
@@ -683,7 +690,7 @@ describe('useRoutedCarouselTabs', () => {
     try {
       viewport.scrollTop = 2480
 
-      fireEvent.click(screen.getByRole('button', { name: 'File Tree' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'File Tree' }))
 
       await waitFor(() => {
         expect(getActivePanel()?.dataset.tabPanel).toBe('files')
@@ -691,7 +698,7 @@ describe('useRoutedCarouselTabs', () => {
 
       viewport.scrollTop = 760
 
-      fireEvent.click(screen.getByRole('button', { name: 'Diff Stream' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Diff Stream' }))
 
       await waitFor(() => {
         expect(getActivePanel()?.dataset.tabPanel).toBe('diff')
@@ -714,18 +721,18 @@ describe('useRoutedCarouselTabs', () => {
     const { restore } = installInnerScrollTabLayoutMocks()
 
     try {
-      fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
       const firstScrollRoot = await screen.findByTestId('files-scroll-root')
       firstScrollRoot.scrollTop = 240
 
-      fireEvent.click(screen.getByRole('button', { name: 'Diff' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Diff' }))
 
       await waitFor(() => {
         expect(screen.queryByTestId('files-scroll-root')).toBeNull()
       })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
       await waitFor(() => {
         expect(screen.getByTestId('files-scroll-root').scrollTop).toBe(240)
@@ -761,18 +768,18 @@ describe('useRoutedCarouselTabs', () => {
     const { restore } = installInnerScrollTabLayoutMocks()
 
     try {
-      fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
       const firstScrollRoot = await screen.findByTestId('files-scroll-root')
       firstScrollRoot.scrollTop = 240
 
-      fireEvent.click(screen.getByRole('button', { name: 'Diff' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Diff' }))
 
       await waitFor(() => {
         expect(screen.queryByTestId('files-scroll-root')).toBeNull()
       })
 
-      fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
       resolveFirstTransition()
 

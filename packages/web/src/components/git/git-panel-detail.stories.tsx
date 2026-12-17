@@ -1,3 +1,10 @@
+/**
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
+ * 1. Render Git detail wide/narrow story fixtures with real scroll geometry.
+ * 2. Query shared tab triggers by their SDK tab role in narrow fixture interaction.
+ *
+ * Original request (2026-12-15): "批准" — adopt the approved UI SDK Tabs behavior slice.
+ */
 import type {
   DashboardGitEntry,
   GitEntryFilePatch,
@@ -355,7 +362,7 @@ export const NarrowTabsScrollSpy: Story = {
   render: () => renderReactStory(<GitDetailStory width={480} />),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const diffTab = await canvas.findByRole('button', { name: 'Diff Stream' })
+    const diffTab = await canvas.findByRole('tab', { name: 'Diff Stream' })
     const shell = requireStoryShell(diffTab)
 
     shell.scrollTo({
@@ -363,7 +370,7 @@ export const NarrowTabsScrollSpy: Story = {
       behavior: 'auto',
     })
 
-    await userEvent.click(await canvas.findByRole('button', { name: 'File Tree' }))
+    await userEvent.click(await canvas.findByRole('tab', { name: 'File Tree' }))
 
     await waitFor(() => {
       const tree = canvas.getByRole('tree')

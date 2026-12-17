@@ -1,12 +1,13 @@
 /**
- * Orthogonal intents (updated 2026-07-30 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
  * 1. Prove shared tab selection, indicator geometry, reorder, and content persistence.
- * 2. Prove tab-local actions and close controls are accessible siblings of the trigger.
+ * 2. Prove tab-local actions and close controls are independent controls outside the tablist and trigger.
  * 3. Prove slot styling and head-owned scroll affordances remain stable.
+ * 4. Prove SDK-backed tablist semantics and manual keyboard activation.
  *
  * Owner direction (2026-07-29): Workspace tabs expose an Open in browser icon button.
  */
-import { createEvent, fireEvent, render, within } from '@testing-library/react'
+import { createEvent, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { createRef, useEffect } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { Tabs, type Tab, type TabsHandle } from './tabs'
@@ -52,7 +53,7 @@ describe('Tabs double-click behavior', () => {
     const onTabBarDoubleClick = vi.fn()
     const { container } = render(<Tabs tabs={tabs} onTabBarDoubleClick={onTabBarDoubleClick} />)
 
-    fireEvent.doubleClick(within(container).getByRole('button', { name: 'A' }))
+    fireEvent.doubleClick(within(container).getByRole('tab', { name: 'A' }))
 
     expect(onTabBarDoubleClick).not.toHaveBeenCalled()
   })
@@ -76,6 +77,58 @@ describe('Tabs double-click behavior', () => {
     expect(trigger.tagName).toBe('BUTTON')
     expect(getByLabelText('Alpha badge').closest('[data-tabs-badge="true"]')).toBeTruthy()
     expect(container.querySelector('[data-tabs-badge="true"]')?.parentElement).toBe(trigger)
+  })
+
+  it('exposes SDK tablist semantics and manual roving focus without selecting', () => {
+    const onTabChange = vi.fn()
+    const { container } = render(
+      <Tabs
+        tabs={[
+          { id: 'a', label: 'Alpha', content: <div>Alpha content</div> },
+          { id: 'b', label: 'Beta', content: <div>Beta content</div> },
+          { id: 'c', label: 'Gamma', content: <div>Gamma content</div> },
+        ]}
+        selectedTab="a"
+        onTabChange={onTabChange}
+      />
+    )
+
+    const tabList = within(container).getByRole('tablist', { name: 'OpenSpecUI tabs' })
+    const tabA = within(tabList).getByRole('tab', { name: 'Alpha' })
+    const tabB = within(tabList).getByRole('tab', { name: 'Beta' })
+    const tabC = within(tabList).getByRole('tab', { name: 'Gamma' })
+
+    expect(tabA).toHaveAttribute('aria-selected', 'true')
+    expect(tabB).toHaveAttribute('aria-selected', 'false')
+    expect(tabC).toHaveAttribute('aria-selected', 'false')
+    expect(
+      within(tabList)
+        .getAllByRole('tab')
+        .filter((tab) => tab.tabIndex === 0)
+    ).toHaveLength(1)
+    expect(tabA).toHaveAttribute('tabindex', '0')
+    expect(tabB).toHaveAttribute('tabindex', '-1')
+    expect(tabA).toHaveAttribute('aria-controls')
+    expect(
+      container.querySelector(`[role="tabpanel"][aria-labelledby="${tabA.id}"]`)
+    ).not.toBeNull()
+
+    tabA.focus()
+    fireEvent.keyDown(tabA, { key: 'ArrowRight' })
+    expect(tabB).toHaveFocus()
+    expect(
+      within(tabList)
+        .getAllByRole('tab')
+        .filter((tab) => tab.tabIndex === 0)
+    ).toHaveLength(1)
+    expect(tabA).toHaveAttribute('tabindex', '0')
+    expect(onTabChange).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(tabB, { key: 'End' })
+    expect(tabC).toHaveFocus()
+    fireEvent.keyDown(tabC, { key: 'Home' })
+    expect(tabA).toHaveFocus()
+    expect(tabA).toHaveAttribute('aria-selected', 'true')
   })
 
   it('renders tab-local actions and close as sibling buttons without selecting the tab', () => {
@@ -104,10 +157,18 @@ describe('Tabs double-click behavior', () => {
       />
     )
 
-    const trigger = within(container).getByRole('button', { name: 'Alpha' })
+    const tabList = within(container).getByRole('tablist')
+    const trigger = within(container).getByRole('tab', { name: 'Alpha' })
     const open = within(container).getByRole('button', { name: 'Open Alpha' })
     const close = within(container).getByRole('button', { name: 'Close Alpha' })
-    expect(open.closest('[data-tab-item="true"]')).toContainElement(trigger)
+    expect(within(tabList).queryAllByRole('button')).toHaveLength(0)
+    expect(tabList.querySelectorAll('button')).toHaveLength(1)
+    expect(trigger.closest('[role="tablist"]')).toBe(tabList)
+    expect(open.closest('[data-tab-item="true"]')).toBeNull()
+    expect(open.closest('[role="tablist"]')).toBeNull()
+    expect(close.closest('[role="tablist"]')).toBeNull()
+    expect(open.closest('[role="tab"]')).toBeNull()
+    expect(close.closest('[role="tab"]')).toBeNull()
     expect(open.closest('button')).toBe(open)
 
     fireEvent.click(open)
@@ -156,7 +217,7 @@ describe('Tabs double-click behavior', () => {
     expect(container.firstElementChild?.getAttribute('data-tabs-strip-decoration')).toBe('off')
     expect(container.querySelector('[data-tabs-header-shell="true"]')).toBeNull()
 
-    const selected = within(container).getByRole('button', { name: 'A' })
+    const selected = within(container).getByRole('tab', { name: 'A' })
     expect(selected.className).toContain('bg-terminal-foreground/10')
     expect(selected.className).toContain('text-terminal-foreground')
     expect(selected.className).toContain('rounded-t-[8px]')
@@ -164,7 +225,7 @@ describe('Tabs double-click behavior', () => {
       '[transform:translateY(0)]'
     )
 
-    const unselected = within(container).getByRole('button', { name: 'B' })
+    const unselected = within(container).getByRole('tab', { name: 'B' })
     expect(unselected.className).toContain('bg-terminal')
     expect(unselected.className).toContain('text-terminal-foreground/72')
     expect(unselected.querySelector('[data-tabs-button-inner="true"]')?.className).toContain(
@@ -327,8 +388,8 @@ describe('Tabs double-click behavior', () => {
     const onTabOrderChange = vi.fn()
     const { container } = render(<Tabs tabs={tabs} onTabOrderChange={onTabOrderChange} />)
 
-    const tabA = within(container).getByRole('button', { name: 'A' })
-    const tabB = within(container).getByRole('button', { name: 'B' })
+    const tabA = within(container).getByRole('tab', { name: 'A' })
+    const tabB = within(container).getByRole('tab', { name: 'B' })
     const dataTransfer = createDataTransfer()
 
     Object.defineProperty(tabB, 'getBoundingClientRect', {
@@ -389,5 +450,114 @@ describe('Tabs double-click behavior', () => {
     )
 
     expect(mounts.mock.calls).toHaveLength(initialMountCount)
+  })
+
+  it('keeps controlled selection under the owner and updates uncontrolled selection', () => {
+    const controlledChange = vi.fn()
+    const controlled = render(<Tabs tabs={tabs} selectedTab="a" onTabChange={controlledChange} />)
+
+    fireEvent.click(within(controlled.container).getByRole('tab', { name: 'B' }))
+
+    expect(controlledChange).toHaveBeenCalledWith('b')
+    expect(within(controlled.container).getByRole('tab', { name: 'A' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+    controlled.rerender(<Tabs tabs={tabs} selectedTab="b" onTabChange={controlledChange} />)
+    const controlledTabB = within(controlled.container).getByRole('tab', { name: 'B' })
+    expect(controlledTabB).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(controlledTabB)
+    expect(controlledChange).toHaveBeenCalledTimes(2)
+    expect(controlledChange).toHaveBeenLastCalledWith('b')
+    controlled.unmount()
+
+    const uncontrolledChange = vi.fn()
+    const uncontrolled = render(<Tabs tabs={tabs} onTabChange={uncontrolledChange} />)
+    expect(within(uncontrolled.container).getByRole('tab', { name: 'A' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    )
+
+    const uncontrolledTabB = within(uncontrolled.container).getByRole('tab', { name: 'B' })
+    fireEvent.click(uncontrolledTabB)
+
+    expect(uncontrolledChange).toHaveBeenCalledWith('b')
+    expect(uncontrolledTabB).toHaveAttribute('aria-selected', 'true')
+    fireEvent.click(uncontrolledTabB)
+    expect(uncontrolledChange).toHaveBeenCalledTimes(2)
+    expect(uncontrolledChange).toHaveBeenLastCalledWith('b')
+  })
+
+  it('settles removed tabs deterministically for uncontrolled and controlled owners', async () => {
+    const threeTabs: Tab[] = [
+      { id: 'a', label: 'A', content: <div>A content</div> },
+      { id: 'b', label: 'B', content: <div>B content</div> },
+      { id: 'c', label: 'C', content: <div>C content</div> },
+    ]
+    const uncontrolledChange = vi.fn()
+    const uncontrolled = render(<Tabs tabs={threeTabs} onTabChange={uncontrolledChange} />)
+
+    fireEvent.click(within(uncontrolled.container).getByRole('tab', { name: 'B' }))
+    uncontrolled.rerender(
+      <Tabs tabs={[threeTabs[0], threeTabs[2]]} onTabChange={uncontrolledChange} />
+    )
+
+    await waitFor(() => {
+      expect(within(uncontrolled.container).getByRole('tab', { name: 'A' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+    })
+    expect(uncontrolledChange).toHaveBeenCalledTimes(1)
+    expect(uncontrolledChange).toHaveBeenLastCalledWith('b')
+    uncontrolled.unmount()
+
+    const controlledChange = vi.fn()
+    const controlled = render(
+      <Tabs tabs={threeTabs} selectedTab="b" onTabChange={controlledChange} />
+    )
+    controlled.rerender(
+      <Tabs tabs={[threeTabs[0], threeTabs[2]]} selectedTab="b" onTabChange={controlledChange} />
+    )
+
+    expect(controlledChange).not.toHaveBeenCalled()
+    expect(
+      controlled.container.querySelectorAll('[role="tab"][aria-selected="true"]')
+    ).toHaveLength(0)
+    expect(controlled.container.querySelector('[data-tab-panel-state="active"]')).toBeNull()
+  })
+
+  it('preserves persistent panels and unmounts opt-out panels while hidden', () => {
+    const mounts = vi.fn<(id: string) => void>()
+
+    function Probe(props: { id: string }) {
+      useEffect(() => {
+        mounts(props.id)
+      }, [props.id])
+
+      return <div>{props.id} probe</div>
+    }
+
+    const policyTabs: Tab[] = [
+      { id: 'a', label: 'A', content: <Probe id="a" /> },
+      { id: 'b', label: 'B', unmountOnHide: true, content: <Probe id="b" /> },
+    ]
+    const view = render(<Tabs tabs={policyTabs} selectedTab="a" />)
+
+    expect(view.getByText('a probe')).toBeTruthy()
+    expect(view.queryByText('b probe')).toBeNull()
+    expect(mounts).toHaveBeenCalledTimes(1)
+
+    view.rerender(<Tabs tabs={policyTabs} selectedTab="b" />)
+
+    expect(view.getByText('b probe')).toBeTruthy()
+    expect(view.getByText('a probe')).toBeTruthy()
+    expect(mounts).toHaveBeenCalledTimes(2)
+
+    view.rerender(<Tabs tabs={policyTabs} selectedTab="a" />)
+
+    expect(view.queryByText('b probe')).toBeNull()
+    expect(view.getByText('a probe')).toBeTruthy()
+    expect(mounts).toHaveBeenCalledTimes(2)
   })
 })

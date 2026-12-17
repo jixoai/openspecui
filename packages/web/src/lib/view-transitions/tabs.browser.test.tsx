@@ -1,3 +1,10 @@
+/**
+ * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
+ * 1. Prove routed carousel tabs preserve inner and viewport scroll across real Chromium switches.
+ * 2. Query shared tab triggers through their SDK tab role while preserving markerless scroll continuity.
+ *
+ * Original request (2026-12-15): "批准" — adopt the approved UI SDK Tabs behavior slice.
+ */
 import { GitEntryDetailPanel } from '@/components/git/git-panel-detail'
 import { Tabs, type Tab } from '@/components/tabs'
 import { isStaticMode, setStaticMode } from '@/lib/static-mode'
@@ -422,14 +429,14 @@ describe('useRoutedCarouselTabs browser', () => {
       </RoutedTabsTestRouter>
     )
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Files' }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'Files' }))
 
     const firstScrollRoot = await screen.findByTestId('files-scroll-root')
     firstScrollRoot.scrollTop = 240
     firstScrollRoot.dispatchEvent(new Event('scroll', { bubbles: true }))
     expect(firstScrollRoot.scrollTop).toBe(240)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Diff' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Diff' }))
 
     await waitFor(() => {
       expect(screen.queryByTestId('files-scroll-root')).toBeNull()
@@ -439,7 +446,7 @@ describe('useRoutedCarouselTabs browser', () => {
       window.setTimeout(resolve, 360)
     })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
     await waitFor(() => {
       expect(screen.getByTestId('files-scroll-root').scrollTop).toBe(240)
@@ -462,7 +469,7 @@ describe('useRoutedCarouselTabs browser', () => {
     viewport.scrollTop = diffScrollSequence[0]
     expect(viewport.scrollTop).toBe(diffScrollSequence[0])
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Files' }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'Files' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('files')
@@ -472,7 +479,7 @@ describe('useRoutedCarouselTabs browser', () => {
     expect(viewport.scrollTop).toBe(fileScrollSequence[0])
 
     for (let iteration = 0; iteration < 10; iteration += 1) {
-      fireEvent.click(screen.getByRole('button', { name: 'Diff' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Diff' }))
 
       await waitFor(() => {
         expect(getActivePanel()).toBe('diff')
@@ -484,7 +491,7 @@ describe('useRoutedCarouselTabs browser', () => {
         diffScrollSequence[(iteration + 1) % diffScrollSequence.length]
       )
 
-      fireEvent.click(screen.getByRole('button', { name: 'Files' }))
+      fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
 
       await waitFor(() => {
         expect(getActivePanel()).toBe('files')
@@ -512,7 +519,7 @@ describe('useRoutedCarouselTabs browser', () => {
     viewport.scrollTop = 1400
     expect(viewport.scrollTop).toBe(1400)
 
-    fireEvent.click(await screen.findByRole('button', { name: 'File Tree' }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'File Tree' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('files')
@@ -522,7 +529,7 @@ describe('useRoutedCarouselTabs browser', () => {
     viewport.scrollTop = 300
     expect(viewport.scrollTop).toBe(300)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Diff Stream' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Diff Stream' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('diff')
@@ -532,7 +539,7 @@ describe('useRoutedCarouselTabs browser', () => {
     viewport.scrollTop = 1700
     expect(viewport.scrollTop).toBe(1700)
 
-    fireEvent.click(screen.getByRole('button', { name: 'File Tree' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'File Tree' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('files')
@@ -558,7 +565,7 @@ describe('useRoutedCarouselTabs browser', () => {
     viewport.scrollTop = 300
     expect(viewport.scrollTop).toBe(300)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Diff Stream' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Diff Stream' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('diff')
@@ -568,7 +575,7 @@ describe('useRoutedCarouselTabs browser', () => {
     viewport.scrollTop = 1200
     expect(viewport.scrollTop).toBe(1200)
 
-    fireEvent.click(screen.getByRole('button', { name: 'File Tree' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'File Tree' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('files')
@@ -604,6 +611,21 @@ describe('useRoutedCarouselTabs browser', () => {
       expect(viewport.scrollTop).toBeGreaterThan(400)
     })
 
+    // The reveal command settles over a few animation frames; wait for a
+    // stable scroll position before simulating an independent user scroll.
+    let lastObservedScrollTop = viewport.scrollTop
+    let stableSince = performance.now()
+    await waitFor(
+      () => {
+        if (viewport.scrollTop !== lastObservedScrollTop) {
+          lastObservedScrollTop = viewport.scrollTop
+          stableSince = performance.now()
+        }
+        expect(performance.now() - stableSince).toBeGreaterThanOrEqual(100)
+      },
+      { interval: 20, timeout: 2_000 }
+    )
+
     const revealedScrollTop = viewport.scrollTop
     const nextScrollTop = revealedScrollTop + 180
     viewport.scrollTop = nextScrollTop
@@ -634,7 +656,7 @@ describe('useRoutedCarouselTabs browser', () => {
     viewport.scrollTop = 880
     expect(viewport.scrollTop).toBe(880)
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Files' }))
+    fireEvent.click(await screen.findByRole('tab', { name: 'Files' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('files')
@@ -644,7 +666,7 @@ describe('useRoutedCarouselTabs browser', () => {
     viewport.scrollTop = 260
     expect(viewport.scrollTop).toBe(260)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Diff' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Diff' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('diff')
@@ -697,7 +719,7 @@ describe('useRoutedCarouselTabs browser', () => {
       expect(viewport.scrollTop).toBeGreaterThan(400)
     })
 
-    fireEvent.click(screen.getByRole('button', { name: 'File Tree' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'File Tree' }))
 
     await waitFor(() => {
       expect(getActivePanel()).toBe('files')
