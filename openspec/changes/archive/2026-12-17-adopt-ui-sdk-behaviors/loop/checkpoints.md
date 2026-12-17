@@ -14,9 +14,9 @@
 
 - [x] 3.1 The approved implementation changes published Web behavior and dependencies, so worker added `.changeset/adopt-ui-sdk-tabs.md`.
 - [x] 3.2 After focused review passes, required applicable local checks pass; Web/SSG changes rebuild SSG and run the real CLI export path. Final browser walkthrough remains Owner-owned.
-- [ ] 3.3 PR required checks pass; no PR is opened/updated before required local checks pass.
+- [x] 3.3 PR #345 required checks passed (Changeset Gate, CI Scope, Fast Gate, Windows Portability Gate, Browser Gate and both shards) on `9b4bc35f`; no PR was opened/updated before required local checks passed.
 
 ## 4. Merge Readiness
 
-- [ ] 4.1 OpenSpec archive flow is completed only after implementation and delivery evidence are complete.
-- [ ] 4.2 PR merge is approved under the repository's branch-protection and maintainer policy.
+- [x] 4.1 OpenSpec archive flow completed after implementation and delivery evidence settled (archived `2026-12-17-adopt-ui-sdk-behaviors`; `validate --specs` green).
+- [x] 4.2 PR #345 merged under branch protection at `2026-12-17T06:24:23Z` as `e1a2eef6`; `references/openspec` gitlink stayed at `28818247` (v2.4.1).
