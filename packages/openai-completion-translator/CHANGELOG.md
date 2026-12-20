@@ -1,5 +1,11 @@
 # @openspecui/openai-completion-translator
 
+## 24.0.2
+
+### Patch Changes
+
+- @openspecui/core@24.0.2
+
 ## 24.0.1
 
 ### Patch Changes
