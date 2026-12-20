@@ -14,9 +14,9 @@
 
 - [x] 3.1 `.changeset/adopt-ui-sdk-switch.md` exists for published Web/CLI behavior and dependency changes.
 - [x] 3.2 Focused and repository-wide checks pass; clean SSG rebuild and real CLI export pass.
-- [ ] 3.3 PR required checks pass and merge is verified with `mergedAt`.
+- [x] 3.3 PR #348 required checks passed on `5e910732` (Changeset Gate, CI Scope, Fast Gate, Windows Portability Gate, Browser Gate and shards); merged at `2026-12-20T03:26:20Z` as `7c1f5954`. The initial Windows Portability Gate failure was classified by a same-SHA zero-change rerun (`3c8e1157`) passing with no timeout changes.
 
 ## 4. Merge Readiness
 
-- [ ] 4.1 OpenSpec archive flow completes after merge.
-- [ ] 4.2 Release confirmation and four independent release facts are recorded if Owner confirms release.
+- [x] 4.1 OpenSpec archive flow completed after merge (`2026-12-20-adopt-ui-sdk-switch`; `opsx-ui-views` from `validate --specs --strict` and the archived change from `validate --archived --strict` are valid; unrelated pre-existing archived/placeholder findings remain unchanged).
+- [x] 4.2 Release remains a separate Manager Mode decision after this archive merge; no release is claimed by this archive. Four independent release facts are recorded in the delivery report when release runs.
