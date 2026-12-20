@@ -40,7 +40,7 @@ Current owners to evaluate, not blanket-replace:
 
 - `@base-ui/react`: Accordion, Guide Popover, Select, Store-id Combobox, and Tooltip.
 - Installed stable `@base-ui/react@1.3.0` also supplies Menu and ContextMenu and is a required comparator against a beta dependency.
-- OpenSpecUI: shared SDK-backed Tabs and Switch, plus custom ContextMenu and a controlled native HTML Dialog.
+- OpenSpecUI: shared SDK-backed Tabs, Switch, and ButtonGroup, plus custom ContextMenu and a controlled native HTML Dialog.
 - Domain-owned state machines: navigation controller, Config Guide reducer, realtime projection, Server/CLI, mutation, and terminal/Workspace session lifecycles.
 
 ## First slice: shared Tabs (admitted, implemented, released)
@@ -61,6 +61,16 @@ Compatibility fixture (isolated React 19.2.0 + jsdom 25.0.1, exact beta.26 tarba
 
 Explicit behavior change from the old wrapper: Space/click/label toggle; **Enter submits the enclosing form and never toggles** (SDK switch contract; WAI-ARIA switches use Space for toggling); unchecked named switches submit nothing (native checkbox rather than hidden empty-string input); `aria-required` appears; `aria-disabled` appears on disabled root. No production call site currently supplies `name`.
 
+## Third slice: shared ButtonGroup (implemented on beta.26)
+
+`packages/web/src/components/button-group.tsx` is the shared single-select segmented button control with **12 production call sites across 8 files** (Settings, Settings static, Environment Global Config, Folder Editor Viewer, Schema detail, Spawn command config, Translation settings, and OPSX Propose). Before adoption it rendered ordinary buttons in an unlabelled generic `<div>` with `aria-pressed` but no `group` role/name and no roving keyboard model. The archived 2026-05-08 OPSX invocation contract already expects `aria-pressed` on these controls.
+
+The stable beta.26 `@ui-sdk/react/toggle` `ToggleGroup` + `Toggle` pair delegates controlled single-select state, `role="group"`, one roving tab stop, Arrow/Home/End focus, Space/Enter press, and group disabled membership while keeping native `<button type="button" aria-pressed>` options. The wrapper maps caller `value` to `[value]` with `deselectable={false}`, invokes `onChange` only for a defined value different from the current `value` (SDK suppresses active/disabled clicks before the callback and the wrapper repeats the guard), and requires `ariaLabel` for the group. All 12 call sites pass meaningful names. It does **not** import SDK `web.css`/`layer.css`.
+
+Compatibility fixture (isolated exact beta.26 packages with React 19.2.0 + jsdom 25.0.1 and the repository Base UI 1.3.0 Tooltip wrapper): Tooltip-wrapped `Toggle` children compose; focus opened the enabled Tooltip and a `delay={0}` mouseEnter on the disabled-trigger wrapper opened its Tooltip in jsdom; the group exposes its name; enabled options keep `aria-pressed`; disabled options render `aria-disabled="true"`/`data-disabled` without native `disabled` and ignore clicks; `deselectable={false}` suppresses active/disabled click callbacks; arrow keys move focus without invoking callbacks. Disabled-option arrow reachability, native Space/Enter activation, and default-delay Tooltip hover are proven by the Chromium fixture.
+
+Explicit behavior changes: `ariaLabel` is now a required `ButtonGroup` prop; the root is `role="group"`; the options form one roving Tab stop instead of each option being separately tabbable; arrows/Home/End move focus without changing selection; active-item re-click no longer invokes `onChange` with the same value; group-disabled options use `aria-disabled` + `data-disabled` (instead of native `disabled`), remain arrow-focusable, and ignore presses while keeping explicit disabled opacity/cursor classes (replacing the former native `disabled:` visual variants). `SegmentedControl` remains deferred because its beta.26 React declarations are `@experimental` and its radio-group semantics would replace the established `aria-pressed` contract.
+
 ## ContextMenu: no-go for beta.25 and beta.26
 
 The shared ContextMenu has production instances in File Explorer, Terminal, and Config Schema detail (6 call sites / 3 files). It supports point/element anchors, host and wrapper-boundary props, placement/clamping, outside dismissal, and callback dispatch, but lacks menu roles, roving focus, arrow/Home/End/typeahead, and explicit focus-return tests.
@@ -74,6 +84,8 @@ Stable Base UI 1.3.0's ordinary Menu supports `collisionBoundary` and `modal={fa
 - Dialog: 21 production calls / 16 files (including 4 App files) on a controlled native `<dialog>` owner with `showModal`/`close`, `onDismissRequest`, `.openspec-dialog` styling, View Transition shell rules, and Select's `closest('dialog')` portal ownership. SDK Dialog is a top-layer custom popup, not native `<dialog>`; migration would violate existing native-dialog hosting and break coupled styling/portal behavior for little gain. Deferred/no-go for now.
 - Popover: Base UI Popover is used in Config Guide presentation only (one owner) alongside the custom SVG spotlight mask and Guide reducer. SDK Popover offers anchoring/focus/dismissal/controller but replacing the stable Guide surface has high regression risk and no dependency reduction (Base UI remains for Select/Combobox/Accordion). Deferred.
 - Tooltip: Base UI Tooltip wrapper has 41 production calls / 19 files and covers disabled-trigger wrapping and focus/hover display. SDK Tooltip adds label/description resolution, touch toggle, shortcut, and controller, but there is no concrete current failure; full replacement is deferred.
+- SegmentedControl: beta.26 React declarations mark `SegmentedControl`, `SegmentedControlItem`, and `SegmentedControlIndicator` as `@experimental`; adopting them for ButtonGroup would switch the established `aria-pressed` buttons to `radiogroup`/`radio` with arrow-selects and hidden native radios. Deferred until stabilized and explicitly product-accepted.
+- Slider / RadioGroup / Checkbox (2026-12-20 candidates): `SoundInlineVolumeControl` has one consumer and a real keyboard gap that stable SDK Slider could address; `TerminalCwdTargetControl` hand-rolls `radiogroup`/`radio` across three Terminal usages; Config Agents hand-rolls one `checkbox`-role button. They remain smaller-scope follow-up candidates, not this slice.
 - GitFileTree has custom keyboard navigation and direct tests for tree roles/focus, so its current owner is stronger than the Tabs gap.
 - The Website's mobile navigation disclosure has open/close, Escape, breakpoint reset, and focus-return behavior, but current public Svelte docs do not establish closed-state hidden/inert behavior or ARIA/focus details. It remains secondary research, not an approved pilot.
 
@@ -95,6 +107,7 @@ Stable Base UI 1.3.0's ordinary Menu supports `collisionBoundary` and `modal={fa
 - [SDK testing helpers](https://ui-sdk.dev/docs/core/testing.md)
 - [React Tabs API](https://ui-sdk.dev/docs/react/components/tabs)
 - [React Switch API](https://ui-sdk.dev/docs/react/components/switch)
+- [React Toggle API](https://ui-sdk.dev/docs/react/components/toggle)
 - [React Menu API](https://ui-sdk.dev/docs/react/components/menu.md)
 - [React Dialog API](https://ui-sdk.dev/docs/react/components/dialog)
 - [React Popover API](https://ui-sdk.dev/docs/react/components/popover)

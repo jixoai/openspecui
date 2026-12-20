@@ -1,3 +1,11 @@
+/**
+ * Orthogonal intents (updated 2026-12-20 Asia/Shanghai):
+ * 1. Own the spawn command builder dialog fields, validation, and rendered command preview.
+ * 2. Keep the builder-kind selector on the shared SDK-backed ButtonGroup with an accessible group name.
+ *
+ * Original request (2026-07-16): Terminal spawn command configuration remains user-owned.
+ * Original request: "展开一项长期工作，将我们的底层，接入 vercel 的 ui-sdk（它支持 React、Vue、Svelte，不用担心），必要的情况下可以优化样式，它们主要提供更加健壮的组件、状态机"
+ */
 import { ButtonGroup, type ButtonGroupOption } from '@/components/button-group'
 import { Dialog } from '@/components/dialog'
 import { Select, type SelectOption } from '@/components/select'
@@ -725,6 +733,7 @@ export function SpawnCommandConfigDialog({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-sm font-medium">Builder</h3>
             <ButtonGroup<TerminalCommandBuilder['kind']>
+              ariaLabel="Command builder"
               value={builderKind}
               onChange={setBuilderKind}
               options={BUILDER_KIND_OPTIONS}
