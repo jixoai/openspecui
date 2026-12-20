@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-20 Asia/Shanghai):
  * 1. Present backend, CLI execution, terminal, notification, and appearance settings.
  * 2. Compose OpenSpec diagnostics with the read-only Agent Integrations summary owned by Config.
  * 3. Bind network-triggered settings actions to visible loading and failure state.
@@ -7,6 +7,7 @@
  * 5. Preserve first-frame and dirty Terminal drafts through field-value Config synchronization.
  * 6. Present the admitted CLI series as the install/update target instead of an out-of-range
  *    registry latest (issue #258).
+ * 7. Keep Theme, Agent invocation, Terminal theme, and cursor style groups on the shared SDK-backed ButtonGroup with accessible group names.
  *
  * Original request (2026-07-14): "openspec 1.6.0 已经放出，我们需要开始进行适配。"
  * Original request (2026-08-28, issue #258): "No available OpenSpec CLI runner." — Settings must
@@ -718,6 +719,7 @@ export function Settings() {
             <div className="border-border rounded-lg border p-4">
               <label className="mb-3 block text-sm font-medium">Theme</label>
               <ButtonGroup<Theme>
+                ariaLabel="Theme"
                 value={theme}
                 onChange={(nextTheme) => {
                   setTheme(nextTheme)
@@ -769,6 +771,7 @@ export function Settings() {
                 <div className="border-border rounded-lg border p-4">
                   <label className="mb-3 block text-sm font-medium">Agent invocation mode</label>
                   <ButtonGroup<OpsxAgentInvocationMode>
+                    ariaLabel="Agent invocation mode"
                     value={savedOpsxAgentInvocationMode}
                     onChange={(mode) => saveOpsxConfigMutation.mutate(mode)}
                     options={opsxAgentInvocationModeOptions}
@@ -796,6 +799,7 @@ export function Settings() {
                     <label className="mb-2 block text-sm font-medium">Use Theme</label>
                     <div className="flex flex-wrap gap-2">
                       <ButtonGroup<TerminalThemeMode>
+                        ariaLabel="Terminal theme mode"
                         value={termUseTheme}
                         onChange={(nextMode) => {
                           setTermUseTheme(nextMode)
@@ -940,6 +944,7 @@ export function Settings() {
                   <div>
                     <label className="mb-2 block text-sm font-medium">Cursor Style</label>
                     <ButtonGroup<TerminalCursorStyle>
+                      ariaLabel="Cursor Style"
                       value={termCursorStyle}
                       onChange={(style) => {
                         setTermCursorStyle(style)

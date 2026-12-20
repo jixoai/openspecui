@@ -1,10 +1,11 @@
 /**
- * Orthogonal intents (updated 2026-07-27 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-20 Asia/Shanghai):
  * 1. Compose or generate the Quick Propose invocation payload.
  * 2. Persist invocation mode and dispatch to an existing or new terminal.
  * 3. Lock payload preparation and dispatch until Root Context is ready.
  * 4. Preserve and verify the Server-owned planning-root target before dispatch.
  * 5. Keep the Prepare command label stable while visual activity reports pending work.
+ * 6. Keep Agent invocation mode on the shared SDK-backed ButtonGroup with an accessible group name.
  *
  * Original request (2026-07-15): "Root-dependent actions remain locked until root selection succeeds."
  * Original request (2026-07-27): "统一修复所有类似的问题（我们也没不多，各个页面都检查一下）。"
@@ -182,6 +183,7 @@ export function OpsxProposeRoute() {
           Enter your idea, then send it to the selected terminal.
         </p>
         <ButtonGroup<OpsxAgentInvocationMode>
+          ariaLabel="Agent invocation mode"
           value={mode}
           onChange={handleModeChange}
           options={OPSX_AGENT_INVOCATION_MODE_OPTIONS}

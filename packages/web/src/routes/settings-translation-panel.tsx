@@ -1,10 +1,11 @@
 /**
- * Orthogonal intents (updated 2026-07-28 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-20 Asia/Shanghai):
  * 1. Own document-translation preferences and engine selection.
  * 2. Project browser, remote, and local translation-engine availability.
  * 3. Manage readonly local-model discovery plus download, deletion, and objective progress evidence.
  * 4. Run translation smoke tests and preserve their raw result/error lifecycle.
  * 5. Keep routine preference saves visual while retaining explicit engine/download progress.
+ * 6. Keep translation display mode on the shared SDK-backed ButtonGroup with an accessible group name.
  *
  * Original request (2026-07-27): "统一修复所有类似的问题（我们也没不多，各个页面都检查一下）。"
  * Original request (2026-07-28): "数据已经是旧的，即将会发生更新。"
@@ -1795,6 +1796,7 @@ export function SettingsTranslationPanel({ index }: { index: number }) {
             <div>
               <label className="mb-2 block text-sm font-medium">Display Mode</label>
               <ButtonGroup<DocumentTranslationDisplayMode>
+                ariaLabel="Translation display mode"
                 value={translationDisplayMode}
                 onChange={(displayMode) => {
                   setTranslationDisplayMode(displayMode)

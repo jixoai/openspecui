@@ -1,9 +1,10 @@
 /**
- * Orthogonal intents (updated 2026-08-01 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-20 Asia/Shanghai):
  * 1. Project CLI-owned environment-global config, data-scope provenance, and raw evidence.
  * 2. Own the JSON draft and preserve unknown fields through the typed global-config write.
  * 3. Give machine `defaultStore` and feature flags the structured Environment surface.
  * 4. State static unavailability without synthesizing runtime-environment facts.
+ * 5. Keep the Environment global view selector on the shared SDK-backed ButtonGroup with an accessible group name.
  *
  * Original request (2026-07-15): "Config ownership separates launch-project binding, active-root config, and environment-global config."
  * Original request (2026-07-18): "Environment Global profile/drift must remain reactive and Update must use the Root action gate."
@@ -287,6 +288,7 @@ export function EnvironmentGlobalConfigSection({ isStatic }: { isStatic: boolean
       </div>
 
       <ButtonGroup<GlobalConfigTab>
+        ariaLabel="Environment global view"
         value={globalConfigTab}
         onChange={setGlobalConfigTab}
         options={tabOptions}

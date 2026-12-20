@@ -1,8 +1,9 @@
 /**
- * Orthogonal intents (updated 2026-08-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-20 Asia/Shanghai):
  * 1. Own one route-selected Schema's inspection, creation, file editing, and deletion workflows.
  * 2. Preserve source-specific read-only behavior behind current Root and Config Bundle authority.
  * 3. Represent independent Schema catalog and selected-file projections without false empty conclusions.
+ * 4. Keep Schema view and create mode selectors on the shared SDK-backed ButtonGroup with accessible group names.
  *
  * Original request (2026-07-15): "sync、update 的完整交付链。"
  * Original request (2026-07-15): "Config ownership separates launch-project binding, active-root config, and environment-global config."
@@ -768,6 +769,7 @@ export function ConfigSchemaWorkspace({
       <div className="space-y-4 pr-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <ButtonGroup<SchemaMode>
+            ariaLabel="Schema view mode"
             value={schemaMode}
             onChange={handleSchemaModeChange}
             options={[
@@ -1314,6 +1316,7 @@ export function ConfigSchemaWorkspace({
             <div className="space-y-2">
               <div className="text-xs font-medium">Create mode</div>
               <ButtonGroup<SchemaCreateMode>
+                ariaLabel="Create mode"
                 value={newSchemaMode}
                 onChange={setNewSchemaMode}
                 options={[
