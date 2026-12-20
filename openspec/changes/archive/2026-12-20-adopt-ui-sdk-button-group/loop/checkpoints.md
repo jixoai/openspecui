@@ -14,9 +14,9 @@
 
 - [x] 3.1 `.changeset/adopt-ui-sdk-button-group.md` exists for the published Web/CLI behavior change.
 - [x] 3.2 Focused and repository-wide checks pass; clean SSG rebuild and real CLI export pass. (Web/App unit, repository typecheck, root browser CI, format/lint, clean SSG rebuild, real CLI export, mandatory static suites, SettingsStatic render test, OpenSpec validate, and header audit recorded in `loop/implementation.md`.)
-- [ ] 3.3 PR checks pass and merge evidence is recorded separately.
+- [x] 3.3 PR #351 required checks passed (Changeset Gate, CI Scope, Fast Gate 5m27s, Windows Portability Gate 17m38s, Browser Gate, Browser Gate Web 2m19s) and merged at `2026-12-20T04:41:38Z` as `3150f866`.
 
 ## 4. Merge Readiness
 
-- [ ] 4.1 OpenSpec archive flow completed after merge; archived change and specs validate.
-- [ ] 4.2 Release remains a separate Manager Mode decision after this archive merge; no release is claimed by this archive.
+- [x] 4.1 OpenSpec archive flow completed after merge (`2026-12-20-adopt-ui-sdk-button-group`; `opsx-ui-views` from `validate --specs --strict` and the archived change from `validate --archived --strict` are valid; unrelated pre-existing archived/placeholder findings remain unchanged).
+- [x] 4.2 Release remains a separate Manager Mode decision after this archive merge; no release is claimed by this archive. Four independent release facts are recorded in the delivery report when release runs.
