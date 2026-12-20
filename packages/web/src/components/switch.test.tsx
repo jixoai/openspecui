@@ -81,11 +81,47 @@ describe('Switch', () => {
 
     const trigger = screen.getByRole('switch', { name: 'Enable option' })
 
+    expect(trigger).toHaveAttribute('type', 'button')
     expect(trigger.className).toContain('h-6')
     expect(trigger.className).toContain('w-11')
     expect(trigger.className).toContain('rounded-full')
     expect(trigger.className).toContain('border')
     expect(trigger.firstElementChild?.className).toContain('translate-x-0')
+    expect(trigger.firstElementChild).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('emits one next value per activation and keeps controlled state unchanged without a parent update', () => {
+    const onCheckedChange = vi.fn()
+    const view = render(
+      <>
+        <label htmlFor="external-switch">External label</label>
+        <Switch
+          id="external-switch"
+          checked={false}
+          onCheckedChange={onCheckedChange}
+          ariaLabel="External switch"
+        />
+      </>
+    )
+
+    const trigger = screen.getByRole('switch', { name: 'External switch' })
+    const input = view.container.querySelector<HTMLInputElement>('input[type="checkbox"]')
+    if (!input) throw new Error('Expected a native checkbox input for the switch')
+
+    expect(trigger).toHaveAttribute('type', 'button')
+    fireEvent.click(screen.getByText('External label'))
+
+    expect(onCheckedChange).toHaveBeenCalledTimes(1)
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+    expect(trigger).toHaveAttribute('aria-checked', 'false')
+    expect(input.checked).toBe(false)
+
+    fireEvent.click(trigger)
+
+    expect(onCheckedChange).toHaveBeenCalledTimes(2)
+    expect(onCheckedChange).toHaveBeenLastCalledWith(true)
+    expect(trigger).toHaveAttribute('aria-checked', 'false')
+    expect(input.checked).toBe(false)
   })
 
   it('participates in a native form with required validation and checked-only submission', () => {

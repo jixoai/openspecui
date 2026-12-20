@@ -52,7 +52,7 @@ export function Switch({
       disabled={disabled}
       readOnly={readOnly}
       aria-label={ariaLabel}
-      onCheckedChange={onCheckedChange}
+      onCheckedChange={(next) => onCheckedChange(next)}
       onBlur={onBlur}
       onFocus={onFocus}
       className={cn(

@@ -59,7 +59,7 @@ The exact `@ui-sdk/react@0.1.0-beta.26` Switch exports a root `<button type="but
 
 Compatibility fixture (isolated React 19.2.0 + jsdom 25.0.1, exact beta.26 tarballs, before workspace pin): root button/id/aria/classes and thumb class preserved; hidden native checkbox with required validation; checked-only FormData; controlled click, wrapping-label activation, focus/blur callbacks, readOnly, and disabled guards all passed. The implementation maps existing props onto the SDK primitive while preserving the shared classes, controlled `checked` ownership, callbacks, and consumer layouts. It does **not** import SDK `web.css`/`layer.css`.
 
-Explicit behavior change from the old wrapper: Space/click/label toggle; **Enter submits the enclosing form and never toggles** (SDK/WAI switch contract); unchecked named switches submit nothing (native checkbox rather than hidden empty-string input); `aria-required` appears; `aria-disabled` appears on disabled root. No production call site currently supplies `name`.
+Explicit behavior change from the old wrapper: Space/click/label toggle; **Enter submits the enclosing form and never toggles** (SDK switch contract; WAI-ARIA switches use Space for toggling); unchecked named switches submit nothing (native checkbox rather than hidden empty-string input); `aria-required` appears; `aria-disabled` appears on disabled root. No production call site currently supplies `name`.
 
 ## ContextMenu: no-go for beta.25 and beta.26
 

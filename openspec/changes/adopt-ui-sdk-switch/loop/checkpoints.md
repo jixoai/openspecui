@@ -8,12 +8,12 @@
 
 - [x] 2.1 Worktree `feat/adopt-ui-sdk-switch` and exact beta.26 SDK pin rotation were recorded; isolated fixture passed 7/7.
 - [x] 2.2 Red tests were captured against baseline (native checkbox/required + aria-disabled failures); SDK-backed Switch implementation and unit/browser fixtures landed.
-- [ ] 2.3 Required local gates, SSG/CLI export, and independent focused review pass; then PR/CI/merge/archive evidence is recorded.
+- [x] 2.3 Required local gates, SSG/CLI export, and independent focused review pass (review returned no blocking findings; non-blocking test/doc suggestions addressed). PR/CI/merge/archive evidence is recorded separately.
 
 ## 3. PR and Release Gates
 
-- [ ] 3.1 `.changeset/adopt-ui-sdk-switch.md` exists for published Web/CLI behavior and dependency changes.
-- [ ] 3.2 Focused and repository-wide checks pass; SSG rebuild and real CLI export pass.
+- [x] 3.1 `.changeset/adopt-ui-sdk-switch.md` exists for published Web/CLI behavior and dependency changes.
+- [x] 3.2 Focused and repository-wide checks pass; clean SSG rebuild and real CLI export pass.
 - [ ] 3.3 PR required checks pass and merge is verified with `mergedAt`.
 
 ## 4. Merge Readiness

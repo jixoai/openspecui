@@ -19,10 +19,12 @@ function BrowserSwitchHarness({
   required = false,
   name,
   onSubmit,
+  onChange,
 }: {
   required?: boolean
   name?: string
   onSubmit?: () => void
+  onChange?: (checked: boolean) => void
 }) {
   const [checked, setChecked] = useState(false)
 
@@ -40,7 +42,10 @@ function BrowserSwitchHarness({
           name={name}
           required={required}
           checked={checked}
-          onCheckedChange={setChecked}
+          onCheckedChange={(next) => {
+            onChange?.(next)
+            setChecked(next)
+          }}
           ariaLabel="Enable updates"
         />
       </label>
@@ -54,16 +59,20 @@ afterEach(() => {
 })
 
 describe('Switch browser boundary', () => {
-  it('toggles with native Space and syncs the hidden checkbox', async () => {
-    const view = render(<BrowserSwitchHarness name="updates" />)
+  it('toggles once with native Space, emits one callback, and syncs the hidden checkbox', async () => {
+    const onChange = vi.fn()
+    const view = render(<BrowserSwitchHarness name="updates" onChange={onChange} />)
     const trigger = view.getByRole('switch', { name: 'Enable updates' })
     const input = view.container.querySelector('input[type="checkbox"]')
     if (!input) throw new Error('Expected a native checkbox input for the switch')
 
+    expect(trigger).toHaveAttribute('type', 'button')
     trigger.focus()
     await userEvent.keyboard('{Space}')
 
     await waitFor(() => {
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenCalledWith(true)
       expect(trigger).toHaveAttribute('aria-checked', 'true')
       expect(view.getByTestId('switch-state')).toHaveTextContent('true')
       expect(input).toBeChecked()
@@ -75,7 +84,10 @@ describe('Switch browser boundary', () => {
 
   it('blocks required form validity until the switch is on, toggles once by label, and lets Enter submit without toggling', async () => {
     const onSubmit = vi.fn()
-    const view = render(<BrowserSwitchHarness required name="updates" onSubmit={onSubmit} />)
+    const onChange = vi.fn()
+    const view = render(
+      <BrowserSwitchHarness required name="updates" onSubmit={onSubmit} onChange={onChange} />
+    )
     const trigger = view.getByRole('switch', { name: 'Enable updates' })
     const form = view.getByTestId('switch-form') as HTMLFormElement
 
@@ -85,6 +97,8 @@ describe('Switch browser boundary', () => {
     view.getByTestId('switch-label').click()
 
     await waitFor(() => {
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenCalledWith(true)
       expect(trigger).toHaveAttribute('aria-checked', 'true')
       expect(form.checkValidity()).toBe(true)
       expect(new FormData(form).get('updates')).toBe('on')
@@ -95,6 +109,7 @@ describe('Switch browser boundary', () => {
 
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenCalledTimes(1)
       expect(trigger).toHaveAttribute('aria-checked', 'true')
       expect(new FormData(form).get('updates')).toBe('on')
     })
@@ -102,6 +117,8 @@ describe('Switch browser boundary', () => {
     await userEvent.keyboard('{Space}')
 
     await waitFor(() => {
+      expect(onChange).toHaveBeenCalledTimes(2)
+      expect(onChange).toHaveBeenLastCalledWith(false)
       expect(trigger).toHaveAttribute('aria-checked', 'false')
       expect(form.checkValidity()).toBe(false)
       expect(new FormData(form).get('updates')).toBeNull()
