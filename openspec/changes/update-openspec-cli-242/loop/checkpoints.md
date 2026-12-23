@@ -42,9 +42,9 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 - [x] Round-A dual-channel findings folded; Round-B explicit approval recorded: Codex channel APPROVE, score
       9/10 at `90859d55` (Round-A 6/10 -> Round-B v2 8/10 -> Round-B v3 9/10); research channel findings folded
       and re-verified at `90859d55`.
-- [ ] Round-C implementation review: Codex Round-C NEEDS_CHANGES 8/10 on HEAD `6f58a07a` (4 P1: remaining
-      live 1.15/2.3 comments; audit count/classification mismatch; Explore fixture missing win32 copy branch;
-      audit scope omitted production/test surfaces; plus 4 P2). Folding in progress; approval pending.
+- [x] Round-C implementation review: Codex v1 NEEDS_CHANGES 8/10 at `6f58a07a` (4 P1 + 4 P2), v2
+      NEEDS_CHANGES 8/10 at `7289ba31`, v3 NEEDS_CHANGES 9/10 at `69c8de77`, v4 APPROVE 10/10 at
+      `4d560a15`; all findings folded across `824710c8`, `7289ba31`, `69c8de77`, `4d560a15`.
 
 ## CP4 — Delivery and release
 

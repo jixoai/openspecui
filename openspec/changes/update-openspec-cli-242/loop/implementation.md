@@ -148,4 +148,6 @@ Workflow Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements)
   `69c8de77` NEEDS_CHANGES 9/10: P1 stale audit counts (94 total / 35 reports / 59 remaining =
   51 code-only + 8 root docs) and P1 changed `packages/server/src/router.ts` lacking a
   timestamped 2026-12-23 header entry; P2 report wording ("one production output value" vs two).
-  Folded in the Round-C v4 commit; awaiting final approval.
+  Folded in the Round-C v4 commit `4d560a15`; v4 at `4d560a15` APPROVE 10/10 (audit counts
+  reproducible, router header law, report wording, strict validation 1 passed / 0 failed; no
+  actionable P0/P1/P2).
