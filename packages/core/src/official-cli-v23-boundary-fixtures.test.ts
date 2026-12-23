@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-13 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove the just-retired boundary line's executable identity: the retained
  *    `openspec-cli-2` alias prints exactly 2.3.0, the line the v24 gate revoked.
  * 2. Prove the production v24 gate classifies 2.3.0 as `unsupported`, so the single-series
@@ -13,6 +13,7 @@
  * 2026-12-07 (target/openspec-cli-2): the boundary rotated from the retired 1.16 line to the
  *   just-retired 1.17 line.
  * 2026-12-13 (update-openspec-cli-24): the boundary rotates again to the just-retired 2.3 line.
+ * 2026-12-23 (update-openspec-cli-242): current-line comment rotates to the 2.4 line; boundary behavior unchanged.
  */
 import { execFile } from 'node:child_process'
 import { access, appendFile, mkdir, readFile, readdir } from 'node:fs/promises'
@@ -139,7 +140,7 @@ describe('pinned OpenSpec 2.3 boundary fixtures', () => {
     await expect(access(join(project, '.claude', 'commands'))).rejects.toThrow()
     const skills = (await readdir(join(project, '.agents', 'skills'))).sort()
     expect(skills).toContain('openspec-apply-change')
-    // 2.4.1 persists the scope choice; 2.3 does not.
+    // The 2.4 line persists the scope choice; 2.3 does not.
     const config = await readFile(join(project, 'openspec', 'config.yaml'), 'utf-8')
     expect(config).not.toMatch(/skillsScope/)
   }, 120_000)

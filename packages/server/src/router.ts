@@ -2517,7 +2517,8 @@ export const agentIntegrationsRouter = router({
     }),
 
   /**
-   * Preview what the real Agent update would change, without writing (OpenSpec 1.15+).
+   * Preview what the real Agent update would change, without writing (OpenSpec 1.15+;
+   * the admitted 2.4 line carries it).
    *
    * The dry-run plan is CLI-owned evidence decoded through the typed UpdatePlan contract:
    * `changes`/`notes`/`failures` are always arrays, per-tool `failures` are plan data

@@ -231,8 +231,8 @@ export const SHARED_AGENTS_SKILLS_OWNER_CANDIDATES: readonly [
  * including the retired 2.0-2.3 lines and the whole 1.x history) and
  * unparseable output select none: a page-level version bypass must not manufacture
  * an admitted inventory for a CLI the release line refuses to admit. The returned
- * snapshot carries the 2.4 physical reality — upstream added no tools across 2.4.0,
- * 2.4.1, and 2.4.2, a pure series rotation: the 2.3 inventory (87 admitted entries, global skills, no command
+ * snapshot carries the 2.4 physical reality — upstream added no tools across the 2.4
+ * line, a pure series rotation: the 2.3 inventory (87 admitted entries, global skills, no command
  * files) and every earlier root fact carry forward.
  */
 /**

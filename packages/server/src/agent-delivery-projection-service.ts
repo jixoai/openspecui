@@ -197,9 +197,10 @@ async function resolveGeneratorEvidence(
 ): Promise<AgentGeneratorEvidence> {
   const availability = await cliExecutor.checkAvailability()
   // Version identity for inventory selection comes only from a live, available CLI. An
-  // unavailable or versionless runner selects no inventory at all — fabricating the pinned
-  // 1.9.0 here would hand a non-admitted session the full 1.9 registry. The pinned constant
-  // stays in use only where Core compares on-disk generated-by evidence.
+  // unavailable or versionless runner selects no inventory at all — fabricating a pinned
+  // admitted version here would hand a non-admitted session the full 2.4 registry. The
+  // pinned generator constant stays in use only where Core compares on-disk generated-by
+  // evidence.
   const version = availability.available && availability.version ? availability.version : null
   // A retired `delivery` value is no longer a lever, and the commission to load command contents
   // is the CLI series' physical behavior, not a project's leftover policy. Only a line that still

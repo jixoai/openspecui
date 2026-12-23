@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Orthogonal intents (updated 2026-10-25 Asia/Shanghai):
- * 1. Initialize the pinned OpenSpec 1.15 reference submodule for clean CI checkouts.
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Initialize the pinned OpenSpec reference submodule for clean CI checkouts.
  * 2. Build the ignored CLI distribution consumed by pinned integration fixtures.
  * 3. Reject submodule drift before any fixture can execute a different upstream revision.
  * 4. Invoke pnpm through a Windows-safe executable or quoted command-shim boundary.

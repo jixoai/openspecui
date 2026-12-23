@@ -16,9 +16,13 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 surface) and `docs/agent-contract.md` (contract surface) are **byte-identical**, as are
 `src/core/profiles.ts`, `src/core/command-generation/`, `src/cli/index.ts`, `src/core/config.ts`,
 `src/core/shared/skill-generation.ts`, and `src/core/templates/skill-templates.ts` (`git diff --quiet`
-per path). Therefore OpenSpecUI makes **no production projection change**: only the pin identity,
-fixture constants, generator staleness baseline, documentation/spec truth, and executable fixture
-proof rotate.
+per path). Therefore OpenSpecUI makes **no production projection logic or decoder change**: only the
+pin identity, fixture constants, generator staleness baseline, documentation/spec truth, executable
+fixture proof, and one default cleanup label rotate. The one production output value that changes is
+`ToolInitCleanupState.replacementLabel`'s fallback (`packages/core/src/tool-init-state.ts:707`), from
+`'OpenSpec 1.15 Agent delivery'` to `'OpenSpec 2.4 Agent delivery'` (asserted in
+`tool-init-state.test.ts`); `PINNED_AGENT_GENERATOR_VERSION` is the fallback display constant for the
+generator baseline and is also a public exported value that rotates to `'2.4.2'`.
 
 The one upstream `src/` change is `src/core/templates/workflows/explore.ts` (+60/−252): the generated
 `skills/openspec-explore/SKILL.md` is shortened from 3,323 to 1,002 words (`wc -w`; the template
@@ -35,44 +39,44 @@ gate change rather than a patch rotation.
 
 ## Evidence baseline
 
-| Fact                      | Value                                                                             |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| Pinned tag                | `v2.4.2`                                                                          |
-| Pinned commit             | `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6`                                        |
-| Previous pin              | `v2.4.1` (`288182470c89874d098609396b98ce129ff4d4ab`)                             |
-| Commits in range          | **7** (`git rev-list --count v2.4.1..v2.4.2`)                                     |
-| Whole diff                | **21 files, +679 / −1209** (`git diff --stat v2.4.1 v2.4.2`)                     |
-| `src/` diff               | **1 file, +60 / −252** (`src/core/templates/workflows/explore.ts`)                 |
-| Command surface           | `src/index.ts` **byte-identical** (`git diff --quiet` rc=0)                       |
-| Agent contract surface    | `docs/agent-contract.md` **byte-identical**                                       |
-| Other fixed surfaces      | `profiles.ts`, `command-generation/`, `cli/index.ts`, `config.ts`, `shared/skill-generation.ts`, `skill-templates.ts` **all byte-identical** |
-| Upstream npm package      | `@fission-ai/openspec@2.4.2`; `2.4.1` was the previous package version            |
-| Package dependency bump   | direct `skills` `1.9.1` → `1.10.1`; lockfile/transitive `minimatch` `11.0.9`→`11.0.10` and `@types/node` `22.20.7`→`22.20.8`; website bumps its own deps |
-| Agent catalog comparison  | Built `skills` installer catalogs for 1.9.0, 1.9.1, and 1.10.1 are identical (`getSupportedAgents()` returns the same 79 agents; serialized export JSON byte-equal) |
+| Fact                     | Value                                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pinned tag               | `v2.4.2`                                                                                                                                                            |
+| Pinned commit            | `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6`                                                                                                                          |
+| Previous pin             | `v2.4.1` (`288182470c89874d098609396b98ce129ff4d4ab`)                                                                                                               |
+| Commits in range         | **7** (`git rev-list --count v2.4.1..v2.4.2`)                                                                                                                       |
+| Whole diff               | **21 files, +679 / −1209** (`git diff --stat v2.4.1 v2.4.2`)                                                                                                        |
+| `src/` diff              | **1 file, +60 / −252** (`src/core/templates/workflows/explore.ts`)                                                                                                  |
+| Command surface          | `src/index.ts` **byte-identical** (`git diff --quiet` rc=0)                                                                                                         |
+| Agent contract surface   | `docs/agent-contract.md` **byte-identical**                                                                                                                         |
+| Other fixed surfaces     | `profiles.ts`, `command-generation/`, `cli/index.ts`, `config.ts`, `shared/skill-generation.ts`, `skill-templates.ts` **all byte-identical**                        |
+| Upstream npm package     | `@fission-ai/openspec@2.4.2`; `2.4.1` was the previous package version                                                                                              |
+| Package dependency bump  | direct `skills` `1.9.1` → `1.10.1`; lockfile/transitive `minimatch` `11.0.9`→`11.0.10` and `@types/node` `22.20.7`→`22.20.8`; website bumps its own deps            |
+| Agent catalog comparison | Built `skills` installer catalogs for 1.9.0, 1.9.1, and 1.10.1 are identical (`getSupportedAgents()` returns the same 79 agents; serialized export JSON byte-equal) |
 
 ## Patch delta by contract relevance
 
 ### P1 — identity and pin surfaces (rotate every current pin statement)
 
-| Upstream                              | Local owner                                                                                                              | Action                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Version Packages `4f28a56a` (#2470)   | `packages/core/package.json` alias `openspec-cli-24`                                                                     | `npm:@fission-ai/openspec@2.4.2` (done in P1)                          |
-| same                                  | `pnpm-lock.yaml` (minimal alias/package/integrity/skills entries)                                                        | rotate to 2.4.2; no reformat                                           |
-| same                                  | `packages/core/src/__tests__/official-cli-v24-fixtures.ts` `PINNED_OPENSPEC_V24_VERSIONS` and bins key                    | `['2.4.2']` / `'2.4.2'`                                                |
-| same                                  | `packages/core/src/tool-init-state.ts` `PINNED_AGENT_GENERATOR_VERSION` and `packages/core/src/tool-init-state.test.ts:544` baseline assertion + positive stamps | `'2.4.2'` (generator staleness baseline); retired samples stay |
-| same                                  | `packages/core/src/agent-delivery-registry.ts` current-line comments; `agent-delivery-registry.test.ts:1073` admitted sample | comment truth + `['2.4.2','2.4']`; series logic stays `'2.4'` |
-| same                                  | `packages/core/src/official-cli-v24-*.test.ts` live headers/literals, `official-cli-v24-preset-fixtures.test.ts` `PINNED` | rotate current pin wording; preserve historical Original request lines |
-| same                                  | `packages/core/src/opsx-kernel-cli-projection.test.ts` admitted sample `'2.4.1'`                                          | rotate to `'2.4.2'`                                                    |
-| same                                  | `packages/core/src/opsx-kernel-schemas-root.fixtures.test.ts` `PINNED_BINS` key                                          | rotate to `'2.4.2'`                                                    |
-| same                                  | `packages/core/src/upstream-contract-regression.test.ts` pin test/title and `EXPECTED_COMMIT`                             | `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6`                             |
-| same                                  | `scripts/prepare-openspec-reference.mjs` `EXPECTED_COMMIT`                                                               | rotate and add dated history entry                                     |
-| same                                  | `packages/server/src/root-context-cold-start.integration.test.ts` `PINNED_OPENSPEC_COMMIT` + version assertions           | rotate to 2.4.2 / new commit                                           |
-| same                                  | `packages/web/scripts/w2-project-binding-playwright.ts` commit + version assertion                                        | rotate to 2.4.2 / new commit                                           |
-| same                                  | `packages/server/src/*.test.ts`, `packages/web/src/**/*.test.tsx` session fixture versions, including `web/config-agents.test.tsx:406` | rotate current-line decode/positive generated-by samples from `2.4.1` to `2.4.2`; fix stale `opsx-kernel-status-warnings.test.ts`/`planning-cli-projection-service.test.ts` fake versions so batch paths remain real |
-| same                                  | Root `README.md:119` / `README-zh.md:106` upgrade command; `CLAUDE.md:124` current report pointer; `scripts/capture-installer-catalog.mjs:18` | rotate upgrade command to `@2.4`; point current report at `references/openspec-2.4.2-report.md`; rotate catalog script to `skills@1.10.1` with measured equal catalog |
-| same                                  | `AGENTS.md` live pin + new timestamped decision line; `openspec/specs/**` current pin/baseline statements; `references/openspec` gitlink | rotate to 2.4.2 / `4f28a56a`                                           |
-| same                                  | `packages/core/src/openspec-compat.ts` comments and `openspec-compat.test.ts` in-window samples                          | prose updates only; **never** change range/floor constants             |
-| same                                  | `packages/core/src/agent-delivery-registry.ts` comment, `.test.ts` admitted-series table                                 | current series stays `2.4`; comment update only                       |
+| Upstream                            | Local owner                                                                                                                                                                                                 | Action                                                                                                                                                                                                               |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version Packages `4f28a56a` (#2470) | `packages/core/package.json` alias `openspec-cli-24`                                                                                                                                                        | `npm:@fission-ai/openspec@2.4.2` (done in P1)                                                                                                                                                                        |
+| same                                | `pnpm-lock.yaml` (minimal alias/package/integrity/skills entries)                                                                                                                                           | rotate to 2.4.2; no reformat                                                                                                                                                                                         |
+| same                                | `packages/core/src/__tests__/official-cli-v24-fixtures.ts` `PINNED_OPENSPEC_V24_VERSIONS` and bins key                                                                                                      | `['2.4.2']` / `'2.4.2'`                                                                                                                                                                                              |
+| same                                | `packages/core/src/tool-init-state.ts` `PINNED_AGENT_GENERATOR_VERSION`, cleanup fallback `replacementLabel`, and `packages/core/src/tool-init-state.test.ts` baseline/cleanup assertions + positive stamps | `'2.4.2'` (generator staleness baseline) and `'OpenSpec 2.4 Agent delivery'` (cleanup label, asserted); retired samples stay                                                                                         |
+| same                                | `packages/core/src/agent-delivery-registry.ts` current-line comments; `agent-delivery-registry.test.ts:1073` admitted sample                                                                                | comment truth + `['2.4.2','2.4']`; series logic stays `'2.4'`                                                                                                                                                        |
+| same                                | `packages/core/src/official-cli-v24-*.test.ts` live headers/literals, `official-cli-v24-preset-fixtures.test.ts` `PINNED`                                                                                   | rotate current pin wording; preserve historical Original request lines                                                                                                                                               |
+| same                                | `packages/core/src/opsx-kernel-cli-projection.test.ts` admitted sample `'2.4.1'`                                                                                                                            | rotate to `'2.4.2'`                                                                                                                                                                                                  |
+| same                                | `packages/core/src/opsx-kernel-schemas-root.fixtures.test.ts` `PINNED_BINS` key                                                                                                                             | rotate to `'2.4.2'`                                                                                                                                                                                                  |
+| same                                | `packages/core/src/upstream-contract-regression.test.ts` pin test/title and `EXPECTED_COMMIT`                                                                                                               | `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6`                                                                                                                                                                           |
+| same                                | `scripts/prepare-openspec-reference.mjs` `EXPECTED_COMMIT`                                                                                                                                                  | rotate and add dated history entry                                                                                                                                                                                   |
+| same                                | `packages/server/src/root-context-cold-start.integration.test.ts` `PINNED_OPENSPEC_COMMIT` + version assertions                                                                                             | rotate to 2.4.2 / new commit                                                                                                                                                                                         |
+| same                                | `packages/web/scripts/w2-project-binding-playwright.ts` commit + version assertion                                                                                                                          | rotate to 2.4.2 / new commit                                                                                                                                                                                         |
+| same                                | `packages/server/src/*.test.ts`, `packages/web/src/**/*.test.tsx` session fixture versions, including `web/config-agents.test.tsx:406`                                                                      | rotate current-line decode/positive generated-by samples from `2.4.1` to `2.4.2`; fix stale `opsx-kernel-status-warnings.test.ts`/`planning-cli-projection-service.test.ts` fake versions so batch paths remain real |
+| same                                | Root `README.md:119` / `README-zh.md:106` upgrade command; `CLAUDE.md:124` current report pointer; `scripts/capture-installer-catalog.mjs:18`                                                               | rotate upgrade command to `@2.4`; point current report at `references/openspec-2.4.2-report.md`; rotate catalog script to `skills@1.10.1` with measured equal catalog                                                |
+| same                                | `AGENTS.md` live pin + new timestamped decision line; `openspec/specs/**` current pin/baseline statements; `references/openspec` gitlink                                                                    | rotate to 2.4.2 / `4f28a56a`                                                                                                                                                                                         |
+| same                                | `packages/core/src/openspec-compat.ts` comments and `openspec-compat.test.ts` in-window samples                                                                                                             | prose updates only; **never** change range/floor constants                                                                                                                                                           |
+| same                                | `packages/core/src/agent-delivery-registry.ts` comment, `.test.ts` admitted-series table                                                                                                                    | current series stays `2.4`; comment update only                                                                                                                                                                      |
 
 ### P2 — CLI-owned new behavior, fixture evidence required
 
@@ -168,16 +172,16 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
 
 ## Current owner map
 
-| Surface                                      | Primary production owner                                                     | Obligation this rotation                       |
-| -------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
-| CLI identity gate / capability derivation    | `packages/core/src/openspec-compat.ts`                                       | none (constants/comments only; no gate edit)   |
-| Update plan decode                           | `packages/core/src/cli-contracts/workflow.ts`                                | none; path rows already typed                  |
-| Update plan preview UI                       | `packages/web/src/components/config/agent-integrations-command-dialog.tsx`   | none; paths render verbatim                    |
-| Agent delivery registry / generator baseline | `packages/core/src/agent-delivery-registry.ts`, `packages/core/src/tool-init-state.ts` | baseline constant rotates to `2.4.2` |
-| Pinned fixture matrix                        | `packages/core/src/__tests__/official-cli-v24-fixtures.ts` and `official-cli-v24-*.test.ts` | rotate identity + add Explore references proof |
-| Reference pin guard                          | `scripts/prepare-openspec-reference.mjs`, `packages/core/src/upstream-contract-regression.test.ts` | rotate `EXPECTED_COMMIT` and test              |
-| Cold-start integration / browser fixture     | `packages/server/src/root-context-cold-start.integration.test.ts`, `packages/web/scripts/w2-project-binding-playwright.ts` | rotate commit/version expectations |
-| Living specifications                        | `openspec/specs/**`                                                           | rotate current pin/baseline statements         |
+| Surface                                      | Primary production owner                                                                                                   | Obligation this rotation                       |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| CLI identity gate / capability derivation    | `packages/core/src/openspec-compat.ts`                                                                                     | none (constants/comments only; no gate edit)   |
+| Update plan decode                           | `packages/core/src/cli-contracts/workflow.ts`                                                                              | none; path rows already typed                  |
+| Update plan preview UI                       | `packages/web/src/components/config/agent-integrations-command-dialog.tsx`                                                 | none; paths render verbatim                    |
+| Agent delivery registry / generator baseline | `packages/core/src/agent-delivery-registry.ts`, `packages/core/src/tool-init-state.ts`                                     | baseline constant rotates to `2.4.2`           |
+| Pinned fixture matrix                        | `packages/core/src/__tests__/official-cli-v24-fixtures.ts` and `official-cli-v24-*.test.ts`                                | rotate identity + add Explore references proof |
+| Reference pin guard                          | `scripts/prepare-openspec-reference.mjs`, `packages/core/src/upstream-contract-regression.test.ts`                         | rotate `EXPECTED_COMMIT` and test              |
+| Cold-start integration / browser fixture     | `packages/server/src/root-context-cold-start.integration.test.ts`, `packages/web/scripts/w2-project-binding-playwright.ts` | rotate commit/version expectations             |
+| Living specifications                        | `openspec/specs/**`                                                                                                        | rotate current pin/baseline statements         |
 
 ## Release gate
 
@@ -192,6 +196,6 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
 - Release via Manager Mode: `changeversion` → version PR CI green → merge → release workflow
   success → four independent facts per package (main head, remote tags, GitHub Release, npm
   per-package latest/version) → verify gitlink unchanged → resource cleanup and residue audit.
-- Owner visual acceptance is not required for this rotation (zero production UI/rendering changes);
-  automated smoke evidence verifies the existing application projects the same UI, and this report
-  does not claim or mark Owner acceptance as complete.
+- Owner visual acceptance is not required for this rotation (no production UI/rendering changes; the
+  cleanup fallback label is non-visual evidence text); automated smoke evidence verifies the existing
+  application projects the same UI, and this report does not claim or mark Owner acceptance as complete.

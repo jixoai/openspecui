@@ -1,13 +1,13 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Own the live Agent policy draft and present current registry, readiness, drift, cleanup, and migration evidence.
  * 2. Own Agent selection plus cancellable Init, Update, and Repair command execution with global pending locks.
  * 3. Promote loading and failed authority directly without publishing this surface to static mode.
  * 4. Participate in shared Config navigation and publish existing Agent lifecycle facts to the Guide.
  * 5. Render version-scoped command-surface unavailability evidence.
- * 6. Fetch the 1.15-gated dry-run plan preview when Update/Repair opens and hand it to the
+ * 6. Fetch the admitted-line dry-run plan preview when Update/Repair opens and hand it to the
  *    command Dialog as read-only evidence; unavailability never gates the real mutation.
- * 7. Present OpenSpec 2.3 delivery truthfully: `delivery` is a retired key (still parsed, no
+ * 7. Present OpenSpec 2.4 delivery truthfully: `delivery` is a retired key (still parsed, no
  *    longer a lever), skills render their physical scope (shared global / dedicated global /
  *    project), and command artifacts are legacy evidence rather than a promised location.
  *
@@ -18,6 +18,7 @@
  * Original request (2026-08-15): "v9的适配需要同时适配 1.8和1.9。"
  * Original request (2026-10-29): "检查一下上游openspec是否发布新版本，如果我们按照规范跟进更新" — update plan preview evidence (target-openspec-cli-115-line).
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0" — 2.3 delivery model (target/openspec-cli-2).
+ * 2026-12-23 (update-openspec-cli-242): current-line comments rotate to the admitted 2.4 line; no behavior change.
  */
 import {
   AgentIntegrationsCommandDialog,
@@ -502,7 +503,7 @@ export function ConfigAgents() {
         setPlanPreview(null)
         return
       }
-      // The 1.15 dry-run preview is read-only evidence for the dialog; it never gates the
+      // The admitted-line dry-run preview is read-only evidence for the dialog; it never gates the
       // real mutation below, and its unavailability stays a muted line, not an error.
       const generation = ++planPreviewGenerationRef.current
       setPlanPreview({ kind: 'loading' })

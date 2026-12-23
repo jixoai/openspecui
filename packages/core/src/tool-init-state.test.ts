@@ -631,6 +631,7 @@ describe('getToolInitStates', () => {
     })
     expect(state?.cleanup?.paths).toEqual([join(tempDir, '.qwen', 'commands', 'opsx-explore.toml')])
     expect(state?.cleanup?.workflows).toEqual(['explore'])
+    expect(state?.cleanup?.replacementLabel).toBe('OpenSpec 2.4 Agent delivery')
   })
 
   it('keeps a legacy command artifact as unexpected evidence beside a complete skill tree', async () => {

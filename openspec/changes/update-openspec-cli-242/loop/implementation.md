@@ -82,23 +82,28 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
   mentions, `openspec-1.17.0-report.md` 2), and the remaining **61 hits** cover all
   production/test surfaces, root/package READMEs, AGENTS.md/CLAUDE.md, scripts, and living
   specs — every one classified below. (The active change directory's own hits are
-  self-referential audit/provenance text and are excluded from the stable count. The narrower
-  packages/scripts/docs/specs scope excluding CHANGELOG also yields 61 at HEAD; no live
-  current-pin statement remains.)
+  self-referential audit/provenance text and are excluded from the stable count. The code-only
+  scope `packages scripts openspec/specs` excluding CHANGELOG yields 53; adding root
+  `README.md`, `README-zh.md`, `AGENTS.md`, `CLAUDE.md` yields 61.)
   - **Current pin/identity surfaces (all rotated to 2.4.2)**: `packages/core/package.json:264`
     alias `openspec-cli-24` value `2.4.2`, `official-cli-v24-fixtures.ts` `['2.4.2']` + bins key,
     `PINNED_AGENT_GENERATOR_VERSION = '2.4.2'`, `prepare-openspec-reference.mjs` `EXPECTED_COMMIT`,
     `root-context-cold-start` + w2 `4f28a56a`, fixture samples `2.4.2`; in-window parse samples
     `openspec-compat.test.ts:81,220` (`2.4.1`, `2.4.1-beta.2`) stay deliberately.
-  - **Live current-line comments rotated in the P4 follow-up commit** (no production behavior
+  - **Live current-line comments rotated in the P4 follow-up commits** (no production behavior
     change): `tool-init-state.ts` header/registry/model prose, `agent-delivery-registry.ts`
     registry header + `AgentProvenanceCliSeries` prose + installer-catalog comment,
     `agent-delivery-projection-service.ts` admitted series comments, `agent-command-content.ts`
-    generator comment, `cli-contracts/index.ts` header, web Evidence components
+    generator comment, `cli-contracts/index.ts` header, `tool-config.ts` header,
+    `config-agents.tsx` + `agent-integrations-command-dialog.tsx` + `router.ts` admitted-line
+    comments, `prepare-openspec-reference.mjs` header, web Evidence components
     (`archived-validation-evidence.tsx`, `validation-findings-evidence.tsx`,
     `change-diff-evidence.tsx`), `settings.tsx` install-label comment,
     `tool-init-state.test.ts`/`agent-delivery-registry.test.ts`/`agent-delivery-projection-service.test.ts`/
     `change-diff-evidence.test.tsx` test titles/comments.
+    `replacementLabel` fallback rotated to `OpenSpec 2.4 Agent delivery` and asserted in
+    `tool-init-state.test.ts`; this output-value rotation (with `PINNED_AGENT_GENERATOR_VERSION`)
+    is documented in the report/changeset/AGENTS/implementation.
   - **Historical provenance / Original request / feature-introduction lines (keep)**:
     `AGENTS.md` (v17/v23 records, 2026-12-13 v24.1 old decision, live-pin historical list),
     `CLAUDE.md:124` historical report list, `README*.md` + `packages/cli/README.md` (2.4.1
@@ -111,18 +116,33 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
     `openspec-cli-117` (1.17.0 historical control), `widen-decoders:38` + `update-reconcile:47`
     pre-2.0 writer controls, `official-cli-v23-boundary-fixtures.test.ts` header/title,
     `official-cli-v24-*` boundary mentions.
-  - **Living specs (keep historical 2.4.1 scenarios)**: untouched scenarios in
-    `openspec-cli-integration`, `projection-contract-truth`, `opsx-config-center`,
-    `opsx-workflow-ui`; the delta requirements state 2.4.2 for current positive/fixture claims.
+  - **Living specs (archive-pending stale baseline requirements, not historical keeps)**: the
+    untouched living files still carry 2.4.1/pinned-baseline text in requirements that this
+    change's MODIFIED deltas rewrite on archive (`openspec-cli-integration` `CLI Discovery and
+Version Enforcement` + `OpenSpec 2.4 Typed Decode Surface`; `projection-contract-truth`
+    `Generator Evidence Follows the Admitted CLI` + `CLI-Owned Evidence Decoding`;
+    `opsx-config-center` `OpenSpecUI 24 Agent Delivery Inventory`; `opsx-workflow-ui` `Pinned
+Workflow Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements). Every
+    modified delta requirement preserves all inherited scenario titles (verified 22/22, 7/7,
+    3/3, 1/1, 2/2, 25/25, 4/4, 4/4, 3/3, 3/3, 4/4) and rewrites the baseline to 2.4.2 at archive.
   - **Reports (not product surfaces)**: the 35 historical-report hits above are provenance
     and evidence history.
     No live current-pin statement remains at 2.4.1/28818247; alias `openspec-cli-24` value is 2.4.2.
 - Chronology: P4 main implementation `cae3ecca`; strengthened Explore content assertion `d00c9f5e`;
-  install-label comment `31954f9f`; audit-count correction `6f58a07a`; Round-C folding (live
-  1.15/2.3 comment rotation across production/tests/web Evidence components, Explore win32 copy
-  branch assertion, global SKILL digest/content assertions, README 2.4.0–2.4.2 wording, CP1
-  checkboxes, exact audit counts and category split) committed as the follow-up after Round-C.
-- Round-C Codex review at `6f58a07a`: NEEDS_CHANGES 8/10 — 4 P1 (remaining live 1.15/2.3
+  install-label comment `31954f9f`; audit-count correction `6f58a07a`; Round-C folding at `824710c8`
+  (live 1.15/2.3 comment rotation, Explore win32 copy branch assertion, global SKILL digest/content
+  assertions, README 2.4.0–2.4.2 wording, CP1 checkboxes, audit category split); audit-count
+  stability `7289ba31`; Round-C v2 folding (replacementLabel output-value disclosure + assertion,
+  remaining live comments in agent-delivery-projection-service/prepare-openspec-reference/
+  config-agents/tool-config/agent-integrations-command-dialog/router/v23 boundary, living-spec
+  classification as archive-pending stale baseline, chronology/audit count/registry wording).
+- Round-C Codex review: v1 at `6f58a07a` NEEDS_CHANGES 8/10 (4 P1: remaining live 1.15/2.3
   comments; audit count/classification mismatch; missing win32 branch in Explore fixture; audit
-  scope missing production/test surfaces) + 4 P2 (README 2.4.1-only framing, CP1 unchecked,
-  chronology, global fixture narrower). All folded above; pending re-review approval.
+  scope missing production/test surfaces; + 4 P2). Folded at `824710c8`/`7289ba31`. v2 at
+  `7289ba31` NEEDS_CHANGES 8/10: (a) "zero production projection changes" understated the exported
+  cleanup `replacementLabel` fallback and generator baseline value changes; (b) remaining live
+  1.15/1.9/2.3 comments in agent-delivery-projection-service, prepare-openspec-reference,
+  config-agents, tool-config, agent-integrations-command-dialog, router; (c) living-spec
+  classification called archive-pending stale baselines "historical keeps"; plus P2s (chronology,
+  narrow audit count 53 vs 61, v23 boundary comment, registry enumeration). All folded in the
+  Round-C v3 commit; pending approval.

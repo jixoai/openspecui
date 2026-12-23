@@ -1,9 +1,9 @@
 /**
- * Orthogonal intents (updated 2026-10-29 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Present Agent Init, Update, and Repair command evidence in one native Dialog Terminal.
  * 2. Lock implicit dismissal while running and expose explicit cancellation.
  * 3. Separate destructive Repair confirmation from transport execution ownership.
- * 4. Render the 1.15-gated dry-run plan preview beside the Run control as verbatim CLI
+ * 4. Render the admitted-line dry-run plan preview beside the Run control as verbatim CLI
  *    evidence: action chips and wrapped paths, closed note codes, per-tool failures as
  *    amber data rows (never an error banner), and the failed-command envelope as the only
  *    destructive row; preview absence never gates the real mutation.
@@ -15,6 +15,7 @@
  * Original request (2026-10-29): "检查一下上游openspec是否发布新版本，如果我们按照规范跟进更新" — update plan preview evidence (target-openspec-cli-115-line).
  * 2026-12-13 (update-openspec-cli-24): the 2.4 plan gains `asks` and `globalSkills`; both render as
  *   evidence beside the existing project rows and neither gates the Run control.
+ * 2026-12-23 (update-openspec-cli-242): current-line comment rotates to the admitted 2.4 line; no behavior change.
  */
 import { CliTerminal } from '@/components/cli-terminal'
 import { Dialog } from '@/components/dialog'

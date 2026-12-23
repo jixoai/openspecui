@@ -1,10 +1,11 @@
 /**
- * Orthogonal intents (updated 2026-08-15 Asia/Shanghai):
- * 1. Expose the unified OpenSpec 1.9 Agent delivery registry through the established Tool APIs.
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Expose the unified OpenSpec 2.4 Agent delivery registry through the established Tool APIs.
  * 2. Detect configured project-local and user-global Agent roots reactively without duplicating registry metadata.
  *
  * Original request (2026-08-01): adapt the complete OpenSpec 1.7 Agent delivery protocol for OpenSpecUI 7.
  * Original request (2026-08-15): "v9的适配需要同时适配 1.8和1.9。"
+ * 2026-12-23 (update-openspec-cli-242): current-line registry comment rotates to the admitted 2.4 line; no behavior change.
  */
 
 import { join, resolve } from 'node:path'
