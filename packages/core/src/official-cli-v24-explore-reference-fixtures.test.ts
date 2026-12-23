@@ -75,12 +75,17 @@ describe('pinned OpenSpec 2.4.2 Explore skill references fixtures', () => {
     const skillRoot = join(project, '.agents', 'skills', 'openspec-explore')
     const skillText = await readFile(join(skillRoot, 'SKILL.md'), 'utf8')
     expect(skillText).toContain(`references: "${REFERENCE_DIGEST}"`)
-    for (const relative of EXPLORE_REFERENCES) {
-      const file = join(skillRoot, relative)
-      expect(await pathExists(file), file).toBe(true)
-      const content = await readFile(file, 'utf8')
-      expect(content.length).toBeGreaterThan(20)
-    }
+    const createChange = await readFile(join(skillRoot, 'references', 'create-change.md'), 'utf8')
+    expect(createChange).toContain('# Create a new change')
+    expect(createChange).toContain('openspec instructions create --json')
+    expect(createChange).toContain('openspec new change')
+    const projectRecovery = await readFile(
+      join(skillRoot, 'references', 'project-recovery.md'),
+      'utf8'
+    )
+    expect(projectRecovery).toContain('# When the project check fails')
+    expect(projectRecovery).toContain('recovery: agent')
+    expect(projectRecovery).toContain('recovery: user')
     // The tool's own skills folder resolves the same skill; POSIX links to the canonical tree,
     // while win32 copies it (upstream `skill-installer.ts` win32 project-scope copy branch).
     const toolSkillPath = join(project, '.claude', 'skills', 'openspec-explore', 'SKILL.md')
