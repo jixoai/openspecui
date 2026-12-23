@@ -77,14 +77,14 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
   Tracked-repo scope excluding this active change directory and CHANGELOG/lock/submodule:
   `git grep -nI -E '2\.4\.1|28818247|openspec-cli-117' -- . ':!openspec/changes/archive'
 ':!openspec/changes/update-openspec-cli-242' ':!**/CHANGELOG.md' ':!pnpm-lock.yaml'
-':!references/openspec'` yields **96 hits**. Of those, 35 are historical reports
+':!references/openspec'` yields **94 hits**. Of those, 35 are historical reports
   (`references/openspec-2.4.1-report.md` 23, `openspec-2.4.2-report.md` 10 provenance
-  mentions, `openspec-1.17.0-report.md` 2), and the remaining **61 hits** cover all
+  mentions, `openspec-1.17.0-report.md` 2), and the remaining **59 hits** cover all
   production/test surfaces, root/package READMEs, AGENTS.md/CLAUDE.md, scripts, and living
   specs — every one classified below. (The active change directory's own hits are
   self-referential audit/provenance text and are excluded from the stable count. The code-only
-  scope `packages scripts openspec/specs` excluding CHANGELOG yields 53; adding root
-  `README.md`, `README-zh.md`, `AGENTS.md`, `CLAUDE.md` yields 61.)
+  scope `packages scripts openspec/specs` excluding CHANGELOG yields 51; adding root
+  `README.md`, `README-zh.md`, `AGENTS.md`, `CLAUDE.md` yields 59.)
   - **Current pin/identity surfaces (all rotated to 2.4.2)**: `packages/core/package.json:264`
     alias `openspec-cli-24` value `2.4.2`, `official-cli-v24-fixtures.ts` `['2.4.2']` + bins key,
     `PINNED_AGENT_GENERATOR_VERSION = '2.4.2'`, `prepare-openspec-reference.mjs` `EXPECTED_COMMIT`,
@@ -144,5 +144,8 @@ Workflow Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements)
   1.15/1.9/2.3 comments in agent-delivery-projection-service, prepare-openspec-reference,
   config-agents, tool-config, agent-integrations-command-dialog, router; (c) living-spec
   classification called archive-pending stale baselines "historical keeps"; plus P2s (chronology,
-  narrow audit count 53 vs 61, v23 boundary comment, registry enumeration). All folded in the
-  Round-C v3 commit; pending approval.
+  narrow audit count, v23 boundary comment, registry enumeration). Folded at `69c8de77`. v3 at
+  `69c8de77` NEEDS_CHANGES 9/10: P1 stale audit counts (94 total / 35 reports / 59 remaining =
+  51 code-only + 8 root docs) and P1 changed `packages/server/src/router.ts` lacking a
+  timestamped 2026-12-23 header entry; P2 report wording ("one production output value" vs two).
+  Folded in the Round-C v4 commit; awaiting final approval.

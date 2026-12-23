@@ -18,11 +18,11 @@ surface) and `docs/agent-contract.md` (contract surface) are **byte-identical**,
 `src/core/shared/skill-generation.ts`, and `src/core/templates/skill-templates.ts` (`git diff --quiet`
 per path). Therefore OpenSpecUI makes **no production projection logic or decoder change**: only the
 pin identity, fixture constants, generator staleness baseline, documentation/spec truth, executable
-fixture proof, and one default cleanup label rotate. The one production output value that changes is
+fixture proof, and two exported output values rotate. Those two exported output values are
 `ToolInitCleanupState.replacementLabel`'s fallback (`packages/core/src/tool-init-state.ts:707`), from
 `'OpenSpec 1.15 Agent delivery'` to `'OpenSpec 2.4 Agent delivery'` (asserted in
-`tool-init-state.test.ts`); `PINNED_AGENT_GENERATOR_VERSION` is the fallback display constant for the
-generator baseline and is also a public exported value that rotates to `'2.4.2'`.
+`tool-init-state.test.ts`), and `PINNED_AGENT_GENERATOR_VERSION`, the fallback display constant for the
+generator baseline, which rotates to `'2.4.2'`.
 
 The one upstream `src/` change is `src/core/templates/workflows/explore.ts` (+60/−252): the generated
 `skills/openspec-explore/SKILL.md` is shortened from 3,323 to 1,002 words (`wc -w`; the template
