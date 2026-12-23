@@ -72,8 +72,16 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
   `origin/main`; not caused by this rotation and no timeout was widened. Same tests' non-watcher
   paths and all CLI-owned fixture proofs pass.
 - Mechanical audit (positive control verified `printf '2.4.1\n' | grep -E '2\.4\.1|28818247'`):
-  full-repo grep of `2.4.1|28818247|openspec-cli-117` excluding archive/CHANGELOG/lock/node_modules
-  yields 64 hits, all classified deliberate keeps:
+  `git grep -nI -E '2.4.1|28818247|openspec-cli-117' -- packages scripts README.md README-zh.md
+  AGENTS.md CLAUDE.md packages/cli/README.md openspec/specs` yields 76 hits including 14
+  CHANGELOG-derived hits; excluding `**/CHANGELOG.md` the same scope yields 62 hits, all
+  classified deliberate keeps. The wider tracked-repo scope
+  (`git grep ... -- . ':!openspec/changes/archive' ':!**/CHANGELOG.md' ':!pnpm-lock.yaml'
+  ':!references/openspec'`) yields 131 hits: 69 additional hits are historical/reporting
+  material (`references/openspec-2.4.1-report.md` 23, active change plan/loop 34 today,
+  `references/openspec-1.17.0-report.md` 2, plus the 10 `references/openspec-2.4.2-report.md`
+  provenance mentions). Excluding the active change directory, the same tracked scope yields 97
+  hits. Classified keeps:
   - historical alias/control: `packages/core/package.json:259` (`openspec-cli-117` 1.17.0 boundary),
     `widen-decoders:38` + `update-reconcile:47` historical pre-2.0 writer controls;
   - historical Original request/pin/feature-introduction comments: `AGENTS.md` (v17/v23 records,
