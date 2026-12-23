@@ -5,9 +5,10 @@
  *    non-zero exit, for both codes and for the findings transport.
  * 2. Prove a healthy project keeps the ordinary report and findings document shapes, so the
  *    new envelope is a distinct decode branch rather than a reshaped report.
- * 3. Keep the fixture initialized first: without `openspec init` a pre-2.0 executable answered the
- *    identical `invalid_store_pointer`, which would make the discriminator look non-discriminating
- *    (measured on 2.4.2 before the 2.4 line; historical carry-forward note).
+ * 3. Keep the fixture initialized first: without `openspec init` both the pinned 2.4.2 executable
+ *    and the retained 1.16.1 carry-forward executable answer the identical
+ *    `invalid_store_pointer`, so the uninitialized fixture would not discriminate between the two
+ *    lines.
  * 4. Trigger `unreadable_config` with a directory where the config file belongs, not with
  *    POSIX `chmod 000`: Windows has no read bit to deny, so the permission route silently
  *    produces a different branch there. Upstream gates on `existsSync` + `readFileSync`

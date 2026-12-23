@@ -50,13 +50,18 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 - [x] Round-C implementation review: Codex v1 NEEDS_CHANGES 8/10 at `6f58a07a` (4 P1 + 4 P2), v2
       NEEDS_CHANGES 8/10 at `7289ba31`, v3 NEEDS_CHANGES 9/10 at `69c8de77`, v4 APPROVE 10/10 at
       `4d560a15`; all findings folded across `824710c8`, `7289ba31`, `69c8de77`, `4d560a15`.
-      Research channel Round-C at `af4e1e00`: NEEDS_CHANGES 8/10 (3 P1 + 6 P2); all folded in the
-      research-Round-C commit (living-spec audit wording, nine fixture intent headers, 74/74 six-file
-      web record, arithmetic/README headers/executor+router comments/intake/report count/60s timeouts).
+      Research channel Round-C at `af4e1e00`: NEEDS_CHANGES 8/10 (3 P1 + 6 P2); folded in
+      `334f04c9` (living-spec audit wording, nine fixture intent headers, 74/74 six-file web
+      record, arithmetic/README headers/executor+router comments/intake/report count/60s timeouts).
+      Re-review at `334f04c9`: Codex v5 NEEDS_CHANGES 8/10 and research NEEDS_CHANGES 9/10 on the
+      same three newly rewritten fixture-intent attributions (2.4 note-code widening restored to
+      2.3; nonexistent 1.13.2 control claim replaced with the real 2.3.0 boundary suite; the
+      project-config `invalid_store_pointer` control stated as measured on both 2.4.2 and 1.16.1)
+      plus the stale 63→64 TS/TSX count; all folded in the next commit, final approval pending.
 
 ## CP4 — Delivery and release
 
-- [x] Every changed TS/TSX physical file (63) carries a 2026-12-23 dated header entry, verified mechanically; focused fixtures green; `format:check` clean, `lint:ci` 0 errors (6 baseline warnings), `typecheck` all packages green, `test:browser:ci` green, `test:root` 75 passed, CLI 174 passed/11 skipped, Web 1289 tests passed; full `test:ci` stops at core and server on the documented macOS 27.2 `@parcel/watcher` zero-events baseline (core 24 failed/946 passed, server 32 failed/645 passed; representative failures reproduced identically on unmodified `main`); no timeout was widened; SSG/export not affected (no static/projection change).
+- [x] Every changed TS/TSX physical file (64) carries a 2026-12-23 dated header entry, verified mechanically; focused fixtures green; `format:check` clean, `lint:ci` 0 errors (6 baseline warnings), `typecheck` all packages green, `test:browser:ci` green, `test:root` 75 passed, CLI 174 passed/11 skipped, Web 1289 tests passed; full `test:ci` stops at core and server on the documented macOS 27.2 `@parcel/watcher` zero-events baseline (core 24 failed/946 passed, server 32 failed/645 passed; representative failures reproduced identically on unmodified `main`); no timeout was widened; SSG/export not affected (no static/projection change).
 - [ ] Implementation PR merged with `mergedAt` verified; archive PR merged with `mergedAt` verified.
 - [ ] Release: main head (version PR merge), remote tags, GitHub Release, per-package npm all verified
       independently.
