@@ -59,8 +59,10 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
       project-config `invalid_store_pointer` control stated as measured on both 2.4.2 and 1.16.1)
       plus the stale 63→64 TS/TSX count; all folded in `e393b84a`. Final Round-C re-review at
       `e393b84a`: Codex APPROVE 10/10 (v5 findings fixed, three focused fixture suites 8/8, format
-      clean, strict valid, audit stable 94/35/59, all 64 headers dated); research channel re-review
-      requested at the same head.
+      clean, strict valid, audit stable 94/35/59, all 64 headers dated); research channel final
+      re-review at `7000d374` APPROVE 9/10 (all four v5 findings folded and independently
+      reproduced; one non-blocking pre-existing P2 note on upstream note-code widening era left as
+      a separate truth-sweep candidate, out of scope).
 
 ## CP4 — Delivery and release
 
