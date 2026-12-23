@@ -47,7 +47,7 @@ gate change rather than a patch rotation.
 | Other fixed surfaces      | `profiles.ts`, `command-generation/`, `cli/index.ts`, `config.ts`, `shared/skill-generation.ts`, `skill-templates.ts` **all byte-identical** |
 | Upstream npm package      | `@fission-ai/openspec@2.4.2`; `2.4.1` was the previous package version            |
 | Package dependency bump   | `skills` `1.9.1` → `1.10.1`; `minimatch`, `@types/node` and website deps also bumped |
-| Agent catalog comparison  | Built `skills` installer catalogs 1.9.1 vs 1.10.1 are identical (723-line `agents` export diff empty); 79 supported agents in both |
+| Agent catalog comparison  | Built `skills` installer catalogs for 1.9.0, 1.9.1, and 1.10.1 are identical (`getSupportedAgents()` returns the same 79 agents; serialized export JSON byte-equal) |
 
 ## Patch delta by contract relevance
 
@@ -128,7 +128,7 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
   never hand-writes or deletes Agent artifacts.
 - `scripts/capture-installer-catalog.mjs` still reads `skills@1.9.0` while the pinned CLI depends
   on `skills@1.10.1`. Measured catalogs for 1.9.0/1.9.1/1.10.1 are identical (79 agents, byte-equal
-  export), so the generated `installer-catalog-tools.ts` is unchanged. Decision for this rotation:
+  serialized export), so the generated `installer-catalog-tools.ts` is unchanged. Decision for this rotation:
   rotate the script path to the pinned `skills@1.10.1` dependency and record the measured equality
   (no generated data change), keeping the script aligned with the pinned CLI dependency.
 

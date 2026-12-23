@@ -39,7 +39,7 @@ Falsifiers:
   identity against alias `2.4.2`; this is identity-red evidence, not a contract regression.
 - After rotation, every v24 fixture prints the pinned identity; no assertion is relaxed.
 - Mechanical full-repo sweep command:
-  `grep -rIn -E '2\\.4\\.1|28818247|openspec-cli-24' packages scripts README.md README-zh.md AGENTS.md CLAUDE.md packages/cli/README.md openspec/specs references/ui-sdk-adoption.md --exclude-dir=node_modules --exclude=CHANGELOG.md --exclude=pnpm-lock.yaml | grep -v 'openspec/changes/archive'`.
+  `grep -rIn -E '2\.4\.1|28818247|openspec-cli-24' packages scripts README.md README-zh.md AGENTS.md CLAUDE.md packages/cli/README.md openspec/specs references/ui-sdk-adoption.md --exclude-dir=node_modules --exclude=CHANGELOG.md --exclude=pnpm-lock.yaml | grep -v 'openspec/changes/archive'` (fixed-string alternative: `grep -rIn -F -e '2.4.1' -e '28818247' -e 'openspec-cli-24'`). Positive-control probe: `printf '2.4.1\n' | grep -E '2\.4\.1|28818247'` must match.
   Every remaining old hit must be classified as one of: floor/window facts, historical
   feature-introduction/provenance, in-window parse samples, or non-scope mentions. No live current-pin
   statement may remain `2.4.1`/`28818247`/`openspec-cli-24` alias unchanged except alias name constant
@@ -132,7 +132,19 @@ the measured absence once as red evidence.
   - `packages/web/src/routes/config-agents.test.tsx:406` generatedByVersion fixture sample rotates
     to `'2.4.2'` (positive current-line sample); older `1.6.0` stays historical.
   - `packages/web/scripts/w2-project-binding-playwright.ts:58,150`, server cold-start commit/version
-    assertions, `packages/server/src/*.test.ts` admitted-session samples rotate to `2.4.2`.
+    assertions, and explicit server admitted-session samples rotate to `2.4.2`:
+    `agent-delivery-projection-service.test.ts:55,556,569`,
+    `agent-delivery-projection-service.settlement.test.ts:251`,
+    `agent-integrations-router.test.ts:115,275`,
+    `agent-update-plan-preview-router.test.ts:118,135,145`,
+    `change-diff-evidence-service.test.ts:111,148,219,231,238,252,277,299`,
+    `cli-validate-findings-router.test.ts:134,169,182`, `root-context-cold-start.integration.test.ts:281,286`,
+    `router.test.ts:3224`, `tool-subscription-router.test.ts:206`. Explicit web admitted-session samples:
+    `archived-validation-evidence.test.tsx:56,120`, `change-diff-evidence.test.tsx:57,123,273`,
+    `cli-health-gate.test.tsx:151,161`, `validation-findings-evidence.test.tsx:60,136`,
+    `change-view.test.tsx:1060`, `config-agents.test.tsx:406`. `cli-health-gate.test.tsx` also has
+    historical v17 comments at lines 29-33/timeout in header (keep as history) while lines 151/161 are
+    live current samples and MUST rotate.
     `packages/server/src/planning-cli-projection-service.test.ts:946` fake CLI version `2.3.0` is
     below-admitted under v24 and silently falls back to serial status; rotate its fake version to
     `2.4.2` and assert batch `status --all` invocation.
@@ -149,16 +161,20 @@ the measured absence once as red evidence.
     `packages/cli/README.md` stays in sync per release README law).
   - `AGENTS.md:502` live pin -> `v2.4.2`/`4f28a56a`; add dated 2026-12-23 architecture decision;
     `openspec/specs/**` current pin/baseline statements rotate in deltas.
-- **Explore fixture constraints**: a pristine project dry-run may emit an extra
-  `~/.config/openspec/config.json` row (measured: 3 rows on fresh init before references removal);
-  assert the two Explore reference rows (or settle first) rather than exact two-row equality.
-  Normalize path separators; assert canonical `.agents` reference files on both platforms and
-  assert symlink vs copy only behind `process.platform` (win32 copies at project scope,
-  upstream `src/core/skill-instant.ts:128`); keep `pinnedFixtureEnv` HOME/USERPROFILE/XDG isolation.
+- **Explore fixture constraints**: with default HOME a pristine project dry-run has one config row
+  before removing references; after removal it has the two Explore `add` rows plus the config row
+  (measured action `update`, path `~/.config/openspec/config.json`). Under `pinnedFixtureEnv`,
+  `XDG_CONFIG_HOME` makes the config path absolute and the action may be `add` or `update`; assert
+  the two Explore reference rows by filtering or settle first, accepting both config-row forms
+  rather than exact three-row equality. Normalize path separators; assert canonical `.agents`
+  reference files on both platforms and assert symlink vs copy only behind `process.platform`
+  (win32 copies at project scope, upstream `references/openspec/src/core/skill-installer.ts:128`);
+  keep `pinnedFixtureEnv` HOME/USERPROFILE/XDG isolation.
 - **Dependency provenance**: rotate `scripts/capture-installer-catalog.mjs` skills path to
   `skills@1.10.1` and record measured byte-equal 1.9.0/1.9.1/1.10.1 catalogs (no data change).
 - **Strict validation**: three overlong requirement bodies shortened so
   `validate update-openspec-cli-242 --strict` exits 0 before archiving.
+- **Residual stale comments/titles**: rotate/classify explicitly: `tool-init-state.test.ts:102` example `v2.4.1` -> `v2.4.2`; `tool-init-state.test.ts:605` "admitted session is 2.3" -> 2.4; `root-context-cold-start.integration.test.ts:185` suite title `1.17` -> `2.4`; `opsx-kernel-cli-projection.test.ts:553` "OpenSpecUI 23 session" -> OpenSpecUI 24 (and its retired `1.17.0` comment -> `2.3.0` boundary); `agent-delivery-registry.ts:235` "2.4.0 or 2.4.1" -> "2.4 line"; `tool-init-state.ts` header lines 10-12 and 590-592 current-line 1.17 -> 2.4; `agent-delivery-registry.ts:3,7,10,282-283` stale 1.17 header/comment -> 2.4; `tool-init-state.test.ts` header stale 1.17 -> 2.4; server test headers/comments admitted 1.17 labels -> 2.4/24; `workflow.test.ts:64,68,343,1094` current comments -> 2.4/24; `settings.tsx:29,376` v17 window comment -> v24.
 - **Additional stale-truth findings from local audit**: `packages/server/src/agent-delivery-projection-service.test.ts`
   header/comment admits 1.17; `packages/server/src/agent-update-plan-preview-router.test.ts`,
   `agent-integrations-router.test.ts`, `cli-validate-findings-router.test.ts`,
