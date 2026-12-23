@@ -11,14 +11,7 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 
 ### Requirement: OpenSpecUI 24 Agent Delivery Inventory
 
-`/config/agents` SHALL select the official Agent inventory from the admitted running OpenSpec CLI version and
-SHALL report delivery where that line actually writes it. The v24 line carries the 2.3 inventory forward
-unchanged across the 2.4 line (Amazon Q Developer retired at 2.0, 38 installer-catalog tools added at 2.1) and delivers skills
-through one shared `~/.agents/skills` copy linked into each tool's own skills tree, with no command files at
-all. Registry metadata SHALL remain distinguishable from delivered state, and a retired line SHALL project no
-v24 inventory.
-
-Scenario titles below are inherited scenario identity: a title that names an older line names the era that introduced the check, while every scenario body states the OpenSpecUI 24 classification.
+`/config/agents` SHALL select the official Agent inventory from the admitted running OpenSpec CLI version. For the v24 line it SHALL project the 2.4 delivery reality: the 2.3 inventory carried forward, one shared `~/.agents/skills` delivery (linked or copied per tool), and no command-file target. Registry metadata SHALL remain distinguishable from delivered state, and a retired line SHALL project no v24 inventory.
 
 #### Scenario: Series rotation carries the physical inventory forward
 

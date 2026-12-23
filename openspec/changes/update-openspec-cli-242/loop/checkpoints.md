@@ -34,7 +34,7 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 
 ## CP3 — Truth surfaces and review
 
-- [ ] Report and all four spec deltas validate under `openspec validate update-openspec-cli-242 --strict`.
+- [x] Report and all four spec deltas validate under `openspec validate update-openspec-cli-242 --strict` (three overlong bodies shortened in Round-A folding; exit 0).
 - [ ] Stale `opsx-workflow-ui` positive executable claims are repaired to 2.4.2; `projection-contract-truth`
       generator baseline says 2.4.2; config center baseline says 2.4.2.
 - [ ] `AGENTS.md` decision and live pin updated; `references/openspec` gitlink `4f28a56a`.
@@ -44,7 +44,7 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 
 ## CP4 — Delivery and release
 
-- [ ] Focused fixtures green; format/lint/typecheck/test:ci/test:browser:ci gates run with actual results
+- [ ] Every changed TS/TSX physical file carries a 2026-12-23 dated header entry, verified mechanically; focused fixtures green; format/lint/typecheck/test:ci/test:browser:ci gates run with actual results
       recorded; clean SSG/export not affected or verified per repo law.
 - [ ] Implementation PR merged with `mergedAt` verified; archive PR merged with `mergedAt` verified.
 - [ ] Release: main head (version PR merge), remote tags, GitHub Release, per-package npm all verified

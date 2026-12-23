@@ -106,3 +106,65 @@ the measured absence once as red evidence.
   current truth and conflict with new pin proof; S3 explicitly fixes them.
 - The fixture matrix has 22 existing v24 suites; focused subset uses substring filters only, never
   quoted globs or `test --`.
+
+## Round-A corrections (folded)
+
+- **Header obligation**: every touched TS/TSX file (sources, tests, scripts, stories) receives a
+  2026-12-23 dated header entry preserving existing Original request/history lines; no file edits
+  without a header update. Falsifier: `git diff --name-only` list vs grep for 2026-12-23 in every
+  changed `.ts`/`.tsx` file.
+- **Explicit literal surfaces** (file:line list for S1):
+  - `packages/core/src/tool-init-state.ts:74` baseline constant + header stale 1.17 prose at lines
+    10-12 and 590-592 (`stable 1.17.x` / `1.10.x through 1.16.x`).
+  - `packages/core/src/tool-init-state.test.ts:544` baseline assertion and every positive stamp
+    (`v2.4.1` / `'2.4.1'` at lines 190, 205, 240, 258, 262, 279, 286, 305, 332, 354, 358, 375, 397,
+    419, 432, 440, 504, 517, 523, 528, 544, 639, 657, 670, 796, 809, 885, 1121, 1137, 1151, 1156);
+    keep retired samples (`1.17.0`, `1.16.1`, `2.3.0`) as below-admitted evidence.
+  - `packages/core/src/openspec-compat.ts:54-57` current-pin prose (pinned v2.4.2; floor 2.4.0
+    stays), and `packages/core/src/openspec-compat.test.ts:81,220` in-window parse samples stay
+    deliberately (2.4.0/2.4.1/openspec 2.4.2/2.4.1-beta.2).
+  - `packages/core/src/agent-delivery-registry.test.ts:1073` admitted `['2.4.1','2.4']` sample
+    rotates to `['2.4.2','2.4']`; `packages/core/src/agent-delivery-registry.ts:3,7,10,235,282-283`
+    stale 1.17 current-line comments corrected to 2.4 (series constants remain '2.4').
+  - `packages/core/src/opsx-kernel-cli-projection.test.ts:552-553,568,739,796,853,939,958,968,996,
+    1008,1110,1146,1182,1230,1256` admitted sample/type `'2.4.1'` -> `'2.4.2'`; `2.3.0` stays
+    boundary.
+  - `packages/web/src/routes/config-agents.test.tsx:406` generatedByVersion fixture sample rotates
+    to `'2.4.2'` (positive current-line sample); older `1.6.0` stays historical.
+  - `packages/web/scripts/w2-project-binding-playwright.ts:58,150`, server cold-start commit/version
+    assertions, `packages/server/src/*.test.ts` admitted-session samples rotate to `2.4.2`.
+    `packages/server/src/planning-cli-projection-service.test.ts:946` fake CLI version `2.3.0` is
+    below-admitted under v24 and silently falls back to serial status; rotate its fake version to
+    `2.4.2` and assert batch `status --all` invocation.
+  - `packages/core/src/opsx-kernel-status-warnings.test.ts:127` fake CLI `1.17.0` is below-admitted
+    under v24; rotate to `2.4.2` and assert the batch path actually uses `status --all`.
+  - `packages/core/src/cli-contracts/workflow.test.ts:343,1094` stale 1.17 comments (and header)
+    corrected.
+  - `scripts/capture-installer-catalog.mjs:18` reads `skills@1.9.0`; rotate to the pinned
+    dependency `skills@1.10.1` and record measured byte-equal 1.9.0/1.9.1/1.10.1 catalog output (no
+    generated catalog change).
+  - `CLAUDE.md:124` current-report pointer still `references/openspec-1.16.0-report.md`; rotate to
+    `references/openspec-2.4.2-report.md` and move the older list to historical. Root `README.md:119`
+    / `README-zh.md:106` upgrade command still `@2.3`; rotate to `@2.4` (and confirm
+    `packages/cli/README.md` stays in sync per release README law).
+  - `AGENTS.md:502` live pin -> `v2.4.2`/`4f28a56a`; add dated 2026-12-23 architecture decision;
+    `openspec/specs/**` current pin/baseline statements rotate in deltas.
+- **Explore fixture constraints**: a pristine project dry-run may emit an extra
+  `~/.config/openspec/config.json` row (measured: 3 rows on fresh init before references removal);
+  assert the two Explore reference rows (or settle first) rather than exact two-row equality.
+  Normalize path separators; assert canonical `.agents` reference files on both platforms and
+  assert symlink vs copy only behind `process.platform` (win32 copies at project scope,
+  upstream `src/core/skill-instant.ts:128`); keep `pinnedFixtureEnv` HOME/USERPROFILE/XDG isolation.
+- **Dependency provenance**: rotate `scripts/capture-installer-catalog.mjs` skills path to
+  `skills@1.10.1` and record measured byte-equal 1.9.0/1.9.1/1.10.1 catalogs (no data change).
+- **Strict validation**: three overlong requirement bodies shortened so
+  `validate update-openspec-cli-242 --strict` exits 0 before archiving.
+- **Additional stale-truth findings from local audit**: `packages/server/src/agent-delivery-projection-service.test.ts`
+  header/comment admits 1.17; `packages/server/src/agent-update-plan-preview-router.test.ts`,
+  `agent-integrations-router.test.ts`, `cli-validate-findings-router.test.ts`,
+  `change-diff-evidence-service.test.ts`, `router.test.ts`, `tool-subscription-router.test.ts`
+  have stale 1.17 admitted labels; `packages/web/src/components/cli-health-gate.test.tsx` header
+  mentions v17 history only (keep historical); 7 v24 fixture files are absent from typecheck lanes
+  (`official-cli-v24-lifecycle`, `parser-acceptance`, `preset`, `project-config-failure`,
+  `scenario-step`, `unrecognized-delta-section`, `widened-decoders`) — add them to the appropriate
+  `packages/core/tsconfig.*-tests.json` lane so typed-test-evidence covers them.

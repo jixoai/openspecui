@@ -11,12 +11,7 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 
 ### Requirement: Pinned Workflow Fixtures Are Executable
 
-OpenSpecUI SHALL prove each accepted workflow contract against the pinned OpenSpec 2.4.2 executable, the
-line-floor behavior with the retained pinned 2.4.0 executable, and capability-boundary rejections with
-the retained pinned 2.3.0 below-admitted executable; a requirement may name a retained historical
-carry-forward control where that fixture records one. A hand-authored payload alone SHALL NOT establish
-support for the CLI line, and a fixture for a retired line SHALL NOT be reused as positive evidence for
-the current line.
+OpenSpecUI SHALL prove each accepted workflow contract against the pinned OpenSpec 2.4.2 executable, the line-floor behavior with the retained 2.4.0 executable, and capability-boundary rejections with the retained 2.3.0 below-admitted executable. Historical carry-forward controls MAY appear where a fixture names them. A hand-authored payload SHALL NOT establish CLI support, and a retired line's fixture SHALL NOT be reused as positive evidence.
 
 #### Scenario: Both supported lines preserve planning/task separation
 
@@ -150,11 +145,7 @@ stays green and `--strict` fails.
 
 ### Requirement: Unrecognized Delta Section Severity Fixture Proof
 
-The pinned fixture matrix SHALL prove the 2.4.2 verdict for a requirement authored under a header that
-reads as a delta operation but is not one: validation reports it as an ERROR, so plain validation already
-fails, and archive refuses the change instead of silently dropping the block. A prose section SHALL stay a
-WARNING with the change valid, and the retained historical 1.16.1 carry-forward boundary SHALL report the same verdicts, so the
-behavior is proven to be carried forward rather than reintroduced.
+The pinned fixture matrix SHALL prove the OpenSpec 2.4.2 verdict for a requirement authored under a header that reads as a delta operation but is not one: validation reports an ERROR and archive refuses the change. A prose section SHALL stay a WARNING with the change valid, and the retained historical 1.16.1 carry-forward boundary SHALL report the same verdicts.
 
 #### Scenario: A near-miss delta header is an error that already fails plain validation
 

@@ -81,8 +81,9 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
 
 - Project scope (`init <project> --tools claude --scope project`): files exist at
   `.agents/skills/openspec-explore/references/create-change.md` and
-  `.agents/skills/openspec-explore/references/project-recovery.md`; the linked `.claude/skills`
-  tree exposes the same skill directory.
+  `.agents/skills/openspec-explore/references/project-recovery.md`; on POSIX the `.claude/skills`
+  tree links to the canonical `.agents/skills` skill, while on win32 upstream copies the project
+  skill files instead of linking (`src/core/skill-installer.ts:128`).
 - Global scope (`init <project> --tools claude`): files exist under
   `$HOME/.agents/skills/openspec-explore/references/`.
 - After removing `references/`, project-scope `update --dry-run --json` returns:
@@ -97,6 +98,11 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
       {
         "path": ".agents/skills/openspec-explore/references/project-recovery.md",
         "action": "add",
+        "tool": "openspec"
+      },
+      {
+        "path": "~/.config/openspec/config.json",
+        "action": "update",
         "tool": "openspec"
       }
     ],
@@ -118,6 +124,11 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
   `ci: bump actions/setup-node (#2429)` do not touch a consumed OpenSpecUI contract.
 - Upstream skill-template tests and installed skill content are CLI-owned artifacts; OpenSpecUI
   never hand-writes or deletes Agent artifacts.
+- `scripts/capture-installer-catalog.mjs` still reads `skills@1.9.0` while the pinned CLI depends
+  on `skills@1.10.1`. Measured catalogs for 1.9.0/1.9.1/1.10.1 are identical (79 agents, byte-equal
+  export), so the generated `installer-catalog-tools.ts` is unchanged. Decision for this rotation:
+  rotate the script path to the pinned `skills@1.10.1` dependency and record the measured equality
+  (no generated data change), keeping the script aligned with the pinned CLI dependency.
 
 ### P4 — fixture evidence
 
@@ -172,6 +183,6 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
 - Release via Manager Mode: `changeversion` → version PR CI green → merge → release workflow
   success → four independent facts per package (main head, remote tags, GitHub Release, npm
   per-package latest/version) → verify gitlink unchanged → resource cleanup and residue audit.
-- No Owner visual acceptance is required: this rotation has zero production UI/rendering changes;
-  the vision/smoke verification is limited to confirming the existing application still projects
-  the same UI, with no visual acceptance artifact needed.
+- Owner visual acceptance is not required for this rotation (zero production UI/rendering changes);
+  automated smoke evidence verifies the existing application projects the same UI, and this report
+  does not claim or mark Owner acceptance as complete.
