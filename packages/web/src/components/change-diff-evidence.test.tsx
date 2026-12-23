@@ -127,7 +127,7 @@ describe('ChangeDiffEvidence', () => {
     }
   })
 
-  it('renders the MODIFIED delta diff with line roles, warning, and CLI provenance on an admitted 2.3 session', async () => {
+  it('renders the MODIFIED delta diff with line roles, warning, and CLI provenance on an admitted 2.4 session', async () => {
     diffEvidenceQuery.mockResolvedValue(executedEvidence())
     const { container } = render(<ChangeDiffEvidence changeId="add-search" />)
 

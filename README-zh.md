@@ -90,10 +90,10 @@ context、rules、operation guidance 与 lifecycle actions，因此 change 可�
 它还引入按项目的 store checkout：`store:` 接受 `{ id, checkout: dedicated }`，`store bind|unbind` 管理
 checkout；`update --dry-run --json` 新增固定的 `asks`（交互式更新是否会提问），2.4.1 起再新增机器级
 `globalSkills` 行及逐文件 edit 分类。`preset *`（无 `--json`）与 checkout 生命周期仍归 CLI 所有；
-OpenSpecUI 只读取并保留声明，不创建或绑定 checkout。2.3 的 Agent 模型原样沿用。Agent 技能改为一次全局安装：universal 工具读共享的
+OpenSpecUI 只读取并保留声明，不创建或绑定 checkout。2.3 的 Agent 模型在 2.4.0–2.4.2 原样沿用。Agent 技能改为一次全局安装：universal 工具读共享的
 `~/.agents/skills`，其余工具读 installer catalog 声明的各自全局目录（项目仍可保留自己的一份）；命令
 文件彻底不再生成，因此 `delivery` 成为退休键——旧配置仍可携带，OpenSpecUI 只把它当证据展示，不再当开关。已接受清单为 87 个工具（49 个注册表声明 + 38 个来自上游
-installer catalog），Amazon Q Developer 退役并由 Kiro 接替。生成来源从 `SKILL.md` 的 `generatedBy`
+installer catalog；上游在 2.4.0–2.4.2 未新增工具），Amazon Q Developer 退役并由 Kiro 接替。生成来源从 `SKILL.md` 的 `generatedBy`
 标记改为 installer 的 `~/.agents/.skill-lock.json`，OpenSpecUI 读取它，避免刚安装完就被误报为 stale。
 2.3 新增一个命令组 `lifecycle`，其解析后的动作挂在工作流钩子上；OpenSpecUI 将其解码为类型化证据，
 但不用它把关 apply 状态。`update --dry-run`/`--json` 与 `openspec install` 仍由 CLI 自己拥有；

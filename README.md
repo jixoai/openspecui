@@ -98,14 +98,15 @@ a change's schema, context, rules, operation guidance, and lifecycle actions, so
 fact on `update --dry-run --json` (whether an interactive update would prompt) and, from 2.4.1,
 machine-wide `globalSkills` rows with per-file edit classification. `preset *` (no `--json`) and the
 checkout lifecycle remain CLI-owned; OpenSpecUI reads and preserves the declarations without creating
-or binding checkouts. The 2.3 Agent model carries forward unchanged. Agent skills come from one global
+or binding checkouts. The 2.3 Agent model carries forward unchanged across 2.4.0–2.4.2. Agent skills come from one global
 install: a
 universal tool reads the shared `~/.agents/skills` tree, and every other tool reads its own global
 folder from the installer catalog (a project may still keep its own copy). Command files are no
 longer generated at all, so `delivery` is a retired key that older configs may still carry and
 OpenSpecUI presents as evidence rather than a lever. The admitted
 inventory is 87 tools — 49 registry-declared plus 38 supplied by the upstream installer catalog —
-with Amazon Q Developer retired in favour of Kiro. Generator provenance moves from a `SKILL.md`
+with Amazon Q Developer retired in favour of Kiro; upstream added no tools in 2.4.0–2.4.2.
+Generator provenance moves from a `SKILL.md`
 stamp to the installer's `~/.agents/.skill-lock.json`, which OpenSpecUI reads so a fresh install is
 not misreported as stale. The 2.3 line adds one command group, `lifecycle`, whose resolved actions
 attach to workflow hooks; OpenSpecUI decodes them as typed evidence without gating apply state.

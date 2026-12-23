@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Project the unified OpenSpec 1.15 Agent registry into exact skill and command artifact state.
+ * 1. Project the unified OpenSpec 2.4 Agent registry into exact skill and command artifact state.
  * 2. Report partial, stale-version, cleanup-needed, migration-required, and unavailable states from physical evidence.
  * 3. Observe user-global skill roots (e.g. MiniMax Code) without ever cleaning or migrating them here.
  * 4. Preserve bounded reactive directory observation and fresh one-shot reads: settle every input
@@ -103,7 +103,7 @@ export const SHARED_GLOBAL_SKILLS_ROOT = '.agents'
 export const PROJECT_SKILLS_TARGET_MARKER = '.openspec-target'
 
 /**
- * Resolve the skills scope for one registry entry under the **2.3 model**.
+ * Resolve the skills scope for one registry entry under the **2.4 model**.
  *
  * `INSTALLER_AGENT_FACTS` is generated from the installer the pinned CLI depends on, because the
  * global root is a per-tool installer fact rather than a naming convention. A project-level
@@ -267,7 +267,7 @@ export interface ToolInitProjectionOptions {
   /**
    * Whether this project keeps its own skills (`--scope project`, or `skillsScope: project` on a
    * project that already held skills). Omitted means "detect it from `openspec/config.yaml`";
-   * defaults to the 2.3 default, the one shared global copy.
+   * defaults to the 2.4 default, the one shared global copy.
    */
   projectKeepsOwnSkills?: boolean
   /**
@@ -522,7 +522,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  *
  * 2.0 stopped stamping `generatedBy` into SKILL.md and instead records the release tag in the
  * `skills` package's lock file — the same provenance `npx skills` uses for its own bookkeeping.
- * Reading the frontmatter alone therefore reports every real 2.3.0 install as unprovenanced,
+ * Reading the frontmatter alone therefore reports every real 2.x install as unprovenanced,
  * which the readiness rule turns into a false `stale-version` issue.
  *
  * The lock is shared state, not a per-tool fact: upstream writes it once for the whole
@@ -597,7 +597,7 @@ async function areExpectedCommandContentsCurrent(
  */
 function isCurrentGeneratedByVersion(version: string | null, hasAnyArtifacts: boolean): boolean {
   if (!hasAnyArtifacts) return true
-  // Absence is not evidence of staleness. OpenSpec 2.3 records provenance only for global
+  // Absence is not evidence of staleness. The 2.x line records provenance only for global
   // installs (the skills lock); a project-scope install writes none at all, so requiring a stamp
   // would report every such project as stale right after a successful init. `stale-version` is
   // therefore claimed only when a stamp exists and names a line this build does not admit.
@@ -704,7 +704,7 @@ async function collectCleanup(
           : 'project-artifacts',
     paths,
     workflows,
-    replacementLabel: globalCleanup?.replacementLabel ?? 'OpenSpec 1.15 Agent delivery',
+    replacementLabel: globalCleanup?.replacementLabel ?? 'OpenSpec 2.4 Agent delivery',
   }
 }
 

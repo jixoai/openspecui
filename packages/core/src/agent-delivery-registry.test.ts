@@ -660,7 +660,7 @@ function assertPinnedRegistry(registry: readonly ToolConfig[]): void {
     })
   )
   expect(registryEntry(registry, 'zed')?.requiresIdeRestart).toBeUndefined()
-  // SourceCraft Code Assistant enters with 1.12 and carries forward on the admitted 2.3 line:
+  // SourceCraft Code Assistant enters with 1.12 and carries forward on the admitted 2.4 line:
   // description-only YAML commands under the default `.codeassistant` detection root,
   // natural-language skill references (upstream `NATURAL_LANGUAGE_SKILL_TOOLS`, like rovodev
   // — but with command files, unlike rovodev), no IDE restart fact, no cleanup, no migrations.

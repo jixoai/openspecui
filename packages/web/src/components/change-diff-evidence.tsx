@@ -1,10 +1,10 @@
 /**
- * Orthogonal intents (updated 2026-09-03 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Present the CLI-provided MODIFIED-delta `diff`/`warning` fields as Change Detail evidence.
  * 2. Color the unified diff body by line role (+/-/@@) without recomputing anything locally.
  * 3. Render the exact upstream warning text beside its diff so a near-miss never swallows evidence.
  * 4. Gate the fetch on the detected admitted CLI's `requirementDiff` capability (the admitted
- *    1.12 line) and on live mode: static snapshots and retired sessions never issue the
+ *    2.4 line) and on live mode: static snapshots and retired sessions never issue the
  *    transport call.
  * 5. Degrade to the existing delta presentation when the fields are absent — no fabricated diff
  *    or warning may appear.
@@ -16,6 +16,7 @@
  * Original request (2026-08-28): "使用移动端的 list-detail 思维……分成两栏，左侧 list，右侧详情。这种结构替代手风琴会更好"
  * Original request (2026-09-03): "Openspec 1.12.0 刚刚放出来，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进"
  * Owner walkthrough correction (2026-09-04): every Evidence detail layer renders the shared EvidenceLayerHeader contract (title dominant over body, house-standard border padding); this replaces each layer's local weak header.
+ * 2026-12-23 (update-openspec-cli-242): current admitted-line comments rotate to 2.4; no behavior change.
  */
 import { EvidenceLayerHeader } from '@/components/evidence-layer-header'
 import { isStaticMode } from '@/lib/static-mode'
@@ -162,8 +163,8 @@ export function ChangeDiffEvidence({
 }) {
   const rootAction = useRootActionState()
   const cli = rootAction.context?.cli
-  // `show --diff` is a `requirementDiff` capability of the admitted line (1.12 under
-  // OpenSpecUI 12). A detected-but-retired session (1.10/1.11 or a bypassed older CLI) must
+  // `show --diff` is a `requirementDiff` capability of the admitted line (1.12+; the
+  // admitted 2.4 line carries it). A detected-but-retired session (1.10/1.11 or a bypassed older CLI) must
   // never issue the call, and the server re-checks the same capability before any argv is
   // constructed.
   const capabilities = deriveOpenSpecCliCapabilities(

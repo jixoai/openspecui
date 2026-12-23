@@ -57,14 +57,16 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
   name check) without assertions/suppression. `tsc -p tsconfig.workflow-contract-tests.json` clean.
 - Server `opsx-status-list` and `planning-cli-projection-service` fakes now log argv and assert
   exactly one `status --all` invocation.
-- Focused evidence: all 24 v24 fixture suites 81 tests passed; openspec-compat 10, registry 74,
-  kernel cli projection 18, status warnings 3, schemas root 1, upstream regression 8, link-tree 7
-  passed (120). Server changed suite `change-diff-evidence-service` 9/9,
-  `cli-validate-findings-router` 4/4, `agent-update-plan-preview-router` 4/4,
-  `planning-cli-projection-service` 3/3 (status-warnings subset), `agent-integrations-router` 9/9
-  when run alone; web changed suites 76/76 (7 files); `prepare-openspec-reference.mjs` built 2.4.2
-  dist and `check-openspec-reference.mjs` OK; `openspec validate update-openspec-cli-242 --strict`
-  valid true with no issues.
+- Focused evidence: all 23 `official-cli-v24-*` suites (80 tests, including the 3 new Explore
+  tests) plus `opsx-kernel-schemas-root.fixtures.test.ts` (1) passed (24 files / 81 tests);
+  openspec-compat 10, registry 74, kernel cli projection 18, status warnings 3, schemas root 1,
+  upstream regression 8, link-tree 7 passed (120). Server changed suite
+  `change-diff-evidence-service` 9/9, `cli-validate-findings-router` 4/4,
+  `agent-update-plan-preview-router` 4/4, `planning-cli-projection-service` 3/3
+  (status-warnings subset), `agent-integrations-router` 9/9 when run alone; web changed suites
+  76/76 (7 files), then after Round-C fold the three Evidence suites 34/34;
+  `prepare-openspec-reference.mjs` built 2.4.2 dist and `check-openspec-reference.mjs` OK;
+  `openspec validate update-openspec-cli-242 --strict` valid true with no issues.
 - Environment baseline recorded: this macOS 27.2 runner's `@parcel/watcher` 2.5.1 delivers zero
   native events for created dirs/files (standalone probe and `/tmp` probe), so watcher-dependent
   tests (`tool-init-state` staged emission, `reactive-fs.test.ts` 5 timeouts,
@@ -72,27 +74,54 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
   `origin/main`; not caused by this rotation and no timeout was widened. Same tests' non-watcher
   paths and all CLI-owned fixture proofs pass.
 - Mechanical audit (positive control verified `printf '2.4.1\n' | grep -E '2\.4\.1|28818247'`):
-  `git grep -nI -E '2.4.1|28818247|openspec-cli-117' -- packages scripts README.md README-zh.md
-  AGENTS.md CLAUDE.md packages/cli/README.md openspec/specs` yields 76 hits including 14
-  CHANGELOG-derived hits; excluding `**/CHANGELOG.md` the same scope yields 62 hits, all
-  classified deliberate keeps. The wider tracked-repo scope
-  (`git grep ... -- . ':!openspec/changes/archive' ':!**/CHANGELOG.md' ':!pnpm-lock.yaml'
-  ':!references/openspec'`) yields 131 hits: 69 additional hits are historical/reporting
-  material (`references/openspec-2.4.1-report.md` 23, active change plan/loop 34 today,
-  `references/openspec-1.17.0-report.md` 2, plus the 10 `references/openspec-2.4.2-report.md`
-  provenance mentions). Excluding the active change directory, the same tracked scope yields 97
-  hits. Classified keeps:
-  - historical alias/control: `packages/core/package.json:259` (`openspec-cli-117` 1.17.0 boundary),
-    `widen-decoders:38` + `update-reconcile:47` historical pre-2.0 writer controls;
-  - historical Original request/pin/feature-introduction comments: `AGENTS.md` (v17/v23 records,
-    v24.1 old decision, live-pin historical list), `CLAUDE.md:124` historical report list,
-    `README*.md` and `packages/cli/README.md` (2.4.1 introduced `globalSkills`),
-    `prepare-openspec-reference.mjs:50`, `w2-project-binding-playwright.ts:39-40`,
-    `root-context-cold-start.integration.test.ts:31-32`, `tool-init-state.test.ts`,
-    `tool-init-state.ts`, `openspec-compat.ts` original request, `agent-delivery-registry.ts`,
-    `official-cli-v24-*` headers, web test headers;
-  - living specs retain historical 2.4.1 scenarios untouched by this change's deltas
-    (`openspec-cli-integration`, `projection-contract-truth`, `opsx-config-center`,
-    `opsx-workflow-ui`); the delta requirements now state 2.4.2 for current positive/fixture claims;
-  - in-window parse samples `openspec-compat.test.ts:81,220` (`2.4.1`, `2.4.1-beta.2`).
-  No live current-pin statement remains at 2.4.1/28818247; alias `openspec-cli-24` value is 2.4.2.
+  Current tracked-repo scope
+  `git grep -nI -E '2\.4\.1|28818247|openspec-cli-117' -- . ':!openspec/changes/archive'
+':!**/CHANGELOG.md' ':!pnpm-lock.yaml' ':!references/openspec'` yields **131 hits**.
+  Of those, 35 are in this active change's own loop files (`openspec/changes/update-openspec-cli-242`,
+  five files: intake/research-plan/checkpoints/implementation plus the specs mentions), and 35
+  are historical reports (`references/openspec-2.4.1-report.md` 23, `openspec-2.4.2-report.md`
+  10 provenance mentions, `openspec-1.17.0-report.md` 2). The remaining **61 hits** cover all
+  production/test surfaces, root/package READMEs, AGENTS.md/CLAUDE.md, scripts, and living
+  specs — every one classified below. (The narrower docs/packages scope excluding CHANGELOG
+  also yields 61 at HEAD; no live current-pin statement remains.)
+  - **Current pin/identity surfaces (all rotated to 2.4.2)**: `packages/core/package.json:264`
+    alias `openspec-cli-24` value `2.4.2`, `official-cli-v24-fixtures.ts` `['2.4.2']` + bins key,
+    `PINNED_AGENT_GENERATOR_VERSION = '2.4.2'`, `prepare-openspec-reference.mjs` `EXPECTED_COMMIT`,
+    `root-context-cold-start` + w2 `4f28a56a`, fixture samples `2.4.2`; in-window parse samples
+    `openspec-compat.test.ts:81,220` (`2.4.1`, `2.4.1-beta.2`) stay deliberately.
+  - **Live current-line comments rotated in the P4 follow-up commit** (no production behavior
+    change): `tool-init-state.ts` header/registry/model prose, `agent-delivery-registry.ts`
+    registry header + `AgentProvenanceCliSeries` prose + installer-catalog comment,
+    `agent-delivery-projection-service.ts` admitted series comments, `agent-command-content.ts`
+    generator comment, `cli-contracts/index.ts` header, web Evidence components
+    (`archived-validation-evidence.tsx`, `validation-findings-evidence.tsx`,
+    `change-diff-evidence.tsx`), `settings.tsx` install-label comment,
+    `tool-init-state.test.ts`/`agent-delivery-registry.test.ts`/`agent-delivery-projection-service.test.ts`/
+    `change-diff-evidence.test.tsx` test titles/comments.
+  - **Historical provenance / Original request / feature-introduction lines (keep)**:
+    `AGENTS.md` (v17/v23 records, 2026-12-13 v24.1 old decision, live-pin historical list),
+    `CLAUDE.md:124` historical report list, `README*.md` + `packages/cli/README.md` (2.4.1
+    introduced `globalSkills`; READMEs now also state upstream added no tools across
+    2.4.0–2.4.2), `prepare-openspec-reference.mjs:50`, `w2-project-binding-playwright.ts:39-40`,
+    `root-context-cold-start.integration.test.ts:31-32`, `tool-init-state.test.ts` history lines,
+    `openspec-compat.ts` Original request, `agent-delivery-registry.ts` history lines,
+    `official-cli-v24-*` and web test headers.
+  - **Fixture negative controls / retired aliases (keep)**: `packages/core/package.json:259`
+    `openspec-cli-117` (1.17.0 historical control), `widen-decoders:38` + `update-reconcile:47`
+    pre-2.0 writer controls, `official-cli-v23-boundary-fixtures.test.ts` header/title,
+    `official-cli-v24-*` boundary mentions.
+  - **Living specs (keep historical 2.4.1 scenarios)**: untouched scenarios in
+    `openspec-cli-integration`, `projection-contract-truth`, `opsx-config-center`,
+    `opsx-workflow-ui`; the delta requirements state 2.4.2 for current positive/fixture claims.
+  - **Active change/report hits (not product surfaces)**: the 35 loop hits are provenance and
+    audit text; reports are historical evidence.
+    No live current-pin statement remains at 2.4.1/28818247; alias `openspec-cli-24` value is 2.4.2.
+- Chronology: P4 main implementation `cae3ecca`; strengthened Explore content assertion `d00c9f5e`;
+  install-label comment `31954f9f`; audit-count correction `6f58a07a`; Round-C folding (live
+  1.15/2.3 comment rotation across production/tests/web Evidence components, Explore win32 copy
+  branch assertion, global SKILL digest/content assertions, README 2.4.0–2.4.2 wording, CP1
+  checkboxes, exact audit counts and category split) committed as the follow-up after Round-C.
+- Round-C Codex review at `6f58a07a`: NEEDS_CHANGES 8/10 — 4 P1 (remaining live 1.15/2.3
+  comments; audit count/classification mismatch; missing win32 branch in Explore fixture; audit
+  scope missing production/test surfaces) + 4 P2 (README 2.4.1-only framing, CP1 unchecked,
+  chronology, global fixture narrower). All folded above; pending re-review approval.

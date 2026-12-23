@@ -11,11 +11,11 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 
 ## CP1 — Identity rotation
 
-- [ ] Alias `openspec-cli-24` resolves to `@fission-ai/openspec@2.4.2`; lockfile change is the minimal
+- [x] Alias `openspec-cli-24` resolves to `@fission-ai/openspec@2.4.2`; lockfile change is the minimal
       identity/skills patch; `--version` prints `2.4.2`.
-- [ ] `PINNED_OPENSPEC_V24_VERSIONS = ['2.4.2']`, bins key `'2.4.2'`, generator baseline `'2.4.2'`,
+- [x] `PINNED_OPENSPEC_V24_VERSIONS = ['2.4.2']`, bins key `'2.4.2'`, generator baseline `'2.4.2'`,
       all exact commit constants = `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6`.
-- [ ] `node scripts/prepare-openspec-reference.mjs` builds the pinned 2.4.2 submodule distribution
+- [x] `node scripts/prepare-openspec-reference.mjs` builds the pinned 2.4.2 submodule distribution
       and exits 0; `node scripts/check-openspec-reference.mjs` exits 0.
 - [x] Full-repo mechanical literal audit: no live current pin statement remains `2.4.1` / `28818247`;
       every remaining hit classified as deliberate keep.
@@ -42,6 +42,9 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 - [x] Round-A dual-channel findings folded; Round-B explicit approval recorded: Codex channel APPROVE, score
       9/10 at `90859d55` (Round-A 6/10 -> Round-B v2 8/10 -> Round-B v3 9/10); research channel findings folded
       and re-verified at `90859d55`.
+- [ ] Round-C implementation review: Codex Round-C NEEDS_CHANGES 8/10 on HEAD `6f58a07a` (4 P1: remaining
+      live 1.15/2.3 comments; audit count/classification mismatch; Explore fixture missing win32 copy branch;
+      audit scope omitted production/test surfaces; plus 4 P2). Folding in progress; approval pending.
 
 ## CP4 — Delivery and release
 

@@ -161,10 +161,10 @@ function findToolState(
 }
 
 /**
- * Write one skill the way a project-scope 2.3 install does.
+ * Write one skill the way a project-scope 2.4 install does.
  *
  * The project marker makes every tool read the project tree, and the skill file carries no
- * `generatedBy` stamp — 2.3 stopped writing one. Global installs record provenance in the
+ * `generatedBy` stamp — 2.x stopped writing one. Global installs record provenance in the
  * installer lock; a project-scope install has none, which must not read as stale.
  */
 async function writeGeneratedSkill(
@@ -321,7 +321,7 @@ describe('AgentDeliveryProjectionService', () => {
       })
       expect(findToolState(current, 'claude')).toMatchObject({
         status: 'initialized',
-        // No stamp, and none is required: 2.3 writes provenance only for global installs.
+        // No stamp, and none is required: the 2.x line writes provenance only for global installs.
         generatedByVersion: null,
         issues: [],
         installedSkillWorkflows: ['update'],
@@ -543,7 +543,7 @@ describe('AgentDeliveryProjectionService', () => {
     }
   })
 
-  it('selects the full inventory for an admitted 2.3 session and matches the Core selector', async () => {
+  it('selects the full inventory for an admitted 2.4 session and matches the Core selector', async () => {
     clearCache()
     const projectDir = await mkdtemp(join(tmpdir(), 'openspecui-agent-delivery-116-'))
     const environment = new EnvironmentAuthorityFixture(
@@ -565,8 +565,8 @@ describe('AgentDeliveryProjectionService', () => {
       await writeGeneratedSkill(projectDir, 'update')
       const current = await service.getCurrent()
 
-      // The admitted 1.15 session projects the complete registry (a pure series rotation:
-      // 1.15.0 adds no upstream tools), and the service projection agrees exactly with the
+      // The admitted 2.4 session projects the complete registry (a pure series rotation:
+      // 2.4 adds no upstream tools), and the service projection agrees exactly with the
       // Core series selector over the same detected version (the service strips the
       // selector's internal provenance fields before publishing).
       const admitted = selectAgentDeliveryRegistry('2.4.2')

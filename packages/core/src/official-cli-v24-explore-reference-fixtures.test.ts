@@ -90,10 +90,18 @@ describe('pinned OpenSpec 2.4.2 Explore skill references fixtures', () => {
     // while win32 copies it (upstream `skill-installer.ts` win32 project-scope copy branch).
     const toolSkillPath = join(project, '.claude', 'skills', 'openspec-explore', 'SKILL.md')
     expect(await pathExists(toolSkillPath)).toBe(true)
+    const toolSkillRoot = join(project, '.claude', 'skills', 'openspec-explore')
     if (process.platform !== 'win32') {
-      const link = join(project, '.claude', 'skills', 'openspec-explore')
-      expect((await lstat(link)).isSymbolicLink()).toBe(true)
-      expect(await readlink(link)).toBe(join('..', '..', '.agents', 'skills', 'openspec-explore'))
+      expect((await lstat(toolSkillRoot)).isSymbolicLink()).toBe(true)
+      expect(await readlink(toolSkillRoot)).toBe(
+        join('..', '..', '.agents', 'skills', 'openspec-explore')
+      )
+    } else {
+      expect((await lstat(toolSkillRoot)).isSymbolicLink()).toBe(false)
+      expect(await pathExists(toolSkillPath)).toBe(true)
+      for (const relative of EXPLORE_REFERENCES) {
+        expect(await pathExists(join(toolSkillRoot, relative)), relative).toBe(true)
+      }
     }
 
     const referencesDir = join(skillRoot, 'references')
@@ -152,6 +160,18 @@ describe('pinned OpenSpec 2.4.2 Explore skill references fixtures', () => {
     expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
 
     const globalSkillRoot = join(home, '.agents', 'skills', 'openspec-explore')
+    const globalSkillText = await readFile(join(globalSkillRoot, 'SKILL.md'), 'utf8')
+    expect(globalSkillText).toContain(`references: "${REFERENCE_DIGEST}"`)
+    const globalCreateChange = await readFile(
+      join(globalSkillRoot, 'references', 'create-change.md'),
+      'utf8'
+    )
+    expect(globalCreateChange).toContain('# Create a new change')
+    const globalProjectRecovery = await readFile(
+      join(globalSkillRoot, 'references', 'project-recovery.md'),
+      'utf8'
+    )
+    expect(globalProjectRecovery).toContain('# When the project check fails')
     for (const relative of EXPLORE_REFERENCES) {
       expect(await pathExists(join(globalSkillRoot, relative)), relative).toBe(true)
     }

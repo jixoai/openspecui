@@ -132,8 +132,8 @@ export type AgentCliSeries = '2.4'
  * Historical provenance lines for registry facts that predate or retire out of the
  * admitted window (`minCliSeries`, `requiresIdeRestartSince`, and on-disk
  * `generatedBy` stamps typed at their consumers). Selection math treats them as
- * ordered history: a provenance line below the admitted line never gates a v15
- * inventory, and retired admitted lines ('1.10'/'1.11'/'1.12'/'1.13'/'1.14') select no
+ * ordered history: a provenance line below the admitted line never gates a 2.4
+ * inventory, and retired admitted lines ('1.10' through '2.3') select no
  * inventory at all.
  */
 export type AgentProvenanceCliSeries =
@@ -360,11 +360,11 @@ const projectCleanup = (...patterns: string[]): AgentProjectCleanup => ({
 })
 
 /**
- * Complete OpenSpec 1.15 Agent delivery registry in official order (the newest admitted
- * line). 1.15 adds no new Agent tools — a pure series rotation; the ten 1.14 entries
- * (amp, atomcode, codestudio, dsh, easycode, gigacode, grok, gsd, veai, warp) and the
- * Bob Shell → IBM Bob rebrand carry forward, as does every 1.13/1.12/1.11 physical
- * fact (including Kilo's `.kilo/command/` rotation).
+ * Complete OpenSpec 2.4 Agent delivery registry in official order (the newest admitted
+ * line). 2.4 adds no new Agent tools — a pure series rotation; the ten 1.14 entries
+ * (amp, atomcode, codestudio, dsh, easycode, gigacode, grok, gsd, veai, warp), the 87-tool
+ * 2.3 inventory, and every earlier physical fact (including Kilo's `.kilo/command/`
+ * rotation) carry forward.
  */
 export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
   {
@@ -1022,7 +1022,7 @@ export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
     capability: 'skills-invocable',
     command: null,
   },
-  // The installer-catalog half of the admitted inventory. OpenSpec 2.3 derives these from the
+  // The installer-catalog half of the admitted inventory. OpenSpec 2.4 derives these from the
   // `skills` package, so they are generated (see scripts/capture-installer-catalog.mjs) rather than
   // hand-transcribed. They are skills-only targets: none carries a command artifact, because 2.0
   // stopped writing command files for every tool.
