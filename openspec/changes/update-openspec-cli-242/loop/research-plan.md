@@ -47,6 +47,39 @@ Falsifiers:
 
 ### S2 — executable Explore-reference fixture proof (new file)
 
+- Add the new fixture to `packages/core/tsconfig.workflow-contract-tests.json` and add the seven
+  existing unlaned v24 fixtures (`lifecycle`, `parser-acceptance`, `preset`,
+  `project-config-failure`, `scenario-step`, `unrecognized-delta-section`, `widened-decoders`) to
+  the appropriate lane.
+- Assert global-scope init initially writes both `$HOME/.agents/skills/openspec-explore/references/`
+  files, not only the removal repair; assert canonical `.agents` files on both platforms and only
+  branch symlink/copy behind `process.platform`.
+- Add a 2.3.0 boundary proof only for what its fixture can execute: `preset add` is an unknown
+  command and `update --dry-run --json` omits `asks`/`globalSkills`; do not claim an unimplemented
+  preset-linked `status` member proof.
+- Add mechanical fixture-boundary checks: no `as any`/`@ts-ignore`/`@ts-expect-error`/suppression
+  comments in the new file, timestamped header present, and no widened timeout for fixture timing.
+- Stale fixture comments: `official-cli-v24-update-reconcile-fixtures.test.ts:41` and
+  `official-cli-v24-widened-decoders.test.ts:32` describe `openspec-cli-117` as "below-admitted
+  boundary"; under v24 it is a historical carry-forward/pre-2.0 writer control while the boundary
+  alias is `openspec-cli-2` (2.3.0) — clarify wording.
+- Exact stale labels to classify or rotate: `opsx-kernel-status-warnings.test.ts:57,59` fake 1.17
+  comments; `cli-validate-findings-router.test.ts:203` and
+  `agent-update-plan-preview-router.test.ts:166` `1.17.0` negative samples (functional under v24 but
+  above older boundary; classify or rotate to `2.3.0`); stale 1.17 test titles/comments at
+  `change-diff-evidence-service.test.ts:104`, `cli-validate-findings-router.test.ts:133`,
+  `agent-integrations-router.test.ts:163,273`, `agent-delivery-projection-service.test.ts:8,268,286`,
+  `planning-cli-projection-service.test.ts:29`, `agent-update-plan-preview-router.test.ts:5`.
+- Living specs retain historical-era 1.12/1.13/1.14 "admitted" statements in untouched requirements
+  (`opsx-workflow-ui:12,34,401,615,784`, `openspec-cli-integration:292,306,495,524,560,573`);
+  classify as deliberate historical-era keeps (not current-pin statements) or schedule a separate
+  truth sweep. Record that classification in the audit.
+- Report precision fixes folded: word counts attribute to generated SKILL.md; dependency sentence
+  distinguishes direct `skills` from lockfile/transitive and website bumps; config-row JSON
+  environment/sequence stated; `skill-installer.ts:128` reference path; skill@1.9.0/1.9.1/1.10.1
+  catalog equality recorded; Owner release-confirmation gate precedes changeversion; pending
+  ButtonGroup changeset co-versions next patch noted.
+
 Create `packages/core/src/official-cli-v24-explore-reference-fixtures.test.ts` (new file only):
 
 1. Project-scope `init --tools claude --scope project` on pinned 2.4.2 writes both

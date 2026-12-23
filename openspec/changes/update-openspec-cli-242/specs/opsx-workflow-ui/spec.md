@@ -26,9 +26,8 @@ OpenSpecUI SHALL prove each accepted workflow contract against the pinned OpenSp
 - **GIVEN** the retained pinned 2.3.0 executable is evaluated against the OpenSpecUI 24 admission gate
 - **WHEN** the fixture matrix asserts the capability boundary
 - **THEN** 2.3.0 SHALL be recorded as below-admitted for the v24 window
-- **AND** the 2.4-only members SHALL be absent on the 2.3.0 boundary: `update --dry-run --json` SHALL
-  omit `asks` and `globalSkills`, `preset` SHALL not resolve, and the preset-linked `status` member
-  SHALL be absent
+- **AND** the 2.4-only members SHALL be absent on the 2.3.0 boundary: `preset` SHALL not resolve
+  (unknown command) and `update --dry-run --json` SHALL omit `asks` and `globalSkills`
 - **AND** the 2.4.0 floor executable SHALL emit `asks` while omitting `globalSkills`, and SHALL not
   persist `skillsScope: project`, distinguishing the line's own floor from its pinned patches
 - **AND** the 2.4.2 executable SHALL prove the accepted payloads
@@ -256,6 +255,8 @@ through its own update plan.
   `~/.agents/skills/openspec-explore/references/create-change.md` and
   `~/.agents/skills/openspec-explore/references/project-recovery.md`
 - **AND** the project plan SHALL NOT synthesize project-relative rows for those files
+- **WHEN** a fresh global-scope `openspec init <project> --tools claude` runs
+- **THEN** both reference files SHALL exist under `$HOME/.agents/skills/openspec-explore/references/`
 
 #### Scenario: The 2.4.0 floor lacks the Explore references
 

@@ -20,8 +20,9 @@ per path). Therefore OpenSpecUI makes **no production projection change**: only 
 fixture constants, generator staleness baseline, documentation/spec truth, and executable fixture
 proof rotate.
 
-The one upstream `src/` change is `src/core/templates/workflows/explore.ts` (+60/−252): the Explore
-skill is shortened from 3,323 to 1,002 words (`wc -w`) and two conditional instruction documents move
+The one upstream `src/` change is `src/core/templates/workflows/explore.ts` (+60/−252): the generated
+`skills/openspec-explore/SKILL.md` is shortened from 3,323 to 1,002 words (`wc -w`; the template
+module itself is 4,682 -> 4,006 words) and two conditional instruction documents move
 into `references/create-change.md` (added) and `references/project-recovery.md` (added). The installed
 `openspec-explore/SKILL.md` frontmatter gains `metadata.references: "ca4737a31c3c"`. The rest of the
 upstream range is tests, CI workflows, website docs, dependency bumps, and the Version Packages
@@ -46,7 +47,7 @@ gate change rather than a patch rotation.
 | Agent contract surface    | `docs/agent-contract.md` **byte-identical**                                       |
 | Other fixed surfaces      | `profiles.ts`, `command-generation/`, `cli/index.ts`, `config.ts`, `shared/skill-generation.ts`, `skill-templates.ts` **all byte-identical** |
 | Upstream npm package      | `@fission-ai/openspec@2.4.2`; `2.4.1` was the previous package version            |
-| Package dependency bump   | `skills` `1.9.1` → `1.10.1`; `minimatch`, `@types/node` and website deps also bumped |
+| Package dependency bump   | direct `skills` `1.9.1` → `1.10.1`; lockfile/transitive `minimatch` `11.0.9`→`11.0.10` and `@types/node` `22.20.7`→`22.20.8`; website bumps its own deps |
 | Agent catalog comparison  | Built `skills` installer catalogs for 1.9.0, 1.9.1, and 1.10.1 are identical (`getSupportedAgents()` returns the same 79 agents; serialized export JSON byte-equal) |
 
 ## Patch delta by contract relevance
@@ -88,7 +89,7 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
   skill files instead of linking (`src/core/skill-installer.ts:128`).
 - Global scope (`init <project> --tools claude`): files exist under
   `$HOME/.agents/skills/openspec-explore/references/`.
-- After removing `references/`, project-scope `update --dry-run --json` returns:
+- After removing `references/` (isolated default HOME; under `pinnedFixtureEnv` with `XDG_CONFIG_HOME` the extra config row is absolute and its action may be `add` or `update`), project-scope `update --dry-run --json` returns:
   ```json
   {
     "changes": [
@@ -124,6 +125,9 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
 - `test: stop replacing process.env in config edit and store Git tests (#2452)`,
   `docs(community): add ks-gated schema (#2437)`, dependency bumps (`#2433`, `#2432`), and
   `ci: bump actions/setup-node (#2429)` do not touch a consumed OpenSpecUI contract.
+- `skills@1.10.1` changes internal `defaultInstallMode`/`getAgentBaseDir` behavior; probes across
+  2.4.1 vs 2.4.2 for seven tools measured identical project/global link/copy layouts, and OpenSpecUI
+  does not import `skills` directly, so the projection is insulated.
 - Upstream skill-template tests and installed skill content are CLI-owned artifacts; OpenSpecUI
   never hand-writes or deletes Agent artifacts.
 - `scripts/capture-installer-catalog.mjs` still reads `skills@1.9.0` while the pinned CLI depends
@@ -180,6 +184,9 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
 - Window `>=2.4.0 <2.5.0`; current/recommended stable 2.4.x; pinned `v2.4.2` (`4f28a56a`).
 - Positive fixture executable `openspec-cli-24` prints `2.4.2`; floor `openspec-cli-240` prints
   `2.4.0`; boundary `openspec-cli-2` prints `2.3.0`.
+- Owner confirmation precedes `changeversion` (upstream-rotation P6: continuing work is not release
+  authorization); the pending `.changeset/adopt-ui-sdk-button-group.md` shares the fixed group and
+  will co-version the next patch release.
 - `references/openspec` gitlink must end at `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6` and must not
   be reverted by the version commit.
 - Release via Manager Mode: `changeversion` → version PR CI green → merge → release workflow
