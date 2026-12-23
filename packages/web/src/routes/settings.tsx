@@ -375,7 +375,7 @@ export function Settings() {
   // The install stream installs the admitted series; never present an out-of-range registry
   // latest as the update target (issue #258). Only a recommended (current-series) latest can be
   // named literally — under the v24 single-series window any non-recommended latest (an older
-  // line or an unpublished 1.18) would mislabel the actually-installed 1.17.x, so it falls back
+  // line or an unpublished 2.5) would mislabel the actually-installed 2.4.x, so it falls back
   // to the series label.
   const pinnedInstallSpec = `@fission-ai/openspec@${OPENSPEC_CLI_TARGET_SERIES}`
   const updateTargetVersion =
