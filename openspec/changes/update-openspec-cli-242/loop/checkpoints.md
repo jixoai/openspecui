@@ -57,7 +57,10 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
       same three newly rewritten fixture-intent attributions (2.4 note-code widening restored to
       2.3; nonexistent 1.13.2 control claim replaced with the real 2.3.0 boundary suite; the
       project-config `invalid_store_pointer` control stated as measured on both 2.4.2 and 1.16.1)
-      plus the stale 63→64 TS/TSX count; all folded in the next commit, final approval pending.
+      plus the stale 63→64 TS/TSX count; all folded in `e393b84a`. Final Round-C re-review at
+      `e393b84a`: Codex APPROVE 10/10 (v5 findings fixed, three focused fixture suites 8/8, format
+      clean, strict valid, audit stable 94/35/59, all 64 headers dated); research channel re-review
+      requested at the same head.
 
 ## CP4 — Delivery and release
 
