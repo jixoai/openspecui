@@ -74,16 +74,17 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
   `origin/main`; not caused by this rotation and no timeout was widened. Same tests' non-watcher
   paths and all CLI-owned fixture proofs pass.
 - Mechanical audit (positive control verified `printf '2.4.1\n' | grep -E '2\.4\.1|28818247'`):
-  Current tracked-repo scope
+  Tracked-repo scope excluding this active change directory and CHANGELOG/lock/submodule:
   `git grep -nI -E '2\.4\.1|28818247|openspec-cli-117' -- . ':!openspec/changes/archive'
-':!**/CHANGELOG.md' ':!pnpm-lock.yaml' ':!references/openspec'` yields **131 hits**.
-  Of those, 35 are in this active change's own loop files (`openspec/changes/update-openspec-cli-242`,
-  five files: intake/research-plan/checkpoints/implementation plus the specs mentions), and 35
-  are historical reports (`references/openspec-2.4.1-report.md` 23, `openspec-2.4.2-report.md`
-  10 provenance mentions, `openspec-1.17.0-report.md` 2). The remaining **61 hits** cover all
+':!openspec/changes/update-openspec-cli-242' ':!**/CHANGELOG.md' ':!pnpm-lock.yaml'
+':!references/openspec'` yields **96 hits**. Of those, 35 are historical reports
+  (`references/openspec-2.4.1-report.md` 23, `openspec-2.4.2-report.md` 10 provenance
+  mentions, `openspec-1.17.0-report.md` 2), and the remaining **61 hits** cover all
   production/test surfaces, root/package READMEs, AGENTS.md/CLAUDE.md, scripts, and living
-  specs — every one classified below. (The narrower docs/packages scope excluding CHANGELOG
-  also yields 61 at HEAD; no live current-pin statement remains.)
+  specs — every one classified below. (The active change directory's own hits are
+  self-referential audit/provenance text and are excluded from the stable count. The narrower
+  packages/scripts/docs/specs scope excluding CHANGELOG also yields 61 at HEAD; no live
+  current-pin statement remains.)
   - **Current pin/identity surfaces (all rotated to 2.4.2)**: `packages/core/package.json:264`
     alias `openspec-cli-24` value `2.4.2`, `official-cli-v24-fixtures.ts` `['2.4.2']` + bins key,
     `PINNED_AGENT_GENERATOR_VERSION = '2.4.2'`, `prepare-openspec-reference.mjs` `EXPECTED_COMMIT`,
@@ -113,8 +114,8 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
   - **Living specs (keep historical 2.4.1 scenarios)**: untouched scenarios in
     `openspec-cli-integration`, `projection-contract-truth`, `opsx-config-center`,
     `opsx-workflow-ui`; the delta requirements state 2.4.2 for current positive/fixture claims.
-  - **Active change/report hits (not product surfaces)**: the 35 loop hits are provenance and
-    audit text; reports are historical evidence.
+  - **Reports (not product surfaces)**: the 35 historical-report hits above are provenance
+    and evidence history.
     No live current-pin statement remains at 2.4.1/28818247; alias `openspec-cli-24` value is 2.4.2.
 - Chronology: P4 main implementation `cae3ecca`; strengthened Explore content assertion `d00c9f5e`;
   install-label comment `31954f9f`; audit-count correction `6f58a07a`; Round-C folding (live
