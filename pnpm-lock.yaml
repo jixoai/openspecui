@@ -330,8 +330,8 @@ importers:
         specifier: npm:@fission-ai/openspec@2.3.0
         version: '@fission-ai/openspec@2.3.0(@types/node@22.19.1)'
       openspec-cli-24:
-        specifier: npm:@fission-ai/openspec@2.4.1
-        version: '@fission-ai/openspec@2.4.1(@types/node@22.19.1)'
+        specifier: npm:@fission-ai/openspec@2.4.2
+        version: '@fission-ai/openspec@2.4.2(@types/node@22.19.1)'
       openspec-cli-240:
         specifier: npm:@fission-ai/openspec@2.4.0
         version: '@fission-ai/openspec@2.4.0(@types/node@22.19.1)'
@@ -2233,10 +2233,10 @@ packages:
     engines: { node: '>=22.20.0' }
     hasBin: true
 
-  '@fission-ai/openspec@2.4.1':
+  '@fission-ai/openspec@2.4.2':
     resolution:
       {
-        integrity: sha512-sHQEVw9/o4K4CVLONr8kt2zIAUqruOw8snOz7AS4SdaXuecGLLJgkyO0/GXC5pD6ad2SLltXkm57+Cs4gGlI+A==,
+        integrity: sha512-Ys5uQAjCtEnMUw7PD3EfFNTd666hKZB3Rowby/a1/O4aZe3ACiO2rlYXH88XFn5QBRDbBebT3p5wfkejXYGRTQ==,
       }
     engines: { node: '>=22.20.0' }
     hasBin: true
@@ -11349,10 +11349,10 @@ packages:
     engines: { node: '>=22.20.0' }
     hasBin: true
 
-  skills@1.9.1:
+  skills@1.10.1:
     resolution:
       {
-        integrity: sha512-apCGOld13FyVhv3282T/PmDKdtaH/UI5idOGvzAfhOEsFu5lR5ih+oaYk8QbruH8Zyxh2DgBJORnnmOpz5s1Rw==,
+        integrity: sha512-1MeCSbmkj2h67upAOckv0Wvo22hjnghhJGp7NeBWkmWe0+1Pmmat5apbNd+RfmzpJZHMyD00Ztk+YojglGS6bQ==,
       }
     engines: { node: '>=22.20.0' }
     hasBin: true
@@ -13825,7 +13825,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@fission-ai/openspec@2.4.1(@types/node@22.19.1)':
+  '@fission-ai/openspec@2.4.2(@types/node@22.19.1)':
     dependencies:
       '@inquirer/core': 12.0.1(@types/node@22.19.1)
       '@inquirer/prompts': 8.7.0(@types/node@22.19.1)
@@ -13836,7 +13836,7 @@ snapshots:
       diff: 9.0.0
       ora: 9.4.1
       picomatch: 4.0.7
-      skills: 1.9.1
+      skills: 1.10.1
       tinyglobby: 0.2.17
       yaml: 2.9.1
       zod: 4.4.3
@@ -19607,7 +19607,7 @@ snapshots:
       tar: 7.5.24
       yaml: 2.9.1
 
-  skills@1.9.1:
+  skills@1.10.1:
     dependencies:
       nostics: 1.4.0
       tar: 7.5.24
