@@ -188,6 +188,12 @@ Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements). Every m
   (Codex independently reprobed that exact state); CP4 count updated to 64 and the Round-C
   disposition recorded. Codex v6 at `e393b84a`: APPROVE 10/10 (no actionable P0/P1/P2; focused
   fixture suites 8/8; format clean; strict valid; audit 94/35/59; all 64 headers dated).
+- Research channel final Round-C re-review at `7000d374` (fold verified at `e393b84a`): APPROVE
+  9/10; all four v5 findings folded and independently reproduced; non-blocking pre-existing P2
+  note recorded out of scope: upstream `UpdatePlanNoteCode` grew from 3 codes at v2.0.0 to six at
+  v2.1.0 (commit `ee9038a0`), while the repo's pre-existing `2.3.0` report and `workflow.ts:768`
+  comment call it a 2.3 widening; this rotation keeps the repo's existing attribution and leaves a
+  separate living-spec/comment truth sweep out of scope.
 
 ## P5 — CI Windows gate correction (2026-12-23)
 
