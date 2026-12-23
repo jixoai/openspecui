@@ -126,8 +126,8 @@ the measured absence once as red evidence.
 - Original request / historical provenance lines that mention 2.4.1 as the previous pin or
   feature-introduction fact, including `references/openspec-2.4.1-report.md`, archived changes, and
   README historical feature statements.
-- 2.4.0 floor / 2.3.0 boundary / 1.16.1/1.17.0 historical fixture aliases: they serve retained
-  floor/boundary/historical control roles and must not be deleted.
+- 2.4.0 floor / 2.3.0 boundary / 1.16.1/1.17.0 historical carry-forward fixture aliases: they serve retained
+  floor/boundary/historical carry-forward control roles and must not be deleted.
 - 2.4.1 mentions in `openspec/changes/archive/**`, `references/openspec-2.4.1-report.md`, changelogs.
 
 ## Risks

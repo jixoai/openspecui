@@ -39,8 +39,9 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
       generator baseline says 2.4.2; config center baseline says 2.4.2.
 - [ ] `AGENTS.md` decision and live pin updated; `references/openspec` gitlink `4f28a56a`.
 - [ ] Changeset present (`@openspecui/core: patch`, `openspecui: patch`).
-- [ ] Round-A dual-channel findings folded; Round-B explicit approval recorded (or inline-material mode
-      boundary recorded if Codex shell unavailable).
+- [x] Round-A dual-channel findings folded; Round-B explicit approval recorded: Codex channel APPROVE, score
+      9/10 at `90859d55` (Round-A 6/10 -> Round-B v2 8/10 -> Round-B v3 9/10); research channel findings folded
+      and re-verified at `90859d55`.
 
 ## CP4 — Delivery and release
 
