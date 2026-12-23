@@ -151,3 +151,18 @@ Workflow Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements)
   Folded in the Round-C v4 commit `4d560a15`; v4 at `4d560a15` APPROVE 10/10 (audit counts
   reproducible, router header law, report wording, strict validation 1 passed / 0 failed; no
   actionable P0/P1/P2).
+
+## P5 — CI Windows gate correction (2026-12-23)
+
+- Implementation PR #353 opened at head `25c30793`. Fast Gate/Changeset/CI Scope green; the
+  Windows Portability Gate failed on exactly one test, 976 passed / 6 skipped:
+  `official-cli-v24-update-plan-fixtures.test.ts` expected `.claude/skills/openspec-explore/SKILL.md`
+  as the single win32 `add` row. Upstream 2.4.2 adds the two Explore reference files, and
+  `shared-skill-install.ts` on win32 copies each file of the skill folder instead of linking the
+  folder, so the real win32 plan carries three rows: `references/create-change.md`,
+  `references/project-recovery.md`, `SKILL.md`. POSIX remains one folder-link row.
+- Fix: assert the complete per-platform `add` row array (win32 three paths, POSIX one path),
+  preserving the existing localeCompare sort check. Local pinned 2.4.2 fixture passes (1/1);
+  Prettier clean. This is a fixture-truth correction for a 2.4.2-introduced file set, not a timeout
+  or assertion relaxation. Windows gate typecheck/build/smoke steps had been skipped after the test
+  step failed and re-run on the pushed fix.
