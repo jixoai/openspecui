@@ -40,3 +40,51 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
   plan precision items were folded at `90859d55` and confirmed by Codex v3.
 - Planning baseline commits: `eef612e3` (initial plan + report), `148fad6b`/`feadab4c` (Round-A
   fold), `951efc2a` (Round-B fold), `90859d55` (research-channel fold).
+
+## P4 — implementation (2026-12-23, commit `cae3ecca`)
+
+- Identity rotation executed across the planned surfaces: fixture helper (`2.4.2`), generator
+  baseline (`2.4.2`), 22 v24 fixture headers/samples, kernel fixtures, server/web admitted-session
+  samples, cold-start/w2 commit `4f28a56a…`, `EXPECTED_COMMIT`, docs (`README` upgrade `@2.4`,
+  `CLAUDE.md` current report, package README), `AGENTS.md` decision + live pin, changeset.
+- New `official-cli-v24-explore-reference-fixtures.test.ts` (3 tests): project init writes both
+  reference files + `metadata.references: "ca4737a31c3c"`; missing references produce exact project
+  `add` rows and global `globalSkills` `add/clean` rows, dry-run non-writing, settled update
+  restores, next plan empty; 2.4.0 floor lacks both. No `as any`/suppression/timeout inflation.
+- Added 8 fixture suites (new Explore + 7 previously unlaned) to
+  `tsconfig.workflow-contract-tests.json`; exposing real type gaps in those unchecked files, fixed
+  properly (success schemas for lifecycle apply/show; `ExecFileException` callback type; nullable
+  name check) without assertions/suppression. `tsc -p tsconfig.workflow-contract-tests.json` clean.
+- Server `opsx-status-list` and `planning-cli-projection-service` fakes now log argv and assert
+  exactly one `status --all` invocation.
+- Focused evidence: all 24 v24 fixture suites 81 tests passed; openspec-compat 10, registry 74,
+  kernel cli projection 18, status warnings 3, schemas root 1, upstream regression 8, link-tree 7
+  passed (120). Server changed suite `change-diff-evidence-service` 9/9,
+  `cli-validate-findings-router` 4/4, `agent-update-plan-preview-router` 4/4,
+  `planning-cli-projection-service` 3/3 (status-warnings subset), `agent-integrations-router` 9/9
+  when run alone; web changed suites 76/76 (7 files); `prepare-openspec-reference.mjs` built 2.4.2
+  dist and `check-openspec-reference.mjs` OK; `openspec validate update-openspec-cli-242 --strict`
+  valid true with no issues.
+- Environment baseline recorded: this macOS 27.2 runner's `@parcel/watcher` 2.5.1 delivers zero
+  native events for created dirs/files (standalone probe and `/tmp` probe), so watcher-dependent
+  tests (`tool-init-state` staged emission, `reactive-fs.test.ts` 5 timeouts,
+  `agent-delivery-projection-service` settlement/retains tests) fail identically on untouched
+  `origin/main`; not caused by this rotation and no timeout was widened. Same tests' non-watcher
+  paths and all CLI-owned fixture proofs pass.
+- Mechanical audit (positive control verified `printf '2.4.1\n' | grep -E '2\.4\.1|28818247'`):
+  full-repo grep of `2.4.1|28818247|openspec-cli-117` excluding archive/CHANGELOG/lock/node_modules
+  yields 64 hits, all classified deliberate keeps:
+  - historical alias/control: `packages/core/package.json:259` (`openspec-cli-117` 1.17.0 boundary),
+    `widen-decoders:38` + `update-reconcile:47` historical pre-2.0 writer controls;
+  - historical Original request/pin/feature-introduction comments: `AGENTS.md` (v17/v23 records,
+    v24.1 old decision, live-pin historical list), `CLAUDE.md:124` historical report list,
+    `README*.md` and `packages/cli/README.md` (2.4.1 introduced `globalSkills`),
+    `prepare-openspec-reference.mjs:50`, `w2-project-binding-playwright.ts:39-40`,
+    `root-context-cold-start.integration.test.ts:31-32`, `tool-init-state.test.ts`,
+    `tool-init-state.ts`, `openspec-compat.ts` original request, `agent-delivery-registry.ts`,
+    `official-cli-v24-*` headers, web test headers;
+  - living specs retain historical 2.4.1 scenarios untouched by this change's deltas
+    (`openspec-cli-integration`, `projection-contract-truth`, `opsx-config-center`,
+    `opsx-workflow-ui`); the delta requirements now state 2.4.2 for current positive/fixture claims;
+  - in-window parse samples `openspec-compat.test.ts:81,220` (`2.4.1`, `2.4.1-beta.2`).
+  No live current-pin statement remains at 2.4.1/28818247; alias `openspec-cli-24` value is 2.4.2.

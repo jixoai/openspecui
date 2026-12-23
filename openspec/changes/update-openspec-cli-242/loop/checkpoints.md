@@ -17,28 +17,28 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
       all exact commit constants = `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6`.
 - [ ] `node scripts/prepare-openspec-reference.mjs` builds the pinned 2.4.2 submodule distribution
       and exits 0; `node scripts/check-openspec-reference.mjs` exits 0.
-- [ ] Full-repo mechanical literal audit: no live current pin statement remains `2.4.1` / `28818247`;
+- [x] Full-repo mechanical literal audit: no live current pin statement remains `2.4.1` / `28818247`;
       every remaining hit classified as deliberate keep.
-- [ ] `OPENSPEC_CLI_MIN_VERSION` / target/recommended min still `'2.4.0'`, accepted range
+- [x] `OPENSPEC_CLI_MIN_VERSION` / target/recommended min still `'2.4.0'`, accepted range
       `>=2.4.0 <2.5.0`, next-series `'2.5.0'`.
 
 ## CP2 — Explore reference fixture proof
 
-- [ ] New fixture proves 2.4.2 project-scope init writes both reference files and digest; global-scope
+- [x] New fixture proves 2.4.2 project-scope init writes both reference files and digest; global-scope
       init writes reference files under global tree.
-- [ ] Missing references produce project-scope `add` rows and global-scope `globalSkills` `add`/`clean`
+- [x] Missing references produce project-scope `add` rows and global-scope `globalSkills` `add`/`clean`
       rows; dry-run is non-writing; settled update restores and next plan is empty.
-- [ ] 2.4.0 floor lacks references and metadata; existing 2.3.0 boundary stays exact identity and
+- [x] 2.4.0 floor lacks references and metadata; existing 2.3.0 boundary stays exact identity and
       unsupported under v24 gate.
-- [ ] All 22 existing `official-cli-v24-*` fixtures + new fixture pass against `openspec-cli-24` 2.4.2.
+- [x] All 22 existing `official-cli-v24-*` fixtures + new fixture pass against `openspec-cli-24` 2.4.2.
 
 ## CP3 — Truth surfaces and review
 
 - [x] Report and all four spec deltas validate under `openspec validate update-openspec-cli-242 --strict` (three overlong bodies shortened in Round-A folding; exit 0).
-- [ ] Stale `opsx-workflow-ui` positive executable claims are repaired to 2.4.2; `projection-contract-truth`
+- [x] Stale `opsx-workflow-ui` positive executable claims are repaired to 2.4.2; `projection-contract-truth`
       generator baseline says 2.4.2; config center baseline says 2.4.2.
-- [ ] `AGENTS.md` decision and live pin updated; `references/openspec` gitlink `4f28a56a`.
-- [ ] Changeset present (`@openspecui/core: patch`, `openspecui: patch`).
+- [x] `AGENTS.md` decision and live pin updated; `references/openspec` gitlink `4f28a56a`.
+- [x] Changeset present (`@openspecui/core: patch`, `openspecui: patch`).
 - [x] Round-A dual-channel findings folded; Round-B explicit approval recorded: Codex channel APPROVE, score
       9/10 at `90859d55` (Round-A 6/10 -> Round-B v2 8/10 -> Round-B v3 9/10); research channel findings folded
       and re-verified at `90859d55`.
