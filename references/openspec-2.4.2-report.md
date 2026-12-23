@@ -142,8 +142,8 @@ reports those files as path rows. Measured on the pinned 2.4.2 executable in an 
 
 ### P4 — fixture evidence
 
-- All 22 `official-cli-v24-*` positive suites run the pinned 2.4.2 executable via
-  `openspec-cli-24` and must remain green after rotation.
+- All 23 `official-cli-v24-*` positive suites (the 22 existing plus the new Explore suite) run the
+  pinned 2.4.2 executable via `openspec-cli-24` and must remain green after rotation.
 - Add `official-cli-v24-explore-reference-fixtures.test.ts` proving:
   1. pinned 2.4.2 project-scope init writes both Explore reference files and the SKILL.md
      `metadata.references` digest, with file content naming the conditional workflows;

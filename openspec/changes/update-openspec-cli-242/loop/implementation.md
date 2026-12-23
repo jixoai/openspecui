@@ -60,11 +60,14 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 - Focused evidence: all 23 `official-cli-v24-*` suites (80 tests, including the 3 new Explore
   tests) plus `opsx-kernel-schemas-root.fixtures.test.ts` (1) passed (24 files / 81 tests);
   openspec-compat 10, registry 74, kernel cli projection 18, status warnings 3, schemas root 1,
-  upstream regression 8, link-tree 7 passed (120). Server changed suite
+  upstream regression 8, link-tree 7 passed (121). Server changed suite
   `change-diff-evidence-service` 9/9, `cli-validate-findings-router` 4/4,
-  `agent-update-plan-preview-router` 4/4, `planning-cli-projection-service` 3/3
-  (status-warnings subset), `agent-integrations-router` 9/9 when run alone; web changed suites
-  76/76 (7 files), then after Round-C fold the three Evidence suites 34/34;
+  `agent-update-plan-preview-router` 4/4, `planning-cli-projection-service` 3/3 (status-warnings
+  subset), `agent-integrations-router` 9/9 when run alone; web changed test files
+  `git diff --name-only origin/main...HEAD -- packages/web | grep -E 'test\.tsx?$'` = 6 files
+  (archived-validation-evidence, change-diff-evidence, cli-health-gate, validation-findings-evidence,
+  change-view, config-agents) run via `pnpm --filter @openspecui/web exec vitest run <six files>` =
+  74 passed (74/74, 6 files), then after the Round-C fold the three Evidence suites 34/34;
   `prepare-openspec-reference.mjs` built 2.4.2 dist and `check-openspec-reference.mjs` OK;
   `openspec validate update-openspec-cli-242 --strict` valid true with no issues.
 - Environment baseline recorded: this macOS 27.2 runner's `@parcel/watcher` 2.5.1 delivers zero
@@ -116,18 +119,21 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
     `openspec-cli-117` (1.17.0 historical control), `widen-decoders:38` + `update-reconcile:47`
     pre-2.0 writer controls, `official-cli-v23-boundary-fixtures.test.ts` header/title,
     `official-cli-v24-*` boundary mentions.
-  - **Living specs (archive-pending stale baseline requirements, not historical keeps)**: the
-    untouched living files still carry 2.4.1/pinned-baseline text in requirements that this
-    change's MODIFIED deltas rewrite on archive (`openspec-cli-integration` `CLI Discovery and
-Version Enforcement` + `OpenSpec 2.4 Typed Decode Surface`; `projection-contract-truth`
-    `Generator Evidence Follows the Admitted CLI` + `CLI-Owned Evidence Decoding`;
-    `opsx-config-center` `OpenSpecUI 24 Agent Delivery Inventory`; `opsx-workflow-ui` `Pinned
-Workflow Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements). Every
-    modified delta requirement preserves all inherited scenario titles (verified 22/22, 7/7,
-    3/3, 1/1, 2/2, 25/25, 4/4, 4/4, 3/3, 3/3, 4/4) and rewrites the baseline to 2.4.2 at archive.
+  - **Living specs (archive-pending stale baseline requirements, NOT deliberate keeps)**: the untouched
+    living files still carry 2.4.1/pinned-baseline (and older-era 1.17.0/1.16.1) text in requirements that
+    this change's MODIFIED deltas rewrite on archive: `openspec/specs/openspec-cli-integration/spec.md:188-191,1078,1125`
+    (`CLI Discovery and Version Enforcement` + `OpenSpec 2.4 Typed Decode Surface`),
+    `openspec/specs/projection-contract-truth/spec.md:192,213` (`Generator Evidence Follows the Admitted CLI` +
+    `CLI-Owned Evidence Decoding`), `openspec/specs/opsx-config-center/spec.md:366` (`OpenSpecUI 24 Agent
+Delivery Inventory`), and `openspec/specs/opsx-workflow-ui/spec.md:495-522,803-935` (`Pinned Workflow
+Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements). Every modified delta requirement
+    preserves all inherited scenario titles (verified 22/22, 7/7, 3/3, 1/1, 2/2, 25/25, 4/4, 4/4, 3/3,
+    3/3, 4/4) and rewrites the baseline to 2.4.2 when the archive PR applies them. The archive PR is the
+    point where the living specs stop saying 2.4.1/1.17.0.
   - **Reports (not product surfaces)**: the 35 historical-report hits above are provenance
     and evidence history.
-    No live current-pin statement remains at 2.4.1/28818247; alias `openspec-cli-24` value is 2.4.2.
+    No live current-pin statement remains at 2.4.1/28818247 outside the archive-pending living specs;
+    alias `openspec-cli-24` value is 2.4.2, and the four MODIFIED deltas carry the 2.4.2 replacement text.
 - Chronology: P4 main implementation `cae3ecca`; strengthened Explore content assertion `d00c9f5e`;
   install-label comment `31954f9f`; audit-count correction `6f58a07a`; Round-C folding at `824710c8`
   (live 1.15/2.3 comment rotation, Explore win32 copy branch assertion, global SKILL digest/content
@@ -151,6 +157,24 @@ Workflow Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements)
   Folded in the Round-C v4 commit `4d560a15`; v4 at `4d560a15` APPROVE 10/10 (audit counts
   reproducible, router header law, report wording, strict validation 1 passed / 0 failed; no
   actionable P0/P1/P2).
+- Research channel Round-C review returned after the Codex approval, at `af4e1e00`:
+  NEEDS_CHANGES 8/10 (no P0). P1s: (1) CP1/CP3/implementation audit wording claimed no live
+  current-pin statement remains while the archive-pending living specs still carry 2.4.1/1.17.0
+  and called every hit a deliberate keep; (2) nine v24 fixture top intent headers still described
+  the v14/2.3 line or a wrong 1.13.2 boundary fact; (3) the web focused-suite record said 76/76
+  (7 files) while the diff has six changed web test files yielding 74/74. P2s: running-total
+  arithmetic (121 not 120), README/README-zh header timestamps, stale 1.12-line comments in
+  `router.ts` and `cli-contracts/executor.ts`, intake non-goal wording, report suite count 22 vs
+  23, and 120_000 timeouts in the new Explore fixture (measured ~1.2 s each, lowered to 60_000).
+  All folded in the research-Round-C commit: audit wording now classifies living specs as
+  archive-pending stale baselines (not deliberate keeps) and states the archive PR applies the
+  rewrite; the nine fixture headers (update-plan, parser-acceptance, unrecognized-delta-section,
+  batch-status, default-store, nested-change, nested-spec, show, task-reading) plus the
+  project-config-failure carry-forward line and the historical 1.16.1 carry-forward helper
+  comments cite the admitted 2.4 line / 2.3.0 boundary correctly; web record is 74/74 (6 files)
+  with exact command; arithmetic 121; README headers 2026-12-23 with history entries; executor and
+  router comments cite the admitted 2.4 line; intake non-goal distinguishes output-value constants
+  from logic; report says 23 suites; Explore timeouts 60_000.
 
 ## P5 — CI Windows gate correction (2026-12-23)
 

@@ -1,5 +1,5 @@
 <!--
-Orthogonal intents (updated 2026-12-05 Asia/Shanghai):
+Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
 1. 说明当前 OpenSpec 兼容线与项目工作流。
 2. 说明 serve、App daemon、Direct Web 与静态导出命令。
 3. 说明项目 Hooks，同时保持 OpenSpec CLI 的事实权威。
@@ -13,6 +13,7 @@ Orthogonal intents (updated 2026-12-05 Asia/Shanghai):
 原始需求（2026-11-04）："后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。" —— OpenSpecUI 16 线，适配 OpenSpec CLI 1.16.x。
 原始需求（2026-11-11）："检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" —— OpenSpecUI 17 线，适配 OpenSpec CLI 1.17.x。
 原始需求（2026-12-05）："我们不用做 18.0.0，直接一步到位，做 23.0.0+" / "18 是一个错误的版本号，你要理解我们版本映射关系" —— OpenSpecUI 23 线，适配 OpenSpec CLI 2.3.x（major 编码 CLI 的 major+minor）。
+2026-12-23（update-openspec-cli-242）：OpenSpecUI 24 线，适配 OpenSpec CLI 2.4.x；升级命令推进到 `@2.4`，记录 2.4.0–2.4.2 沿用措辞。
 -->
 
 # OpenSpec UI

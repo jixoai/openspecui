@@ -6,7 +6,7 @@
  * 2. Prove partial failure keeps stdout one complete valid JSON document while the
  *    process exits 1 (decoding must never consult the exit code).
  * 3. Carry over the admitted-line batch status contract proven for 1.11-1.13 onto the
- *    v14 single-series window; the retired 1.13.2 executable stays in the boundary suite.
+ *    admitted 2.4 single-series window; the retired historical 1.13.2 control stays in its own suite.
  *
  * Original request (2026-10-25): "开工"
  *   — target-openspec-cli-15-line Slice 3 moved this suite to the v15 line (pinned

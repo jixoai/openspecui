@@ -1,5 +1,5 @@
 <!--
-Orthogonal intents (updated 2026-12-05 Asia/Shanghai):
+Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
 1. Document the current OpenSpec compatibility and project workflow.
 2. Document serve, App-daemon, Direct Web, and static-export commands.
 3. Document project hooks without hiding OpenSpec CLI authority.
@@ -14,6 +14,7 @@ Original request (2026-10-25): "开工" — the OpenSpecUI 15 line for OpenSpec 
 Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。" — the OpenSpecUI 16 line for OpenSpec CLI 1.16.x.
 Original request (2026-11-11): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" — the OpenSpecUI 17 line for OpenSpec CLI 1.17.x.
 Original request (2026-12-05): "我们不用做 18.0.0，直接一步到位，做 23.0.0+" / "18 是一个错误的版本号，你要理解我们版本映射关系" — OpenSpecUI 23 for OpenSpec CLI 2.3.x (the major encodes CLI major+minor).
+2026-12-23 (update-openspec-cli-242): OpenSpecUI 24 for OpenSpec CLI 2.4.x; upgrade command advances to `@2.4`, 2.4.0–2.4.2 carry-forward wording recorded.
 -->
 
 # OpenSpec UI

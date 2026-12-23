@@ -1765,7 +1765,8 @@ export const changeRouter = router({
 
   /**
    * CLI MODIFIED-delta diff evidence for the Change Evidence tab (live-only, gated on the
-   * admitted line's `requirementDiff` capability, which the 1.12 line declares).
+   * admitted line's `requirementDiff` capability, declared since 1.12 and carried by the admitted
+   * 2.4 line).
    *
    * Separately fetched CLI evidence over `show <change> --json --diff`: the local delta parser
    * keeps owning the delta display and this projection never recomputes a diff. Sessions

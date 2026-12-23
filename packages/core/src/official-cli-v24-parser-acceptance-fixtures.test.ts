@@ -3,11 +3,11 @@
  * 1. Prove 2.4.2 reads an ATX closing `#` run on section headings — `## Requirements ##` in a main
  *    spec and `## ADDED Requirements ##` in a delta — so the section is recognized and the delta
  *    actually applies to the main spec on archive.
- * 2. Prove the retained 1.16.1 boundary carries the same acceptance, so the 2.3 line does not
- *    regress a behavior an earlier line already shipped. This is carry-forward evidence,
- *    not a new-in-2.3 claim.
+ * 2. Prove the retained historical 1.16.1 carry-forward boundary executable carries the same
+ *    acceptance, so the admitted 2.4 line does not regress a behavior an earlier line already
+ *    shipped. This is carry-forward evidence, not a new-in-2.4 claim.
  * 3. Prove the orphan scan masks HTML comments, so a commented-out draft is not reported as dropped —
- *    and prove the twin on the 1.16.1 boundary, so silence cannot pass for the wrong reason.
+ *    and prove the twin on the historical 1.16.1 boundary, so silence cannot pass for the wrong reason.
  *
  * Original request (2026-11-07): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
  *   — update-openspec-cli-1161 Slice 2 (upstream #2205).
@@ -42,7 +42,9 @@ import {
   CliValidateReportSchema,
 } from './cli-contracts/workflow.js'
 
-/** The retained below-admitted boundary executable kept through the openspec-cli-116 alias. */
+/** The retained historical carry-forward executable (1.16.1) kept through the openspec-cli-116
+ * alias. Under the v24 gate the below-admitted boundary is `openspec-cli-2` (2.3.0); this control
+ * stays because it proves a behavior an earlier line already shipped is carried forward by 2.4. */
 const RETAINED_V16_BIN = resolve(
   import.meta.dirname,
   '../node_modules/openspec-cli-116/bin/openspec.js'
@@ -205,8 +207,8 @@ describe('pinned OpenSpec 2.4 parser acceptance fixtures', () => {
       expect(names).toContain('Foo')
       expect(names.some((name) => name?.includes('#'))).toBe(false)
 
-      // Carry-forward boundary: the just-retired 1.16.1 line reads the same closing-run header,
-      // so acceptance is proven present on both lines rather than treated as new in 2.3.
+      // Historical carry-forward control: the 1.16.1 line reads the same closing-run header,
+      // so acceptance is proven present on both lines rather than treated as new in 2.4.
       const boundary = await runBoundary(
         ['show', 'cap-closing', '--type', 'spec', '--json'],
         project,
@@ -222,9 +224,9 @@ describe('pinned OpenSpec 2.4 parser acceptance fixtures', () => {
       const { project, env } = await prepareProject(version, rootOrThrow(fixtureRoot))
       await prepareDeltaChange(version, project, env, 'closing', DELTA_WITH_CLOSING_RUN_HEADER)
 
-      // Carry-forward boundary first: the just-retired 1.16.1 line reads this header too, so the
+      // Historical carry-forward control first: the 1.16.1 line reads this header too, so the
       // change already has a delta there and validates. This is equality evidence for the
-      // transferred behavior, not a new-in-2.3 claim.
+      // transferred behavior, not a new-in-2.4 claim.
       const boundary = await runBoundary(['validate', 'closing', '--json'], project, env)
       expect(boundary.exitCode, boundary.stdout + '\n' + boundary.stderr).toBe(0)
       const boundaryReport = CliValidateReportSchema.parse(JSON.parse(boundary.stdout))
@@ -292,8 +294,8 @@ describe('pinned OpenSpec 2.4 parser acceptance fixtures', () => {
       const twin = issues.find((issue) => issue.message.includes('Uncommented twin'))
       expect(twin).toMatchObject({ level: 'WARNING' })
 
-      // Carry-forward boundary: the just-retired 1.16.1 line masks the same commented draft,
-      // so masking is proven present on both lines rather than treated as new in 2.3.
+      // Historical carry-forward control: the 1.16.1 line masks the same commented draft,
+      // so masking is proven present on both lines rather than treated as new in 2.4.
       const boundary = await runBoundary(['validate', 'masked', '--json'], project, env)
       expect(boundary.exitCode, boundary.stdout + '\n' + boundary.stderr).toBe(0)
       const boundaryReport = CliValidateReportSchema.parse(JSON.parse(boundary.stdout))

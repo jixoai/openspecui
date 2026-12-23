@@ -2,7 +2,7 @@
  * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Execute the pinned OpenSpec 2.4.2 CLI against a recursive owned Spec identity.
  * 2. Prove list and show preserve every identity segment and requirement content on
- *    the v14 single-series window, now including the 1.14 requirement/scenario name
+ *    the admitted 2.4 single-series window, including the 1.14 requirement/scenario name
  *    members on the nested show payload.
  * 3. Carry over the admitted-line nested Spec contract proven for 1.10-1.13.
  *

@@ -43,9 +43,11 @@ OpenSpecUI 24 stays on the unchanged single-series window `>=2.4.0 <2.5.0`. The 
 
 ## Non-goals
 
-- No production projection, decoder, UI, or library change; no new command/flag/JSON member.
+- No production projection logic, decoder, UI, or library change; no new command/flag/JSON member.
+  Two exported output-value constants rotate (`ToolInitCleanupState.replacementLabel` fallback and
+  `PINNED_AGENT_GENERATOR_VERSION`); no rendering changes.
 - No window widening or new major. `2.5` stays blocked and unclaimed.
 - No README feature-matrix change required (the `2.4.1` mentions are historical feature
   introduction facts, not current pin statements). Release README law is audited at P6.
-- No Owner visual acceptance: zero production UI changes; this rotation adds only pin constants,
-  fixtures, docs, and spec truth.
+- No Owner visual acceptance: zero production UI/rendering changes (only pin constants, two exported
+  output-value constants, fixtures, docs, and spec truth; the label is non-visual evidence text).

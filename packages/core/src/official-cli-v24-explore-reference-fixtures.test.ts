@@ -141,7 +141,7 @@ describe('pinned OpenSpec 2.4.2 Explore skill references fixtures', () => {
     expect(after.exitCode, after.stdout + '\n' + after.stderr).toBe(0)
     const emptyPlan = parsePinnedJson(after, (payload) => CliUpdatePlanSchema.parse(payload))
     expect(emptyPlan.changes).toEqual([])
-  }, 120_000)
+  }, 60_000)
 
   it('writes the global Explore references and reports globalSkills add rows after removal', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-242-explore-refs-global')
@@ -217,7 +217,7 @@ describe('pinned OpenSpec 2.4.2 Explore skill references fixtures', () => {
     const emptyPlan = parsePinnedJson(after, (payload) => CliUpdatePlanSchema.parse(payload))
     expect(emptyPlan.changes).toEqual([])
     expect(emptyPlan.globalSkills).toBeUndefined()
-  }, 120_000)
+  }, 60_000)
 
   it('lacks the Explore references on the 2.4.0 floor executable', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-240-explore-refs-floor')
@@ -237,5 +237,5 @@ describe('pinned OpenSpec 2.4.2 Explore skill references fixtures', () => {
     expect(await pathExists(join(skillRoot, 'references'))).toBe(false)
     const skillText = await readFile(join(skillRoot, 'SKILL.md'), 'utf8')
     expect(skillText).not.toMatch(/^\s*references:/m)
-  }, 120_000)
+  }, 60_000)
 })

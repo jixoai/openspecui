@@ -6,7 +6,7 @@
  *    only an `x`/`X` marker reads as done.
  * 2. Prove the shared local parser (`parseMarkdownTasks`) counts the exact same file
  *    identically — executable parity evidence for the task-line reading law, carried
- *    onto the v14 single-series window (1.14 keeps `{x}`-style markers counted).
+ *    onto the admitted 2.4 single-series window (1.14 keeps `{x}`-style markers counted).
  *
  * Original request (2026-10-25): "开工"
  *   — target-openspec-cli-15-line Slice 3 moved this suite to the v15 line (pinned

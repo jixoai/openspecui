@@ -7,7 +7,7 @@
  *    a clean modification; the exact upstream near-miss header warning when names
  *    differ in case).
  * 3. Carry over the admitted-line requirement-diff contract proven for 1.11-1.13 onto
- *    the v14 single-series window.
+ *    the admitted 2.4 single-series window.
  * 4. (2026-10-02, target-openspec-cli-114-line Slice 5) Prove the 1.14 show-Spec
  *    `name` members on the executed executable: every requirement and scenario carries
  *    its name (upstream normalizeRequirementName/scenarioNameFromHeaderText) beside

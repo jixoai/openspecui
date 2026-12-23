@@ -17,8 +17,11 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
       all exact commit constants = `4f28a56a994ddbcdd647c1639036ab8c8b6d62a6`.
 - [x] `node scripts/prepare-openspec-reference.mjs` builds the pinned 2.4.2 submodule distribution
       and exits 0; `node scripts/check-openspec-reference.mjs` exits 0.
-- [x] Full-repo mechanical literal audit: no live current pin statement remains `2.4.1` / `28818247`;
-      every remaining hit classified as deliberate keep.
+- [x] Full-repo mechanical literal audit: every remaining `2.4.1` / `28818247` hit in production, tests,
+      scripts, root docs, and READMEs is classified as historical provenance, a negative control, or an
+      in-window parse sample; the living `openspec/specs/**` text that still states 2.4.1 / 1.17.0 is the
+      archive-pending stale baseline this change's MODIFIED deltas rewrite at archive (not a deliberate
+      keep; see `implementation.md` audit section).
 - [x] `OPENSPEC_CLI_MIN_VERSION` / target/recommended min still `'2.4.0'`, accepted range
       `>=2.4.0 <2.5.0`, next-series `'2.5.0'`.
 
@@ -35,8 +38,10 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 ## CP3 — Truth surfaces and review
 
 - [x] Report and all four spec deltas validate under `openspec validate update-openspec-cli-242 --strict` (three overlong bodies shortened in Round-A folding; exit 0).
-- [x] Stale `opsx-workflow-ui` positive executable claims are repaired to 2.4.2; `projection-contract-truth`
-      generator baseline says 2.4.2; config center baseline says 2.4.2.
+- [x] The delta files in `openspec/changes/update-openspec-cli-242/specs/**` repair the stale `opsx-workflow-ui`
+      positive executable claims to 2.4.2, the `projection-contract-truth` generator baseline to 2.4.2, and the
+      config center baseline to 2.4.2; the living `openspec/specs/**` files keep their pre-archive baseline
+      until the archive PR applies these deltas.
 - [x] `AGENTS.md` decision and live pin updated; `references/openspec` gitlink `4f28a56a`.
 - [x] Changeset present (`@openspecui/core: patch`, `openspecui: patch`).
 - [x] Round-A dual-channel findings folded; Round-B explicit approval recorded: Codex channel APPROVE, score
@@ -45,6 +50,9 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 - [x] Round-C implementation review: Codex v1 NEEDS_CHANGES 8/10 at `6f58a07a` (4 P1 + 4 P2), v2
       NEEDS_CHANGES 8/10 at `7289ba31`, v3 NEEDS_CHANGES 9/10 at `69c8de77`, v4 APPROVE 10/10 at
       `4d560a15`; all findings folded across `824710c8`, `7289ba31`, `69c8de77`, `4d560a15`.
+      Research channel Round-C at `af4e1e00`: NEEDS_CHANGES 8/10 (3 P1 + 6 P2); all folded in the
+      research-Round-C commit (living-spec audit wording, nine fixture intent headers, 74/74 six-file
+      web record, arithmetic/README headers/executor+router comments/intake/report count/60s timeouts).
 
 ## CP4 — Delivery and release
 

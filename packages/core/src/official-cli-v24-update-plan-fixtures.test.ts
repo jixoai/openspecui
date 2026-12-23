@@ -7,11 +7,11 @@
  * 2. Prove the plan is evidence, not a write: the corrupted disk bytes survive the
  *    dry run unchanged, `changes` stays sorted by `path.localeCompare`, and the
  *    `notes`/`failures` keys stay present arrays beside non-empty `changes`.
- * 3. Keep the positive matrix honest about the 1.15-carried `updateDryRun` contract the
- *    2.3 line still ships: synthetic payloads and the boundary contrast prove shapes,
- *    but only the real binary proves the actual emission a preview renders. 2.3 also
- *    widens the note-code set and reports machine-level writes (the global config)
- *    as `tool: "openspec"` rows, so the fixture asserts the wide shape, not a narrow
+ * 3. Keep the positive matrix honest about the `updateDryRun` contract the admitted 2.4 line
+ *    carries forward: synthetic payloads and the boundary contrast prove shapes, but only the
+ *    real 2.4.2 binary proves the actual emission a preview renders. 2.4 also widens the
+ *    note-code set and reports machine-level writes (the global config) as
+ *    `tool: "openspec"` rows, so the fixture asserts the wide shape, not a narrow
  *    project-only one.
  *
  * Original request (2026-10-29): "检查一下上游openspec是否发布新版本，如果我们按照规范跟进更新"
