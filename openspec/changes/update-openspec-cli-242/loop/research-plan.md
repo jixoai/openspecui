@@ -35,6 +35,7 @@ Rotate the pinned identity on every current surface:
 - `AGENTS.md` live pin + dated decision; `references/openspec` gitlink already records `4f28a56a`.
 
 Falsifiers:
+
 - Before S1 constants rotate, any v24 fixture that calls `expectPinnedVersion` fails on exact
   identity against alias `2.4.2`; this is identity-red evidence, not a contract regression.
 - After rotation, every v24 fixture prints the pinned identity; no assertion is relaxed.
@@ -160,7 +161,7 @@ the measured absence once as red evidence.
     rotates to `['2.4.2','2.4']`; `packages/core/src/agent-delivery-registry.ts:3,7,10,235,282-283`
     stale 1.17 current-line comments corrected to 2.4 (series constants remain '2.4').
   - `packages/core/src/opsx-kernel-cli-projection.test.ts:552-553,568,739,796,853,939,958,968,996,
-    1008,1110,1146,1182,1230,1256` admitted sample/type `'2.4.1'` -> `'2.4.2'`; `2.3.0` stays
+1008,1110,1146,1182,1230,1256` admitted sample/type `'2.4.1'` -> `'2.4.2'`; `2.3.0` stays
     boundary.
   - `packages/web/src/routes/config-agents.test.tsx:406` generatedByVersion fixture sample rotates
     to `'2.4.2'` (positive current-line sample); older `1.6.0` stays historical.
