@@ -176,6 +176,19 @@ Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements). Every m
   router comments cite the admitted 2.4 line; intake non-goal distinguishes output-value constants
   from logic; report says 23 suites; Explore timeouts 60_000.
 
+- Round-C v5/v6 follow-up: Codex v5 at `334f04c9` NEEDS_CHANGES 8/10 (3 P1: update-plan header
+  falsely attributed the note-code widening to 2.4; batch-status claimed a nonexistent 1.13.2
+  control suite; project-config-failure stated an incoherent "pre-2.0 ... measured on 2.4.2"
+  control; P2: CP4 count 63 vs 64) and research channel re-review at `334f04c9` NEEDS_CHANGES
+  9/10 on the same three attributions plus count/bookkeeping. All folded at `e393b84a`: update-plan
+  attributes the widening and machine-level rows to 2.3 with 2.4 carrying them unchanged;
+  batch-status names `openspec-cli-2` (2.3.0) in `official-cli-v23-boundary-fixtures.test.ts` as
+  the below-admitted control and says 1.13.2 is historical provenance only; project-config-failure
+  states both 2.4.2 and the retained 1.16.1 executable answer `invalid_store_pointer` without init
+  (Codex independently reprobed that exact state); CP4 count updated to 64 and the Round-C
+  disposition recorded. Codex v6 at `e393b84a`: APPROVE 10/10 (no actionable P0/P1/P2; focused
+  fixture suites 8/8; format clean; strict valid; audit 94/35/59; all 64 headers dated).
+
 ## P5 — CI Windows gate correction (2026-12-23)
 
 - Implementation PR #353 opened at head `25c30793`. Fast Gate/Changeset/CI Scope green; the
