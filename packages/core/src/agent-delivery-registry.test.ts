@@ -1,10 +1,10 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Lock the complete pinned OpenSpec 2.4 Agent delivery registry at the public Core boundary.
  * 2. Prove capability, command format/invocation, alias, detection, setup, cleanup, migration,
  *    global skill roots, legacy roots, and IDE restart facts stay co-located.
- * 3. Prove the admitted 2.4 inventory is exactly 87 entries: 49 hand-declared upstream rows (the
- *    1.17 physical facts carried forward, ten 1.14 entries included) plus 38 installer-catalog rows
+ * 3. Prove the admitted 2.4 inventory is exactly 87 entries: 49 hand-declared upstream rows (every
+ *    earlier physical fact carried forward, ten 1.14 entries included) plus 38 installer-catalog rows
  *    generated from the same `skills` package the pinned CLI depends on. The catalog half is
  *    skills-only, so 33 entries carry a command artifact and 54 do not.
  * 4. Prove version-selected inventories admit only stable 2.4.x — every retired 1.x window, the
@@ -42,6 +42,7 @@
  *   and rebases the registry on upstream truth: 87 entries (49 hand-declared + 38 installer
  *   catalog), Amazon Q Developer retired into `RETIRED_AGENT_TOOLS`, and command artifacts kept
  *   only as legacy evidence because 2.0 stopped emitting them.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 
 import { describe, expect, it } from 'vitest'
@@ -836,7 +837,7 @@ function assertAdmittedSeriesInventories(): void {
   const admitted = selectAgentDeliveryRegistry('2.4.0')
 
   // The admitted line ships the complete official tool set: the hand-declared rows carry every
-  // 1.17 physical fact, and the generated catalog rows join without any series gate.
+  // earlier physical fact, and the generated catalog rows join without any series gate.
   expect(admitted.map((tool) => tool.value)).toEqual(AI_TOOLS.map((tool) => tool.value))
   expect(admitted).toHaveLength(ADMITTED_ENTRY_COUNT)
   expect(admitted.filter((tool) => tool.command)).toHaveLength(COMMAND_ARTIFACT_ENTRY_COUNT)
@@ -1070,7 +1071,7 @@ describe('per-series inventory selection (2.4 single-series window)', () => {
 
   it.each([
     ['2.4.0', '2.4'],
-    ['2.4.1', '2.4'],
+    ['2.4.2', '2.4'],
     ['2.4.9', '2.4'],
   ])('parses stable %s as the %s Agent inventory line', (cliVersion, expectedSeries) => {
     expect(parseOpenSpecCliSeries(cliVersion)).toBe(expectedSeries)

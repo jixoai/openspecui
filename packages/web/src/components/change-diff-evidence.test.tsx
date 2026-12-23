@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-11-04 Asia/Shanghai):
- * 1. Lock the admitted 2.3-session rendering: MODIFIED diff body, line roles, exact upstream
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Lock the admitted 2.4-session rendering: MODIFIED diff body, line roles, exact upstream
  *    warning, and CLI provenance are directly visible in the Evidence workspace detail pane.
  * 2. Lock the near-miss contract: a delta carrying both warning and diff renders both.
  * 3. Prove retired (1.10/1.11/1.12/1.13) and static sessions never issue the diff transport call and
@@ -24,6 +24,7 @@
  * 2026-12-07 (target/openspec-cli-2): the admitted session sample rotates to 2.3.0 per the v23
  *   window (>=2.3.0 <2.4.0); no assertion changes, the 1.10/static degradation samples keep
  *   their own series literals.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { isStaticMode } from '@/lib/static-mode'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
@@ -54,7 +55,7 @@ const rootActionStateMock = vi.hoisted(() => ({
     message: null,
     evidence: [] as string[],
     context: {
-      cli: { available: true, version: '2.4.1' },
+      cli: { available: true, version: '2.4.2' },
     } as { cli: { available: boolean; version: string } } | null,
     observedAt: 1,
   },
@@ -120,7 +121,7 @@ describe('ChangeDiffEvidence', () => {
       message: null,
       evidence: [],
       context: {
-        cli: { available: true, version: '2.4.1' },
+        cli: { available: true, version: '2.4.2' },
       },
       observedAt: 1,
     }
@@ -270,7 +271,7 @@ describe('ChangeDiffEvidence', () => {
     diffEvidenceQuery.mockRejectedValue(new Error('planning root unresolved'))
     rootActionStateMock.state = {
       ...rootActionStateMock.state,
-      context: { cli: { available: true, version: '2.4.1' } },
+      context: { cli: { available: true, version: '2.4.2' } },
     }
     rerender(<ChangeDiffEvidence changeId="add-search" onChip={onChip} />)
     await waitFor(() => expect(onChip).toHaveBeenLastCalledWith({ label: 'error', tone: 'error' }))

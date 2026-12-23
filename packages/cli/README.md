@@ -1,6 +1,6 @@
 <!--
-Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
-1. Document the npm-facing surface of the current openspecui release line (v17) only.
+Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+1. Document the npm-facing surface of the current openspecui release line (v24) only.
 2. Keep commands, compatibility, and hooks aligned with the repository README facts.
 3. Leave full version history and legacy archives to the repository README.
 
@@ -12,6 +12,7 @@ Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，�
 2026-10-25 (target-openspec-cli-15-line Slice 4): package README re-scoped to the v15 release line per the release README law.
 2026-11-11 (update-openspec-cli-17): package README re-scoped to the v17 release line per the release README law.
 2026-12-05 (update-openspec-cli-2): package README re-scoped to the v23 release line per the release README law.
+2026-12-23 (update-openspec-cli-242): synced the upgrade command and generator note with the pinned OpenSpec CLI 2.4.2 release line.
 -->
 
 # OpenSpecUI
@@ -92,7 +93,7 @@ URL-valued App mode is not supported: the daemon always serves the App shell bun
 - **Dashboard** — active changes with CLI-owned applying progress and a curated Code Git snapshot
 - **Config workbench** — route-backed owners for project binding, active root, environment globals, and schemas, plus an adaptive setup guide and `init --language` on the admitted CLI line
 - **Presets and store checkouts** — a linked preset may supply a change's schema and lifecycle actions (`preset:` in `.openspec.yaml`), and a project may declare `store: { id, checkout: dedicated }`; OpenSpecUI reads and preserves both declarations while `preset *` and the checkout lifecycle stay CLI-owned
-- **Update plan evidence** — `update --dry-run --json` renders the plan's `asks` fact (whether an interactive update would prompt) and, from 2.4.1, machine-wide `globalSkills` rows with per-file edit classification
+- **Update plan evidence** — `update --dry-run --json` renders the plan's `asks` fact (whether an interactive update would prompt) and, from 2.4.1, machine-wide `globalSkills` rows with per-file edit classification (pinned line 2.4.2)
 - **Agent delivery** — the CLI-owned registry projects 87 tools on the 2.4 line (upstream added none in 2.4.0/2.4.1, so the inventory carries forward from 2.3) (49 registry-declared plus 38 from the upstream installer catalog); skills come from one global install (the shared `~/.agents/skills` tree for universal tools, each other tool's own catalogued folder), command files no longer exist as a delivery target, `delivery` is a retired key shown as evidence, Amazon Q Developer is retired in favour of Kiro, and generator provenance is read from `~/.agents/.skill-lock.json`
 - **Terminals** — multi-tab PTY sessions (xterm and ghostty-web) with direct agent send
 - **Git view** — commits, patches, and worktrees with explicit code/planning scope

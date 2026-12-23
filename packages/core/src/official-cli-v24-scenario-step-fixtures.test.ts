@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove the OpenSpec 2.4.1 scenario step-coverage class as an executable fact: a counted
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the OpenSpec 2.4.2 scenario step-coverage class as an executable fact: a counted
  *    scenario with a body but no WHEN/GIVEN or no THEN step is a WARNING inside the existing
  *    finding shape, plain validation stays green, and `--strict` fails.
  * 2. Prove the same class fires in main-spec scope, and that a `#### Notes` child (prose on
@@ -14,6 +14,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The
  *   step-coverage WARNING class and its `--strict` escalation are unchanged on 2.3.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

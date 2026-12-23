@@ -116,7 +116,7 @@ instruction-file updater). Never switch an install to a different method on your
 Upgrade CLI:
 
 ```bash
-npm install -g @fission-ai/openspec@2.3
+npm install -g @fission-ai/openspec@2.4
 ```
 
 Standalone CLI installs instead follow the CLI's own distribution commands:

@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove the 2.4.1 verdict for a requirement authored under a header that reads as a delta
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the 2.4.2 verdict for a requirement authored under a header that reads as a delta
  *    operation but is not one: an ERROR that already fails plain validation, and an archive refusal
  *    through the typed `archive_validation_failed` status envelope our transport decodes.
  * 2. Prove the escalation is scoped: the same block under prose stays a WARNING and the change stays valid.
@@ -18,8 +18,9 @@
  *   pinned 2.4.1 executable through the v23 helper; the carry-forward boundary is the
  *   retained 1.16.1 executable. The orphan-header ERROR and prose WARNING verdicts, and
  *   the `archive_validation_failed` refusal, are unchanged on 2.3.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
-import { execFile } from 'node:child_process'
+import { execFile, type ExecFileException } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -53,8 +54,12 @@ async function runBoundary(
         process.execPath,
         [RETAINED_V16_BIN, ...args],
         { cwd, env, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, windowsHide: true },
-        (error: { code?: number } | null, stdout: string, stderr: string) => {
-          done({ code: error ? (error.code ?? 1) : 0, stdout, stderr })
+        (error: ExecFileException | null, stdout: string, stderr: string) => {
+          done({
+            code: typeof error?.code === 'number' ? error.code : error ? 1 : 0,
+            stdout,
+            stderr,
+          })
         }
       )
       child.on('error', fail)

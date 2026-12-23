@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (created 2026-10-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove the OpenSpec 1.14 top-level Status `warnings` advisory array survives the
  *    Kernel's `projectWorkflowStatus` rebuild on BOTH transports — the per-change
  *    serial `status --change` path and the capability-gated `status --all` batch path —
@@ -23,8 +23,11 @@
  * 2026-11-11 (update-openspec-cli-17): the fake session version rotates to the admitted
  *   1.17.0 line so the batch transport stays genuinely exercised; the executed warning
  *   payload keeps its 1.14.0 capture provenance (shapes unchanged upstream).
+ * 2026-12-23 (update-openspec-cli-242): the fake session version rotates to the admitted
+ *   2.4.2 line and invocation logging proves the batch `status --all` transport is the one
+ *   executed; no projection change.
  */
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -54,9 +57,9 @@ const WARNED_CHANGE = 'warned-change'
 const CLEAN_CHANGE = 'clean-change'
 
 /**
- * Fake 1.17 CLI fixture for the Status warnings projection.
+ * Fake 2.4 CLI fixture for the Status warnings projection.
  *
- * `--version` reports the admitted 1.17.0 line so the session derives the batch
+ * `--version` reports the admitted 2.4.2 line so the session derives the batch
  * capability. `status --change warned-change` and its batch healthy entry both carry
  * the executed top-level `warnings` array; `clean-change` never does, proving the
  * absent-member law on the same envelope.
@@ -65,8 +68,11 @@ function writeStatusWarningsCliFixture(cliPath: string, projectDir: string): Pro
   return writeFile(
     cliPath,
     `
+import { appendFileSync } from 'node:fs'
+import { join } from 'node:path'
 const args = process.argv.slice(2)
 const projectDir = ${JSON.stringify(projectDir)}
+appendFileSync(join(projectDir, 'cli-invocations.log'), args.join(' ') + '\\n')
 
 function root() {
   return {
@@ -119,12 +125,8 @@ function statusFields(changeName, batch) {
   return batch ? fields : { ...fields, root: root() }
 }
 
-function join(base, rest) {
-  return base + '/' + rest
-}
-
 if (args.includes('--version')) {
-  console.log('1.17.0')
+  console.log('2.4.2')
   process.exit(0)
 }
 
@@ -164,10 +166,12 @@ process.exit(1)
   )
 }
 
-describe('OpsxKernel Status warnings projection (OpenSpec 1.14)', () => {
+describe('OpsxKernel Status warnings projection (OpenSpec 2.4 admitted session)', () => {
   async function prepareKernel(): Promise<{
     kernel: OpsxKernel
     executor: CliExecutor
+    projectDir: string
+    readInvocations: () => Promise<string[]>
     dispose: () => Promise<void>
   }> {
     const projectDir = await mkdtemp(join(tmpdir(), 'openspecui-opsx-status-warnings-'))
@@ -189,6 +193,11 @@ describe('OpsxKernel Status warnings projection (OpenSpec 1.14)', () => {
     return {
       kernel,
       executor,
+      projectDir,
+      readInvocations: async () =>
+        (await readFile(join(projectDir, 'cli-invocations.log'), 'utf8'))
+          .split('\n')
+          .filter(Boolean),
       dispose: async () => {
         kernel.dispose()
         await executor.dispose()
@@ -215,9 +224,11 @@ describe('OpsxKernel Status warnings projection (OpenSpec 1.14)', () => {
   })
 
   it('keeps the executed 1.14 warnings verbatim on the batch Status path', async () => {
-    const { kernel, dispose } = await prepareKernel()
+    const { kernel, readInvocations, dispose } = await prepareKernel()
     try {
       const work = await kernel.readStatusListProjection()
+      const invocations = await readInvocations()
+      expect(invocations.filter((line) => line.includes('--all')).length).toBe(1)
 
       const warned = work.value.find((status) => status.changeName === WARNED_CHANGE)
       if (!warned) throw new Error(`expected ${WARNED_CHANGE} in the status list`)

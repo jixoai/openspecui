@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-25 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Encode the shipped OpenSpecUI release line's OpenSpec CLI compatibility law.
  * 2. Classify current, supported non-current, unsupported, and unknown CLI versions.
  * 3. Express the accepted range and the recommended line as separate public facts.
@@ -36,6 +36,7 @@
  *   files stop being generated, `delivery` retires, Amazon Q Developer retires), so this line
  *   rewrites the Agent delivery model rather than rotating constants; 2.1-2.3 add the router skill
  *   and lifecycle actions this line must project, which is why the floor opens at 2.3.0.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 export const OPENSPECUI_TARGET_MAJOR = 24
 // Browser-safe contract schemas this surface re-exports for renderer evidence boundaries.
@@ -51,10 +52,10 @@ export {
 } from './cli-contracts/workflow.js'
 
 // OpenSpecUI 24 opens a single-series window on a new major: stable CLI 2.4.x is published and
-// fixture-verified (pinned v2.4.1). There is no admitted non-current series; 2.5 is not pre-claimed,
+// fixture-verified (pinned v2.4.2). There is no admitted non-current series; 2.5 is not pre-claimed,
 // and widening to it is a separately verified decision, so OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION keeps
-// >=2.5.0 blocked by default. The floor stays at 2.4.0 rather than the pinned 2.4.1 because 2.4.0
-// already ships every contract this line projects; a 2.4.1 floor would reject 2.4.0 itself, which is a
+// >=2.5.0 blocked by default. The floor stays at 2.4.0 rather than the pinned 2.4.2 because 2.4.0
+// already ships every contract this line projects; a 2.4.2 floor would reject 2.4.0 itself, which is a
 // gate change rather than a patch rotation. The 2.3 window (OpenSpecUI 23) is retired and blocked.
 export const OPENSPEC_CLI_TARGET_SERIES = '2.4'
 export const OPENSPEC_CLI_SUPPORTED_SERIES = ['2.4'] as const

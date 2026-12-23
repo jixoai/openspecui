@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove the 2.3 command-file reconcile as an executable fact over a real 1.17-era project:
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the 2.3+ command-file reconcile as an executable fact over a real 1.17-era project:
  *    the CLI removes the five untouched generated command files, keeps the hand-edited one,
  *    and reports both the removal count and the kept path. 2.0 retired command generation,
  *    so this reconcile is now unconditional — `delivery` is read but changes nothing.
@@ -22,6 +22,7 @@
  *   and changed the legacy-migration plan rows. Measured against the pinned binary on
  *   projects initialized by 1.17.0, so the fixture still proves the reconcile over the exact
  *   on-disk state a real upgrade meets.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { execFile } from 'node:child_process'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
@@ -38,7 +39,9 @@ import {
 } from './__tests__/official-cli-v24-fixtures.js'
 import { CliUpdatePlanSchema } from './cli-contracts/workflow.js'
 
-/** The below-admitted boundary executable (1.17.0), used as the pre-2.0 project writer. */
+/** The retained historical carry-forward executable (1.17.0), used as the pre-2.0 project writer.
+ * Under the v24 gate the below-admitted boundary is `openspec-cli-2` (2.3.0); this control stays
+ * because 1.17.0 writes the legacy command files the 2.4 reconcile proof needs on disk. */
 const BOUNDARY_V17_BIN = resolve(
   import.meta.dirname,
   '../node_modules/openspec-cli-117/bin/openspec.js'

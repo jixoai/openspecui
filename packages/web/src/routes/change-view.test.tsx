@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-15 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Verify change detail fallbacks and schema-driven artifact rendering.
  * 2. Verify retained errors and non-current authority lock actions without entering the Header.
  * 3. Verify Apply inputs remain separate and open from a Header Action Dialog.
@@ -32,6 +32,7 @@
  * 2026-12-07 (target/openspec-cli-2): the admitted-session fixture sample rotates to 2.4.1 per
  *   the v24 window (>=2.4.0 <2.5.0).
  * 2026-12-15 (adopt-ui-sdk-behaviors): shared tab roles align the Tabs test double.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import type { RootActionState } from '@/lib/use-root-action-state'
 import type { ChangeStatus } from '@openspecui/core'
@@ -1057,7 +1058,7 @@ describe('ChangeView', () => {
         // Admitted-line CLI for the v24 window (>=2.4.0 <2.5.0): the diff-evidence
         // capability gate only fetches on the admitted series, so a retired 1.13 fixture
         // would leave the transport untouched and time out this test.
-        cli: { available: true, version: '2.4.1' },
+        cli: { available: true, version: '2.4.2' },
       },
     })
     statusMock.mockReturnValue({

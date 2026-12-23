@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove the pinned 2.4.1 executable emits a real non-empty `update --dry-run --json`
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the pinned 2.4.2 executable emits a real non-empty `update --dry-run --json`
  *    plan over a real Agent workspace: a corrupted managed skill plans `update` and a
  *    deleted tool link plans `add`. 2.4 writes one shared skill copy in `.agents/skills/`
  *    with the tool's own folder as a link tree, so those are the two paths a plan reports.
@@ -31,6 +31,7 @@
  *   shared-skill installer takes a dedicated file-copy branch on that platform —
  *   command files are never planned because command generation was retired in 2.0, and a real
  *   settled `update` still converges the next plan to empty.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

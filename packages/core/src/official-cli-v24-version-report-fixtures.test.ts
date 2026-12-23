@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (created 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 `openspec version --json` command (new in
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 `openspec version --json` command (new in
  *    1.14) against the isolated fixture environment: the typed envelope decodes with
  *    `schemaVersion: 1`, the running `version`, and the resolved `install` facts.
  * 2. Prove the no-probe default: without `--check` the `update` member stays absent
@@ -23,6 +23,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The
  *   schemaVersion-1 install envelope is unchanged on 2.3.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'

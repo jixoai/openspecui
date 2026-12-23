@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Lock the Web compatibility gate to the OpenSpecUI 24 / CLI 2.4 single-series line.
  * 2. Prove incompatible-version blocking (retired 1.x windows, prereleases, next series) and
  *    the current-page-runtime escape hatch.
@@ -32,6 +32,7 @@
  * major — admitted 2.4.x, everything below is below-admitted (the just-retired 2.3 line plus the
  * 1.9/1.15/1.16/1.17 samples), prerelease-in-window 2.4.0-rc.1 stays blocked, next-series block at
  * 2.5.0+.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import type { RootContext, RootContextState } from '@openspecui/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -148,7 +149,7 @@ function renderGate() {
 
 describe('CliHealthGate', () => {
   beforeEach(() => {
-    setAvailability({ available: true, version: '2.4.1' })
+    setAvailability({ available: true, version: '2.4.2' })
     config = undefined
     rootRefreshCalls = 0
   })
@@ -158,7 +159,7 @@ describe('CliHealthGate', () => {
   })
 
   it('does not render for the current recommended OpenSpec CLI 2.4.x line', async () => {
-    setAvailability({ available: true, version: '2.4.1' })
+    setAvailability({ available: true, version: '2.4.2' })
     renderGate()
 
     await waitFor(() => {

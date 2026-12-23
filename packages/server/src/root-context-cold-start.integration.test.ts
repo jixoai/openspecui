@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-24 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Separate HTTP server readiness from pinned OpenSpec CLI root resolution.
  * 2. Exercise lifecycle-only WebSocket Push followed by typed HTTP Root Projection Pull.
  * 3. Preserve pinned CLI runner start/exit timing for timeout classification.
@@ -30,6 +30,7 @@
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
  *   — the pin rotates to v2.4.1 (28818247) with the v24 window; pinned cold-start evidence
  *   reports the 2.4.1 CLI.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import {
   ConfigManager,
@@ -53,7 +54,7 @@ import type { AppRouter, RunningServer } from './server.js'
 import { startServer } from './server.js'
 
 const execFileAsync = promisify(execFile)
-const PINNED_OPENSPEC_COMMIT = '288182470c89874d098609396b98ce129ff4d4ab'
+const PINNED_OPENSPEC_COMMIT = '4f28a56a994ddbcdd647c1639036ab8c8b6d62a6'
 const PINNED_OPENSPEC_ROOT = resolve(import.meta.dirname, '../../../references/openspec')
 const CLI_BIN = resolve(PINNED_OPENSPEC_ROOT, 'bin/openspec.js')
 
@@ -182,7 +183,7 @@ function rootStateReady(state: RootContextResolvedState): RootContextResolvedSta
   return state
 }
 
-describe('pinned OpenSpec 1.17 Root Context cold start', () => {
+describe('pinned OpenSpec 2.4 Root Context cold start', () => {
   afterEach(async () => {
     for (const client of wsClients.splice(0)) client.close()
     await Promise.all(runningServers.splice(0).map((server) => server.close()))
@@ -278,12 +279,12 @@ describe('pinned OpenSpec 1.17 Root Context cold start', () => {
       expect(httpState.data).toMatchObject({
         planningRoot: { path: planningRootPath, source: 'declared', store_id: 'plan-a' },
         storeId: 'plan-a',
-        cli: { available: true, version: '2.4.1' },
+        cli: { available: true, version: '2.4.2' },
       })
       expect(wsState.data).toMatchObject({
         planningRoot: { path: planningRootPath, source: 'declared', store_id: 'plan-a' },
         storeId: 'plan-a',
-        cli: { available: true, version: '2.4.1' },
+        cli: { available: true, version: '2.4.2' },
       })
       expect(wsStates).toContain('ready')
       expect(wsNotices.every((notice) => !Object.hasOwn(Object(notice), 'data'))).toBe(true)

@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove 2.4.1 reads an ATX closing `#` run on section headings — `## Requirements ##` in a main
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove 2.4.2 reads an ATX closing `#` run on section headings — `## Requirements ##` in a main
  *    spec and `## ADDED Requirements ##` in a delta — so the section is recognized and the delta
  *    actually applies to the main spec on archive.
  * 2. Prove the retained 1.16.1 boundary carries the same acceptance, so the 2.3 line does not
@@ -19,8 +19,9 @@
  *   pinned 2.4.1 executable through the v23 helper, and the carry-forward boundary named in
  *   the intents above is the retained 1.16.1 executable. Closing-run headings, delta
  *   application, and HTML-comment masking all answer identically on 2.3.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
-import { execFile } from 'node:child_process'
+import { execFile, type ExecFileException } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -37,7 +38,7 @@ import {
 } from './__tests__/official-cli-v24-fixtures.js'
 import {
   CliArchiveSchema,
-  CliShowSpecSchema,
+  CliShowSpecDocumentSchema,
   CliValidateReportSchema,
 } from './cli-contracts/workflow.js'
 
@@ -58,8 +59,12 @@ async function runBoundary(
         process.execPath,
         [RETAINED_V16_BIN, ...args],
         { cwd, env, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, windowsHide: true },
-        (error: { code?: number } | null, stdout: string, stderr: string) => {
-          done({ code: error ? (error.code ?? 1) : 0, stdout, stderr })
+        (error: ExecFileException | null, stdout: string, stderr: string) => {
+          done({
+            code: typeof error?.code === 'number' ? error.code : error ? 1 : 0,
+            stdout,
+            stderr,
+          })
         }
       )
       child.on('error', fail)
@@ -193,13 +198,12 @@ describe('pinned OpenSpec 2.4 parser acceptance fixtures', () => {
         env
       )
       expectPinnedJsonDiscipline(shown)
-      const document = parsePinnedSuccessJson(shown, (payload) => CliShowSpecSchema.parse(payload))
-      if (!('requirements' in document)) {
-        expect.fail(`show answered the diagnostic envelope: ${shown.stdout}`)
-      }
+      const document = parsePinnedSuccessJson(shown, (payload) =>
+        CliShowSpecDocumentSchema.parse(payload)
+      )
       const names = document.requirements.map((entry) => entry.name)
       expect(names).toContain('Foo')
-      expect(names.some((name) => name.includes('#'))).toBe(false)
+      expect(names.some((name) => name?.includes('#'))).toBe(false)
 
       // Carry-forward boundary: the just-retired 1.16.1 line reads the same closing-run header,
       // so acceptance is proven present on both lines rather than treated as new in 2.3.
@@ -209,10 +213,7 @@ describe('pinned OpenSpec 2.4 parser acceptance fixtures', () => {
         env
       )
       expect(boundary.exitCode, boundary.stdout + '\n' + boundary.stderr).toBe(0)
-      const boundaryAnswer = CliShowSpecSchema.parse(JSON.parse(boundary.stdout))
-      if (!('requirements' in boundaryAnswer)) {
-        expect.fail(`expected the 1.16.1 boundary to read the section header: ${boundary.stdout}`)
-      }
+      const boundaryAnswer = CliShowSpecDocumentSchema.parse(JSON.parse(boundary.stdout))
       expect(boundaryAnswer.requirements.map((entry) => entry.name)).toContain('Foo')
     }, 60_000)
 

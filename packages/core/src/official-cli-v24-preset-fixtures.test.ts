@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (created 2026-12-13 Asia/Shanghai):
- * 1. Prove the pinned 2.4.1 executable emits the linked-preset lifecycle evidence our schema
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the pinned 2.4.2 executable emits the linked-preset lifecycle evidence our schema
  *    decodes, in both shapes (`hooks` list and `--at` actions), from a local preset collection
  *    with no git and no network.
  * 2. Prove a preset-linked change is created with preset-only metadata, and that `status --json` /
@@ -9,6 +9,7 @@
  *    projection never reads an absent machine-wide section on a 2.4.0 session as "no write".
  *
  * Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -25,7 +26,7 @@ import {
 } from './__tests__/official-cli-v24-fixtures.js'
 import { CliLifecycleActionsSchema, CliUpdatePlanSchema } from './cli-contracts/workflow.js'
 
-const PINNED = '2.4.1' as const
+const PINNED = '2.4.2' as const
 const SPEC_DRIVEN_SCHEMA = resolve(
   import.meta.dirname,
   '../../../references/openspec/schemas/spec-driven/schema.yaml'
@@ -209,7 +210,7 @@ describe('pinned OpenSpec 2.4 preset and floor fixtures', () => {
       env
     )
     expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
-    // A machine-wide edit that 2.4.1 detects and 2.4.0 cannot even look for.
+    // A machine-wide edit that the pinned executable detects (introduced by 2.4.1) and 2.4.0 cannot look for.
     const skill = join(env.HOME ?? '', '.agents', 'skills', 'openspec-propose', 'SKILL.md')
     await writeFile(skill, `${await readFile(skill, 'utf8')}\nmanual edit\n`)
 
@@ -226,7 +227,7 @@ describe('pinned OpenSpec 2.4 preset and floor fixtures', () => {
     expect(plan).not.toHaveProperty('globalSkills')
   }, 120_000)
 
-  it('detects the edited global skill and reports globalSkills on 2.4.1', async () => {
+  it('detects the edited global skill and reports globalSkills on 2.4.2', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-241-plan-globals')
     const project = join(fixtureRoot, 'project')
     const env = pinnedFixtureEnv(fixtureRoot)
@@ -247,13 +248,13 @@ describe('pinned OpenSpec 2.4 preset and floor fixtures', () => {
     expect(planned.exitCode, planned.stdout + '\n' + planned.stderr).toBe(0)
     expectPinnedJsonDiscipline(planned)
     const plan = CliUpdatePlanSchema.parse(JSON.parse(planned.stdout))
-    // The 2.4.1 patch is what makes this observable at all: 2.4.0 has no edit detection.
+    // Introduced in the 2.4.1 patch; the pinned 2.4.2 executable detects edits while 2.4.0 cannot.
     expect(plan.asks).toBe(true)
     expect(plan.globalSkills?.changes.length).toBeGreaterThan(0)
     expect(plan.globalSkills?.changes.some((change) => change.edit === 'edited')).toBe(true)
   }, 120_000)
 
-  it('writes skillsScope: project on 2.4.1 and not on the 2.4.0 floor', async () => {
+  it('writes skillsScope: project on 2.4.2 and not on the 2.4.0 floor', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-24-skills-scope')
     const env = pinnedFixtureEnv(fixtureRoot)
     const projectA = join(fixtureRoot, 'project-a')
@@ -277,7 +278,7 @@ describe('pinned OpenSpec 2.4 preset and floor fixtures', () => {
 
     const floorConfig = await readFile(join(projectA, 'openspec', 'config.yaml'), 'utf8')
     const pinnedConfig = await readFile(join(projectB, 'openspec', 'config.yaml'), 'utf8')
-    // A 2.4.1 patch proof: the line's own floor does not persist the choice.
+    // Introduced by the 2.4.1 patch; the 2.4.0 floor does not persist the choice.
     expect(floorConfig).not.toMatch(/skillsScope/)
     expect(pinnedConfig).toMatch(/^skillsScope: project$/m)
   }, 120_000)

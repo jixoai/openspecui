@@ -103,7 +103,7 @@ standalone CLI 的安装与升级都用 `openspec install`（`openspec update` �
 升级 CLI：
 
 ```bash
-npm install -g @fission-ai/openspec@2.3
+npm install -g @fission-ai/openspec@2.4
 ```
 
 standalone 安装则跟随 CLI 自己的发行命令：
