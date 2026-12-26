@@ -209,3 +209,35 @@ Fixtures Are Executable` and the 1.16.1-era fixture-proof requirements). Every m
   Prettier clean. This is a fixture-truth correction for a 2.4.2-introduced file set, not a timeout
   or assertion relaxation. Windows gate typecheck/build/smoke steps had been skipped after the test
   step failed and re-run on the pushed fix.
+
+### 2026-12-26 — Delivery and release evidence
+
+- **Rotation PR #353** merged `2026-12-26T02:19:47Z` as `1c6a817f` (head `c6fd1f41`). All required
+  checks green on run `51278764219`: Changeset Gate, CI Scope, Fast Gate, Browser Gate +
+  `@openspecui/web`/`xterm-input-panel` shards, and Windows Portability Gate. That Windows run first
+  failed one web unit test (`change-diff-evidence.test.tsx` row-chip, 1 failed / 1288 passed) after
+  a 14-minute test step; classified as a timing flake — five consecutive local runs passed 10/10
+  and the zero-change `gh run rerun --failed` passed; no timeout was changed. Earlier runs: the
+  first Windows failure was the real win32 `update-plan` fixture truth issue fixed at `b9bf2e3d`.
+- **Archive PR #354** merged `2026-12-26T02:22:48Z` as `9b712383`; post-archive `validate --specs`
+  = 20 passed / 0 failed (pre-existing placeholder-Purpose strict warnings remain). The archive
+  applied `+1 added, ~13 modified` across four capabilities and rotated the living specs to 2.4.2
+  (the only remaining `2.4.1` text is the in-window admission list).
+- **Release PR #355** merged `2026-12-26T02:24:25Z` as `8d0d3533`; the release workflow
+  `51883607942` completed success. Both pending changesets (`.changeset/adopt-ui-sdk-button-group.md`
+  and `.changeset/openspec-cli-242-rotation.md`) were co-versioned by the fixed group into 24.0.3.
+- Environment incident during the session: the host briefly hit zero free disk (~117 MB) and the
+  transient `ENOSPC` interrupted one tool call; it recovered to ~45 GB free before final merge and
+  release, with no repository impact.
+
+Four independent release facts, each verified separately:
+
+| Fact           | Value                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Main head      | `8d0d3533` (version PR #355 merge; version commit `ef3cd5be`)                                |
+| Remote tags    | `openspecui@24.0.3`, `@openspecui/{core,server,web,search}@24.0.3`, all peeled to `8d0d3533` |
+| GitHub Release | `openspecui@24.0.3`, not draft, not prerelease, published `2026-12-26T02:31:12Z`             |
+| npm            | `latest` = `24.0.3` for all five packages; each `@24.0.3` manifest resolves                  |
+
+The submodule gitlink is unchanged at `4f28a56a` (v2.4.2) in the version commit `ef3cd5be` and on
+`main` at `8d0d3533`.
