@@ -185,10 +185,10 @@ admission era, while every scenario body states the OpenSpecUI 24 classification
 
 #### Scenario: Accept the current 2.4 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 2.4.0 or 2.4.1 executable
+- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 2.4.0, 2.4.1, or 2.4.2 executable
 - **WHEN** admission is evaluated
 - **THEN** the version SHALL be classified as current and recommended
-- **AND** both the window floor 2.4.0 and the pinned 2.4.1 patch SHALL be admitted
+- **AND** both the window floor 2.4.0 and the pinned 2.4.2 patch SHALL be admitted
 
 #### Scenario: Block the next series preemptively
 
@@ -1075,7 +1075,7 @@ contracts for CLI-owned surfaces it does not consume.
 
 #### Scenario: The update plan reports whether an update would prompt
 
-- **GIVEN** a pinned OpenSpec 2.4.1 executable and an admitted Root
+- **GIVEN** a pinned OpenSpec 2.4.2 executable and an admitted Root
 - **WHEN** the update dry-run plan is decoded
 - **THEN** the plan SHALL require a boolean `asks` that every 2.4 plan emits
 - **AND** the Config Agents preview SHALL present it as direct-plane evidence, never as a gate on the update command
@@ -1122,7 +1122,7 @@ contracts for CLI-owned surfaces it does not consume.
 
 #### Scenario: Root and lifecycle evidence carry the 2.4 members
 
-- **GIVEN** a pinned OpenSpec 2.4.1 executable
+- **GIVEN** a pinned OpenSpec 2.4.2 executable
 - **WHEN** Doctor and lifecycle-action JSON are decoded
 - **THEN** Doctor root evidence SHALL admit the optional `binding` member
 - **AND** lifecycle evidence SHALL admit the optional per-scope `presets` member
