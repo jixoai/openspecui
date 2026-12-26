@@ -67,7 +67,8 @@ Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，�
 ## CP4 — Delivery and release
 
 - [x] Every changed TS/TSX physical file (64) carries a 2026-12-23 dated header entry, verified mechanically; focused fixtures green; `format:check` clean, `lint:ci` 0 errors (6 baseline warnings), `typecheck` all packages green, `test:browser:ci` green, `test:root` 75 passed, CLI 174 passed/11 skipped, Web 1289 tests passed; full `test:ci` stops at core and server on the documented macOS 27.2 `@parcel/watcher` zero-events baseline (core 24 failed/946 passed, server 32 failed/645 passed; representative failures reproduced identically on unmodified `main`); no timeout was widened; SSG/export not affected (no static/projection change).
-- [ ] Implementation PR merged with `mergedAt` verified; archive PR merged with `mergedAt` verified.
+- [x] Implementation PR #353 merged with `mergedAt` verified: `2026-12-26T02:19:47Z`, merge commit `1c6a817f`. All required checks green on final head `c6fd1f41` (run 51278764219): Changeset Gate, CI Scope, Fast Gate, Browser Gate + both shards, and Windows Portability Gate. The first Windows run failed one web unit test (`change-diff-evidence.test.tsx` row-chip, 1288/1289) — a timing flake: locally 5 consecutive runs passed 10/10 and the zero-change `gh run rerun --failed` passed; no timeout was raised. Post-archive `validate --specs` = 20 passed / 0 failed (pre-existing placeholder-Purpose strict warnings remain baseline).
+- [ ] Archive PR merged with `mergedAt` verified.
 - [ ] Release: main head (version PR merge), remote tags, GitHub Release, per-package npm all verified
       independently.
 - [ ] Submodule gitlink unchanged at `4f28a56a` on main after version commit.
