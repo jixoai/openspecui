@@ -1,10 +1,10 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
- * 1. Run the pinned OpenSpec 2.4.1 npm executable for the v24 fixture matrix, plus the 2.4.0
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Run the pinned OpenSpec 2.4.2 npm executable for the v24 fixture matrix, plus the 2.4.0
  *    floor executable that proves which members the line's own first release does not emit.
  * 2. Share one isolated fixture environment and hidden-console runner across fixture files.
  * 3. Keep fixture identity explicit so a passing matrix always names its executable line.
- * 4. Assert the 2.3 JSON stream discipline.
+ * 4. Assert the 2.4 JSON stream discipline.
  *
  * Original request (2026-10-25): "开工"
  *   — window rotation moves the pinned positive-line executable from 1.14.3 (c794978f)
@@ -26,6 +26,9 @@
  *   `openspec-cli-117` (1.17.0) becomes the below-admitted boundary for the `>=2.3.0 <2.4.0`
  *   window. Upstream 2.0 is a breaking release (shared global skills, no command generation,
  *   delivery retired), so the matrix rotates identity and the model work lands separately.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
+ *   v2.4.2 (4f28a56a) inside the unchanged `>=2.4.0 <2.5.0` window; identity literals rotate,
+ *   no projection change.
  */
 import { execFile } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -34,7 +37,7 @@ import { join, resolve } from 'node:path'
 import { expect } from 'vitest'
 
 /** OpenSpec CLI line admitted by the OpenSpecUI 24 compatibility law (single-series window). */
-export const PINNED_OPENSPEC_V24_VERSIONS = ['2.4.1'] as const
+export const PINNED_OPENSPEC_V24_VERSIONS = ['2.4.2'] as const
 
 /** The line's own floor release: proves which 2.4 members a 2.4.0 executable does NOT emit. */
 export const OPENSPEC_V24_FLOOR_VERSION = '2.4.0' as const
@@ -42,7 +45,7 @@ export const OPENSPEC_V24_FLOOR_VERSION = '2.4.0' as const
 export type PinnedOpenspecV24Version = (typeof PINNED_OPENSPEC_V24_VERSIONS)[number]
 
 const PINNED_V24_BINS = {
-  '2.4.1': resolve(import.meta.dirname, '../../node_modules/openspec-cli-24/bin/openspec.js'),
+  '2.4.2': resolve(import.meta.dirname, '../../node_modules/openspec-cli-24/bin/openspec.js'),
 } satisfies Record<PinnedOpenspecV24Version, string>
 
 const FLOOR_V24_BIN = resolve(
@@ -139,7 +142,7 @@ export function runPinnedOpenspec(
  *
  * This is the provenance guard: a bins-map entry accidentally pointing at another alias
  * (for example openspec-cli-116) prints a different `--version` string and fails here,
- * so a passing matrix always proves it ran the 1.17.0 line.
+ * so a passing matrix always proves it ran the 2.4.2 line.
  */
 export async function expectPinnedVersion(
   version: PinnedOpenspecV24Version,
@@ -152,9 +155,9 @@ export async function expectPinnedVersion(
 }
 
 /**
- * Assert the 1.17 JSON stream discipline on one `--json` run.
+ * Assert the 2.4 JSON stream discipline on one `--json` run.
  *
- * The 1.17 line keeps the discipline proven for admitted lines since the eager-JSON fast
+ * The 2.4 line keeps the discipline proven for admitted lines since the eager-JSON fast
  * path: a JSON invocation must leave stdout as exactly one complete JSON document and
  * stderr free of telemetry/tip noise. This remains fixture evidence for the eager-JSON
  * fast path, which must keep refusing early exit while stderr carries real diagnostics;

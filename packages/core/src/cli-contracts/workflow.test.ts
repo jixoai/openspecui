@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Lock OpenSpec 1.8/1.9 Status artifact status, dependency arrays, and planning completion.
  * 2. Lock Apply and Archive operation-instruction payloads at the CLI contract boundary.
  * 3. Lock the `schemas --json` success/failure sum type and archived Validate report decoding.
@@ -68,6 +68,8 @@
  *   `capabilities24`; first below-window refusal is now the retained 1.17.0 as
  *   `capabilities117`). Lifecycle is the one 2.3-only reader: its gated method is proven to
  *   refuse before any argv exists on a non-admitted session.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation to OpenSpec 2.4.2; current-line
+ *   capability comments follow the admitted 2.4 window, gated behavior and fixtures unchanged.
  */
 import { beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest'
 import { CliExecutor, type CliResult } from '../cli-executor.js'
@@ -1091,8 +1093,8 @@ describe('capability-gated 1.11 command argv', () => {
       ['status', '--all', '--json', '--schema', 'custom', '--store', 'shared'],
     ])
 
-    // Every line below the admitted 1.17 window derives no capability: the retained
-    // 1.16/1.15/1.14/1.13/1.12/1.11/1.10 series prove capability-boundary rejections only.
+    // Every retired line below the admitted 2.4 window derives no capability: the retained
+    // 1.17/1.15/1.14/1.13/1.12/1.11/1.10 series prove capability-boundary rejections only.
     const refused = await contracts.workflowStatusAll({ capabilities: capabilities117 })
     expect(refused).toEqual({ kind: 'unavailable', capability: 'batchStatus' })
     expect(await contracts.workflowStatusAll({ capabilities: capabilities115 })).toEqual({

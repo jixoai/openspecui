@@ -1,15 +1,16 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove one-shot Agent delivery uses authoritative Environment policy and the complete Core registry.
  * 2. Prove retained Agent delivery re-emits from physical file changes and Environment policy replacement.
  * 3. Prove explicit refresh and dispose own deterministic replacement and retirement boundaries.
  * 4. Prove version-selected inventories including unavailable-CLI sessions.
  * 5. Keep the initial real-registry reactive wait ahead of shared CI runners.
- * 6. Lock the admitted 1.17 series snapshot: every 1.16/1.15/1.14/1.13/1.12/1.11 physical fact
- *    carries forward (1.16.0 and 1.17.0 add no upstream tools — pure series rotations), Zed stays
+ * 6. Lock the admitted 2.4 series snapshot: every earlier physical fact carries forward
+ *    (upstream adds no tools across the 2.4 line — pure series rotation), Zed stays
  *    skills-only, Antigravity keeps its `.agents` root plus `.agent` legacy-migration
  *    evidence, codeassistant joins with `.codeassistant`, the ten 1.14 entries join the
- *    admitted inventory, and retired sessions (1.10–1.16/1.9) select none.
+ *    admitted inventory, and retired sessions (the whole 1.x history through the retired 2.3
+ *    line) select none.
  *
  * Original request (2026-08-01): "新增 Agent delivery projection service 及 checked tests。"
 
@@ -27,6 +28,7 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the admitted-session identity rotates to 1.17.0; every
  *   positive stamp, version, and selection expectation follows the v17 line.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 
 import {
@@ -52,7 +54,7 @@ import type { ProjectionWorkSubscription } from './projection-work/index.js'
 
 const REACTIVE_MISSING_PATH_FALLBACK_MS = 1_000
 const cliExecutor = {
-  checkAvailability: async () => ({ available: true, version: '2.4.1' }),
+  checkAvailability: async () => ({ available: true, version: '2.4.2' }),
 }
 const cliCommandAuthority = {
   getCliCommand: async () => ['not-an-importable-openspec-runner'],
@@ -159,10 +161,10 @@ function findToolState(
 }
 
 /**
- * Write one skill the way a project-scope 2.3 install does.
+ * Write one skill the way a project-scope 2.4 install does.
  *
  * The project marker makes every tool read the project tree, and the skill file carries no
- * `generatedBy` stamp — 2.3 stopped writing one. Global installs record provenance in the
+ * `generatedBy` stamp — 2.x stopped writing one. Global installs record provenance in the
  * installer lock; a project-scope install has none, which must not read as stale.
  */
 async function writeGeneratedSkill(
@@ -265,10 +267,11 @@ describe('AgentDeliveryProjectionService', () => {
         aliases: ['windsurf'],
         migrations: [{ from: '.windsurf', to: '.devin', needsConsent: true }],
       })
-      // The admitted 1.17 line projects Zed beside the shared root and Antigravity's
+      // The admitted 2.4 line projects Zed beside the shared root and Antigravity's
       // migrated `.agents` root with its legacy `.agent` evidence; codeassistant joins
       // as the SourceCraft Code Assistant target introduced on the 1.12 line, and the
-      // shared-root readers amp and gsd join with the 1.14 entries (1.16.0/1.17.0 add none).
+      // shared-root readers amp and gsd join with the 1.14 entries (1.16.0/1.17.0 add none,
+      // and 2.4.0-2.4.2 add none either).
       expect(current.registry.find((tool) => tool.value === 'zed')).toMatchObject({
         skillsDir: '.agents',
         detectionPaths: ['.zed', '.agents/skills'],
@@ -283,7 +286,7 @@ describe('AgentDeliveryProjectionService', () => {
         command: { pathTemplate: '.agents/workflows/opsx-{workflow}.md' },
       })
       // codeassistant entered the inventory on the 1.12 line and carries forward on the
-      // admitted 1.17 line: SourceCraft roots, adapter-backed capability, and no
+      // admitted 2.4 line: SourceCraft roots, adapter-backed capability, and no
       // IDE-restart fact.
       expect(current.registry.find((tool) => tool.value === 'codeassistant')).toMatchObject({
         available: true,
@@ -318,7 +321,7 @@ describe('AgentDeliveryProjectionService', () => {
       })
       expect(findToolState(current, 'claude')).toMatchObject({
         status: 'initialized',
-        // No stamp, and none is required: 2.3 writes provenance only for global installs.
+        // No stamp, and none is required: the 2.x line writes provenance only for global installs.
         generatedByVersion: null,
         issues: [],
         installedSkillWorkflows: ['update'],
@@ -394,7 +397,7 @@ describe('AgentDeliveryProjectionService', () => {
 
     try {
       const current = await service.getCurrent()
-      // No live CLI means no admitted inventory: the pinned 1.17.0 generator version must not
+      // No live CLI means no admitted inventory: the pinned 2.4.2 generator version must not
       // fabricate one.
       expect(current.registry).toEqual([])
       expect(current.states).toEqual([])
@@ -540,7 +543,7 @@ describe('AgentDeliveryProjectionService', () => {
     }
   })
 
-  it('selects the full inventory for an admitted 2.3 session and matches the Core selector', async () => {
+  it('selects the full inventory for an admitted 2.4 session and matches the Core selector', async () => {
     clearCache()
     const projectDir = await mkdtemp(join(tmpdir(), 'openspecui-agent-delivery-116-'))
     const environment = new EnvironmentAuthorityFixture(
@@ -553,7 +556,7 @@ describe('AgentDeliveryProjectionService', () => {
       observationEnvironment,
       cliExecutor: {
         ...cliExecutor,
-        checkAvailability: async () => ({ available: true, version: '2.4.1' }),
+        checkAvailability: async () => ({ available: true, version: '2.4.2' }),
       },
       cliCommandAuthority,
     })
@@ -562,11 +565,11 @@ describe('AgentDeliveryProjectionService', () => {
       await writeGeneratedSkill(projectDir, 'update')
       const current = await service.getCurrent()
 
-      // The admitted 1.15 session projects the complete registry (a pure series rotation:
-      // 1.15.0 adds no upstream tools), and the service projection agrees exactly with the
+      // The admitted 2.4 session projects the complete registry (a pure series rotation:
+      // 2.4 adds no upstream tools), and the service projection agrees exactly with the
       // Core series selector over the same detected version (the service strips the
       // selector's internal provenance fields before publishing).
-      const admitted = selectAgentDeliveryRegistry('2.4.1')
+      const admitted = selectAgentDeliveryRegistry('2.4.2')
       expect(admitted.length).toBeGreaterThan(0)
       expect(current.registry.map((tool) => tool.value)).toEqual(admitted.map((tool) => tool.value))
       expect(findToolState(current, 'claude')).toMatchObject({

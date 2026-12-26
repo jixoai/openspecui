@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove selector-exact isolation, including Reference-content invalidation, and same-identity single-flight.
  * 2. Prove retained A becomes display-only during B and survives a refresh failure.
  * 3. Prove an initial failure publishes no fabricated Planning CLI snapshot.
@@ -8,9 +8,9 @@
  * 6. Prove OpenSpec 1.13 Apply `warnings`/`missingPrerequisites` evidence survives the projection
  *    Work boundary verbatim without altering state or progress semantics.
  * 7. Prove OpenSpec 1.14 Status `warnings` reach the Server-visible projection output through
- *    the REAL OpsxKernel (fake 1.14 executable -> CliExecutor -> projectWorkflowStatus ->
- *    this service) on BOTH the single `opsx-status` and batch `opsx-status-list` selectors,
- *    with clean entries never synthesizing the member.
+ *    the REAL OpsxKernel (fake admitted 2.4 executable carrying the 1.14 capture payload ->
+ *    CliExecutor -> projectWorkflowStatus -> this service) on BOTH the single `opsx-status`
+ *    and batch `opsx-status-list` selectors, with clean entries never synthesizing the member.
  *
  * Original request (2026-07-26): "展开全面的接口升级和内核升级和测试升级。"
  * Original request (2026-07-26): "public Pull retains full CliProjection failure evidence."
@@ -27,6 +27,8 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the transport-mirror fake session version rotates to the
  *   admitted 1.17.0 line (the warning payload keeps its 1.14.0 capture provenance).
+ * 2026-12-23 (update-openspec-cli-242): the fake session version rotates to the admitted 2.4.2
+ *   line; invocation logging proves the batch `status --all` path is the one actually executed.
  */
 import {
   CliExecutor,
@@ -43,7 +45,7 @@ import {
   type PlanningCliProjectionSelector,
   type RootContext,
 } from '@openspecui/core'
-import { mkdir, mkdtemp } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -884,8 +886,10 @@ function writeTransportStatusWarningsCliFixture(
   return writeFile(
     cliPath,
     `
+import { appendFileSync } from 'node:fs'
 const args = process.argv.slice(2)
 const projectDir = ${JSON.stringify(projectDir)}
+appendFileSync(projectDir + '/cli-invocations.log', args.join(' ') + '\\n')
 
 function root() {
   return {
@@ -943,7 +947,7 @@ function statusFields(changeName, batch) {
 }
 
 if (args.includes('--version')) {
-  console.log('2.3.0')
+  console.log('2.4.2')
   process.exit(0)
 }
 
@@ -989,6 +993,8 @@ describe('PlanningCliProjectionService OpenSpec 1.14 status warnings transport (
   async function prepareRealKernelFixture(): Promise<{
     service: PlanningCliProjectionService
     runtime: ReturnType<typeof createServerProjectionWorkRuntime>
+    projectDir: string
+    readInvocations: () => Promise<string[]>
     dispose: () => Promise<void>
   }> {
     const projectDir = await mkdtemp(join(tmpdir(), 'openspecui-server-status-warnings-'))
@@ -1052,6 +1058,11 @@ describe('PlanningCliProjectionService OpenSpec 1.14 status warnings transport (
     return {
       service,
       runtime,
+      projectDir,
+      readInvocations: async () =>
+        (await readFile(join(projectDir, 'cli-invocations.log'), 'utf8'))
+          .split('\n')
+          .filter(Boolean),
       dispose: async () => {
         realKernel.dispose()
         await executor.dispose()
@@ -1102,6 +1113,8 @@ describe('PlanningCliProjectionService OpenSpec 1.14 status warnings transport (
         expect(snapshot?.state).toBe('ready')
         expect(snapshot?.data?.kind).toBe('opsx-status-list')
       })
+      const invocations = await fixture.readInvocations()
+      expect(invocations.filter((line) => line.includes('--all')).length).toBe(1)
       const snapshot = fixture.service.read(selector)
       if (!snapshot || snapshot.state !== 'ready' || snapshot.data?.kind !== 'opsx-status-list') {
         throw new Error('expected ready opsx-status-list snapshot')

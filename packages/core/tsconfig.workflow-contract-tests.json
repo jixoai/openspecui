@@ -16,7 +16,15 @@
     "src/official-cli-v24-version-report-fixtures.test.ts",
     "src/official-cli-v24-change-list-inventory-fixtures.test.ts",
     "src/opsx-kernel-schemas-root.fixtures.test.ts",
-    "src/opsx-types.test.ts"
+    "src/opsx-types.test.ts",
+    "src/official-cli-v24-explore-reference-fixtures.test.ts",
+    "src/official-cli-v24-lifecycle-fixtures.test.ts",
+    "src/official-cli-v24-parser-acceptance-fixtures.test.ts",
+    "src/official-cli-v24-preset-fixtures.test.ts",
+    "src/official-cli-v24-project-config-failure-fixtures.test.ts",
+    "src/official-cli-v24-scenario-step-fixtures.test.ts",
+    "src/official-cli-v24-unrecognized-delta-section-fixtures.test.ts",
+    "src/official-cli-v24-widened-decoders.test.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

@@ -1,5 +1,5 @@
 <!--
-Orthogonal intents (updated 2026-12-05 Asia/Shanghai):
+Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
 1. Document the current OpenSpec compatibility and project workflow.
 2. Document serve, App-daemon, Direct Web, and static-export commands.
 3. Document project hooks without hiding OpenSpec CLI authority.
@@ -14,6 +14,7 @@ Original request (2026-10-25): "开工" — the OpenSpecUI 15 line for OpenSpec 
 Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。" — the OpenSpecUI 16 line for OpenSpec CLI 1.16.x.
 Original request (2026-11-11): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" — the OpenSpecUI 17 line for OpenSpec CLI 1.17.x.
 Original request (2026-12-05): "我们不用做 18.0.0，直接一步到位，做 23.0.0+" / "18 是一个错误的版本号，你要理解我们版本映射关系" — OpenSpecUI 23 for OpenSpec CLI 2.3.x (the major encodes CLI major+minor).
+2026-12-23 (update-openspec-cli-242): OpenSpecUI 24 for OpenSpec CLI 2.4.x; upgrade command advances to `@2.4`, 2.4.0–2.4.2 carry-forward wording recorded.
 -->
 
 # OpenSpec UI
@@ -98,14 +99,15 @@ a change's schema, context, rules, operation guidance, and lifecycle actions, so
 fact on `update --dry-run --json` (whether an interactive update would prompt) and, from 2.4.1,
 machine-wide `globalSkills` rows with per-file edit classification. `preset *` (no `--json`) and the
 checkout lifecycle remain CLI-owned; OpenSpecUI reads and preserves the declarations without creating
-or binding checkouts. The 2.3 Agent model carries forward unchanged. Agent skills come from one global
+or binding checkouts. The 2.3 Agent model carries forward unchanged across 2.4.0–2.4.2. Agent skills come from one global
 install: a
 universal tool reads the shared `~/.agents/skills` tree, and every other tool reads its own global
 folder from the installer catalog (a project may still keep its own copy). Command files are no
 longer generated at all, so `delivery` is a retired key that older configs may still carry and
 OpenSpecUI presents as evidence rather than a lever. The admitted
 inventory is 87 tools — 49 registry-declared plus 38 supplied by the upstream installer catalog —
-with Amazon Q Developer retired in favour of Kiro. Generator provenance moves from a `SKILL.md`
+with Amazon Q Developer retired in favour of Kiro; upstream added no tools in 2.4.0–2.4.2.
+Generator provenance moves from a `SKILL.md`
 stamp to the installer's `~/.agents/.skill-lock.json`, which OpenSpecUI reads so a fresh install is
 not misreported as stale. The 2.3 line adds one command group, `lifecycle`, whose resolved actions
 attach to workflow hooks; OpenSpecUI decodes them as typed evidence without gating apply state.
@@ -116,7 +118,7 @@ instruction-file updater). Never switch an install to a different method on your
 Upgrade CLI:
 
 ```bash
-npm install -g @fission-ai/openspec@2.3
+npm install -g @fission-ai/openspec@2.4
 ```
 
 Standalone CLI installs instead follow the CLI's own distribution commands:

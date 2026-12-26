@@ -1,13 +1,14 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove the OpenSpec 2.4.1 project-config failure as an executable fact: a broken
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the OpenSpec 2.4.2 project-config failure as an executable fact: a broken
  *    `openspec/config.yaml` makes `validate` answer a bare `{ status: [...] }` envelope at a
  *    non-zero exit, for both codes and for the findings transport.
  * 2. Prove a healthy project keeps the ordinary report and findings document shapes, so the
  *    new envelope is a distinct decode branch rather than a reshaped report.
- * 3. Keep the fixture initialized first: without `openspec init` both 2.4.1 and 1.16.1 answer
- *    the identical `invalid_store_pointer`, which would make the discriminator look
- *    non-discriminating.
+ * 3. Keep the fixture initialized first: without `openspec init` both the pinned 2.4.2 executable
+ *    and the retained 1.16.1 carry-forward executable answer the identical
+ *    `invalid_store_pointer`, so the uninitialized fixture would not discriminate between the two
+ *    lines.
  * 4. Trigger `unreadable_config` with a directory where the config file belongs, not with
  *    POSIX `chmod 000`: Windows has no read bit to deny, so the permission route silently
  *    produces a different branch there. Upstream gates on `existsSync` + `readFileSync`
@@ -22,6 +23,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The bare
  *   `{ status: [...] }` config-failure envelope and both codes are unchanged on 2.3.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

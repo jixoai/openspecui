@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove public Router owner boundaries and dedicated Planning-root stream settlement.
  * 2. Prove strict Archive identity, generation, validation, diagnostics, and Store selection publicly.
  * 3. Prove reactive configuration, Dashboard Summary v2, Git, notification, and runtime procedures retain scoped behavior.
@@ -37,6 +37,8 @@
 *   1.16.1; identity literals rotate, no projection change.
 * 2026-11-11 (update-openspec-cli-17): the admitted-line validate fixture session rotates to
 *   1.17.0 per the v17 window.
+* 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
+*   2.4.2; admitted-session fixture literals rotate, no projection change.
 */
 import {
   acquireWatcherRoot,
@@ -473,7 +475,9 @@ afterEach(async () => {
   }
 })
 
-/** Typed spy handle for the archived-validation capability boundary under review. */
+/** Typed spy handle for the archived-validation capability boundary under review.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ */
 function validateContractSpy(context: ReturnType<typeof createMockContext>) {
   return vi.mocked(context.cliExecutor.contracts.validate)
 }
@@ -1519,7 +1523,11 @@ describe('appRouter', () => {
 
       expect(binding.kind).toBe('project-binding-update')
       expect(binding.launchWrite.owner.path).toBe(launchProject)
-      expect(binding.launchWrite.binding.store).toEqual({ state: 'declared', id: 'shared', checkout: 'shared' })
+      expect(binding.launchWrite.binding.store).toEqual({
+        state: 'declared',
+        id: 'shared',
+        checkout: 'shared',
+      })
       expect(active.owner).toMatchObject({
         path: planningRoot,
         source: 'store',
@@ -3221,7 +3229,7 @@ apply:
           status: [],
         },
         storeId: 'shared',
-        cli: { available: true, version: '2.4.1' },
+        cli: { available: true, version: '2.4.2' },
       }
       const caller = appRouter.createCaller(context)
 

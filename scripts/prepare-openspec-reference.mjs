@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Orthogonal intents (updated 2026-10-25 Asia/Shanghai):
- * 1. Initialize the pinned OpenSpec 1.15 reference submodule for clean CI checkouts.
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Initialize the pinned OpenSpec reference submodule for clean CI checkouts.
  * 2. Build the ignored CLI distribution consumed by pinned integration fixtures.
  * 3. Reject submodule drift before any fixture can execute a different upstream revision.
  * 4. Invoke pnpm through a Windows-safe executable or quoted command-shim boundary.
@@ -46,6 +46,8 @@
  * Original request (2026-11-11): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
  *   — the v17 admission line moves the pin from v1.16.1 (0fa4a970) to the released v1.17.0 tag
  *   (579fcac5) and opens the `>=1.17.0 <1.18.0` window.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation moves the pin from
+ *   v2.4.1 (28818247) to the released v2.4.2 tag (4f28a56a) inside the unchanged v24 window.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -55,7 +57,7 @@ import { resolvePnpmInvocation } from './lib/pnpm-invocation.mjs'
 
 const REPOSITORY_ROOT = process.cwd()
 const REFERENCE_PATH = resolve(REPOSITORY_ROOT, 'references/openspec')
-const EXPECTED_COMMIT = '288182470c89874d098609396b98ce129ff4d4ab'
+const EXPECTED_COMMIT = '4f28a56a994ddbcdd647c1639036ab8c8b6d62a6'
 const CLI_DIST_PATH = resolve(REFERENCE_PATH, 'dist/cli/index.js')
 
 function run(command, args, options = {}) {

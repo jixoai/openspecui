@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (created 2026-11-04 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove V1(i): the awaited settle inside `ensurePhysicalObservation` precedes the retained
  *    projection's first read — asserted with a read-phase gate (nothing read while the settle is
  *    held) plus filesystem call order, never with a sleep, and with the post-settle truth as the
@@ -16,6 +16,7 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): admitted-session identity literals rotate to the
  *   1.17.0 line; no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -248,7 +249,7 @@ describe('AgentDeliveryProjectionService settlement seam', () => {
     const cliExecutor = {
       async checkAvailability() {
         availabilityCalls += 1
-        return { available: true, version: '2.4.1' }
+        return { available: true, version: '2.4.2' }
       },
     }
     const service = new AgentDeliveryProjectionService({

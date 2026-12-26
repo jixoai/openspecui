@@ -1,9 +1,9 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 CLI against machine `defaultStore` root
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 CLI against machine `defaultStore` root
  *    selection.
  * 2. Prove effective, absent, and stale fallback outcomes preserve upstream provenance
- *    and fixes on the v14 single-series window.
+ *    and fixes on the admitted 2.4 single-series window.
  * 3. Carry over the admitted-line defaultStore contract proven for 1.10-1.13; hide
  *    fixture subprocess console windows (`windowsHide`) for uniform hidden-console
  *    execution on Windows.
@@ -34,6 +34,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Machine
  *   `defaultStore` root selection answers identically on 2.3, so no expectation changed.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

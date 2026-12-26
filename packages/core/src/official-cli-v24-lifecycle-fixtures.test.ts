@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (created 2026-12-07 Asia/Shanghai):
- * 1. Prove the 2.3 lifecycle surface end to end on the pinned executable: the hook list, the
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the 2.3-introduced lifecycle surface end to end on the pinned 2.4.2 executable: the hook list, the
  *    `--at` variant, and an authored `description` surviving the projection.
  * 2. Prove the two failure codes are distinct and typed — `invalid_lifecycle_config` for a broken
  *    block, `invalid_lifecycle_hook` for an unknown hook — and that neither is ever answered as a
@@ -10,6 +10,7 @@
  *
  * Original request (2026-12-05): "我看到的上游已经到 v2.4.1"
  * 2026-12-07 (update-openspec-cli-2): CP4 lifecycle-contract fixture.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -24,7 +25,7 @@ import {
   runPinnedOpenspec,
 } from './__tests__/official-cli-v24-fixtures.js'
 import {
-  CliApplyInstructionsSchema,
+  CliApplyInstructionsSuccessSchema,
   CliArchiveInstructionsSchema,
   CliLifecycleActionsResultSchema,
   CliLifecycleFailureCodes,
@@ -182,12 +183,14 @@ lifecycle:
       )
       expect(applied.exitCode, applied.stdout + '\n' + applied.stderr).toBe(0)
       const applyDocument = parsePinnedJson(applied, (payload) =>
-        CliApplyInstructionsSchema.parse(payload)
+        CliApplyInstructionsSuccessSchema.parse(payload)
       )
-      expect('lifecycle' in applyDocument).toBe(true)
-      if (!('lifecycle' in applyDocument) || !applyDocument.lifecycle) return
+      const lifecycle = applyDocument.lifecycle
+      if (!lifecycle) {
+        expect.fail(`expected the apply instruction lifecycle evidence: ${applied.stdout}`)
+      }
       // Authored `description` survives; the trigger's `mode` arrives on the resolved action.
-      expect(applyDocument.lifecycle.before).toEqual([
+      expect(lifecycle.before).toEqual([
         {
           id: 'fmt',
           mode: 'suggest',
@@ -196,10 +199,10 @@ lifecycle:
           instructions: 'Run prettier.',
         },
       ])
-      expect(applyDocument.lifecycle.completed).toEqual([
+      expect(lifecycle.completed).toEqual([
         { id: 'lint', mode: 'auto', title: 'Lint', instructions: 'Run the linter.' },
       ])
-      expect(applyDocument.lifecycle.handling.length).toBeGreaterThan(0)
+      expect(lifecycle.handling.length).toBeGreaterThan(0)
       // A custom hook is addressable through `lifecycle actions --at` but must not be
       // folded into the operation's instruction projection.
       const customHook = await runPinnedOpenspec(

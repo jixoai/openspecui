@@ -1,5 +1,5 @@
 <!--
-Orthogonal intents (updated 2026-12-05 Asia/Shanghai):
+Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
 1. 说明当前 OpenSpec 兼容线与项目工作流。
 2. 说明 serve、App daemon、Direct Web 与静态导出命令。
 3. 说明项目 Hooks，同时保持 OpenSpec CLI 的事实权威。
@@ -13,6 +13,7 @@ Orthogonal intents (updated 2026-12-05 Asia/Shanghai):
 原始需求（2026-11-04）："后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。" —— OpenSpecUI 16 线，适配 OpenSpec CLI 1.16.x。
 原始需求（2026-11-11）："检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" —— OpenSpecUI 17 线，适配 OpenSpec CLI 1.17.x。
 原始需求（2026-12-05）："我们不用做 18.0.0，直接一步到位，做 23.0.0+" / "18 是一个错误的版本号，你要理解我们版本映射关系" —— OpenSpecUI 23 线，适配 OpenSpec CLI 2.3.x（major 编码 CLI 的 major+minor）。
+2026-12-23（update-openspec-cli-242）：OpenSpecUI 24 线，适配 OpenSpec CLI 2.4.x；升级命令推进到 `@2.4`，记录 2.4.0–2.4.2 沿用措辞。
 -->
 
 # OpenSpec UI
@@ -90,10 +91,10 @@ context、rules、operation guidance 与 lifecycle actions，因此 change 可�
 它还引入按项目的 store checkout：`store:` 接受 `{ id, checkout: dedicated }`，`store bind|unbind` 管理
 checkout；`update --dry-run --json` 新增固定的 `asks`（交互式更新是否会提问），2.4.1 起再新增机器级
 `globalSkills` 行及逐文件 edit 分类。`preset *`（无 `--json`）与 checkout 生命周期仍归 CLI 所有；
-OpenSpecUI 只读取并保留声明，不创建或绑定 checkout。2.3 的 Agent 模型原样沿用。Agent 技能改为一次全局安装：universal 工具读共享的
+OpenSpecUI 只读取并保留声明，不创建或绑定 checkout。2.3 的 Agent 模型在 2.4.0–2.4.2 原样沿用。Agent 技能改为一次全局安装：universal 工具读共享的
 `~/.agents/skills`，其余工具读 installer catalog 声明的各自全局目录（项目仍可保留自己的一份）；命令
 文件彻底不再生成，因此 `delivery` 成为退休键——旧配置仍可携带，OpenSpecUI 只把它当证据展示，不再当开关。已接受清单为 87 个工具（49 个注册表声明 + 38 个来自上游
-installer catalog），Amazon Q Developer 退役并由 Kiro 接替。生成来源从 `SKILL.md` 的 `generatedBy`
+installer catalog；上游在 2.4.0–2.4.2 未新增工具），Amazon Q Developer 退役并由 Kiro 接替。生成来源从 `SKILL.md` 的 `generatedBy`
 标记改为 installer 的 `~/.agents/.skill-lock.json`，OpenSpecUI 读取它，避免刚安装完就被误报为 stale。
 2.3 新增一个命令组 `lifecycle`，其解析后的动作挂在工作流钩子上；OpenSpecUI 将其解码为类型化证据，
 但不用它把关 apply 状态。`update --dry-run`/`--json` 与 `openspec install` 仍由 CLI 自己拥有；
@@ -103,7 +104,7 @@ standalone CLI 的安装与升级都用 `openspec install`（`openspec update` �
 升级 CLI：
 
 ```bash
-npm install -g @fission-ai/openspec@2.3
+npm install -g @fission-ai/openspec@2.4
 ```
 
 standalone 安装则跟随 CLI 自己的发行命令：

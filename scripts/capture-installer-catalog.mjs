@@ -7,6 +7,8 @@
  *    an empty (and therefore silently wrong) inventory.
  *
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
+ * 2026-12-23 (update-openspec-cli-242): rotate the pinned skills dependency path from
+ *   1.9.0 to the CLI's 1.10.1 (measured catalogs byte-equal; no generated data change).
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -15,7 +17,7 @@ import { pathToFileURL } from 'node:url'
 const REPO = path.resolve(import.meta.dirname, '..')
 const SKILLS_DIST = path.join(
   REPO,
-  'node_modules/.pnpm/skills@1.9.0/node_modules/skills/dist/index.mjs'
+  'node_modules/.pnpm/skills@1.10.1/node_modules/skills/dist/index.mjs'
 )
 const REGISTRY = path.join(REPO, 'packages/core/src/agent-delivery-registry.ts')
 const OUT = path.join(REPO, 'packages/core/src/installer-catalog-tools.ts')

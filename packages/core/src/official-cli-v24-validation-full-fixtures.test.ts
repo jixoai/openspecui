@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-10-06 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 full bulk `validate --json` report: schema
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 full bulk `validate --json` report: schema
  *    compatibility with the 1.11-1.13 envelope plus the merge-conflict INFO issues.
  * 2. Prove `--report full` stays the explicit default and strict escalation plus the
  *    human next-steps footer behavior are unchanged.
@@ -32,6 +32,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Every full-report
  *   case is unchanged on 2.3; the widened `config` item type is owned by the v23 widened-decoders fixture.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

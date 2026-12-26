@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 change-list nested-directory contract on a real
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 change-list nested-directory contract on a real
  *    repository: a namespace-folder entry carries `nested` with 0/0 task fields, a
  *    coexisting flat change carries none, and the top-level `warnings` array reports
  *    code `nested_change_directory` with the upstream message preserved verbatim.
@@ -8,8 +8,8 @@
  *    dedicated ERROR finding (single item and bulk `--all`) instead of the generic
  *    delta-authoring error, while the flat change keeps its ordinary error and the
  *    buried change stays invisible to bulk enumeration.
- * 3. Carry over the 1.13.1 nested/warnings members as v14 regression fixtures onto the
- *    v14 single-series window (the one new 1.14 list member, `archived`, is owned by
+ * 3. Carry over the 1.13.1 nested/warnings members as regression fixtures onto the
+ *    admitted 2.4 single-series window (the 1.14 list member `archived` is owned by
  *    the change-list inventory suite).
  *
  * Original request (2026-10-25): "开工"
@@ -29,6 +29,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The nested
  *   change-directory `nested`/`warnings` members and the validate ERROR are unchanged.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

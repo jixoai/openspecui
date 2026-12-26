@@ -1,12 +1,14 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 `status --all --json` batch envelope against a
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 `status --all --json` batch envelope against a
  *    real fixture project: healthy-entry field parity, in-place failure entries, and
  *    the empty-set message shape.
  * 2. Prove partial failure keeps stdout one complete valid JSON document while the
  *    process exits 1 (decoding must never consult the exit code).
  * 3. Carry over the admitted-line batch status contract proven for 1.11-1.13 onto the
- *    v14 single-series window; the retired 1.13.2 executable stays in the boundary suite.
+ *    admitted 2.4 single-series window. The below-admitted boundary control is
+ *    `openspec-cli-2` (2.3.0) in `official-cli-v23-boundary-fixtures.test.ts`; 1.13.2 is
+ *    historical provenance only and is not retained in the v24 matrix.
  *
  * Original request (2026-10-25): "开工"
  *   — target-openspec-cli-15-line Slice 3 moved this suite to the v15 line (pinned
@@ -25,6 +27,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The batch
  *   status envelope is unchanged on 2.3, so no expectation changed.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

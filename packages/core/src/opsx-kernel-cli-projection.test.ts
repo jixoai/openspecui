@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove OPSX Change enumeration comes from the executable typed OpenSpec CLI contract.
  * 2. Prove physical Change directories remain invalidation evidence rather than projected business truth.
  * 3. Preserve the exact Store-selected CLI payload and process evidence in the retained projection.
@@ -34,6 +34,7 @@
  * 2026-12-07 (target/openspec-cli-2): the admitted sample rotated to 2.3.0.
  * 2026-12-13 (update-openspec-cli-24): the admitted sample rotates to 2.4.1 and the non-admitted
  *   sample to the just-retired 2.3.0; the fake gates narrow to `startsWith('2.4')`.
+ * 2026-12-23 (update-openspec-cli-242): the admitted sample rotates to 2.4.2; 2.3.0 stays below-admitted.
  */
 import { readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
@@ -549,8 +550,8 @@ const BATCH_STATUS_CHANGES = ['change-a', 'change-b', 'change-c']
  * Fake CLI fixture for the capability-gated batch status transport.
  *
  * Every invocation argv is appended to `cli-invocations.log` so tests assert real spawn
- * argv, not spy calls. `--version` selects the fixture line: 2.4.1 models the admitted
- * OpenSpecUI 23 session (batch capability true), while the retired 1.17.0 models a
+ * argv, not spy calls. `--version` selects the fixture line: 2.4.2 models the admitted
+ * OpenSpecUI 24 session (batch capability true), while the retired 2.3.0 models a
  * non-admitted session deriving all-false capabilities. The fake rejects `status --all`
  * and `--report findings` outside the 2.4 line so any gate leak fails loudly here
  * (upstream fidelity of the boundary is proven separately by the pinned official-cli
@@ -565,7 +566,7 @@ const BATCH_STATUS_CHANGES = ['change-a', 'change-b', 'change-c']
 function writeBatchStatusCliFixture(
   cliPath: string,
   projectDir: string,
-  version: '2.3.0' | '2.4.1'
+  version: '2.3.0' | '2.4.2'
 ): Promise<void> {
   return writeFile(
     cliPath,
@@ -736,7 +737,7 @@ describe('OpsxKernel capability-gated batch status transport', () => {
   }
 
   async function prepareBatchKernel(
-    version: '2.3.0' | '2.4.1',
+    version: '2.3.0' | '2.4.2',
     markers: readonly string[] = []
   ): Promise<BatchFixture> {
     const projectDir = await mkdtemp(join(tmpdir(), 'openspecui-opsx-batch-status-'))
@@ -793,7 +794,7 @@ describe('OpsxKernel capability-gated batch status transport', () => {
   }
 
   it('loads the status list with one status --all spawn and per-change projections identical to the serial transport', async () => {
-    const batch = await prepareBatchKernel('2.4.1')
+    const batch = await prepareBatchKernel('2.4.2')
     const serial = await prepareBatchKernel('2.3.0')
 
     try {
@@ -850,7 +851,7 @@ describe('OpsxKernel capability-gated batch status transport', () => {
   })
 
   it('keeps a batch per-change failure entry as that change evidence without failing the status-list Work', async () => {
-    const { kernel, readInvocations, dispose } = await prepareBatchKernel('2.4.1', [
+    const { kernel, readInvocations, dispose } = await prepareBatchKernel('2.4.2', [
       'fail-change-b',
     ])
 
@@ -936,7 +937,7 @@ describe('OpsxKernel capability-gated batch status transport', () => {
   })
 
   it('keeps single-change status reads on the per-change transport under admitted 2.4 sessions', async () => {
-    const { kernel, readInvocations, dispose } = await prepareBatchKernel('2.4.1')
+    const { kernel, readInvocations, dispose } = await prepareBatchKernel('2.4.2')
 
     try {
       await kernel.ensureStatus('change-a')
@@ -955,7 +956,7 @@ describe('OpsxKernel capability-gated batch status transport', () => {
   })
 
   it('routes batch transport and root-selection failures through the existing error paths', async () => {
-    const garbage = await prepareBatchKernel('2.4.1', ['batch-garbage'])
+    const garbage = await prepareBatchKernel('2.4.2', ['batch-garbage'])
     try {
       await expect(garbage.kernel.ensureStatusList()).rejects.toMatchObject({
         name: 'CliProjectionCommandError',
@@ -965,7 +966,7 @@ describe('OpsxKernel capability-gated batch status transport', () => {
       await garbage.dispose()
     }
 
-    const rootFailure = await prepareBatchKernel('2.4.1', ['batch-root-failure'])
+    const rootFailure = await prepareBatchKernel('2.4.2', ['batch-root-failure'])
     try {
       await expect(rootFailure.kernel.ensureStatusList()).rejects.toMatchObject({
         name: 'CliProjectionCommandError',
@@ -993,8 +994,8 @@ describe('OpsxKernel capability-gated validate findings transport', () => {
    * Fake CLI fixture for the OpenSpec 1.12+ `validate --report findings` transport.
    *
    * Every invocation argv is appended to `cli-invocations.log`. `--version` selects the
-   * fixture line: `1.17.0` models the admitted session (findings capability true) while
-   * the retired `1.16.0` and an unparseable version string model non-admitted sessions
+   * fixture line: `2.4.2` models the admitted session (findings capability true) while
+   * the retired `2.3.0` and an unparseable version string model non-admitted sessions
    * deriving all-false capabilities. The fake rejects `--report` outside the 2.4 line
    * so any capability-gate leak fails loudly here; upstream fidelity of the retired-line
    * boundary is proven separately by the pinned official-cli fixture matrix. Marker
@@ -1005,7 +1006,7 @@ describe('OpsxKernel capability-gated validate findings transport', () => {
   function writeFindingsCliFixture(
     cliPath: string,
     projectDir: string,
-    version: '2.3.0' | '2.4.1' | 'unparseable'
+    version: '2.3.0' | '2.4.2' | 'unparseable'
   ): Promise<void> {
     return writeFile(
       cliPath,
@@ -1107,7 +1108,7 @@ process.exit(1)
   }
 
   async function prepareFindingsKernel(
-    version: '2.3.0' | '2.4.1' | 'unparseable',
+    version: '2.3.0' | '2.4.2' | 'unparseable',
     options: { markers?: readonly string[]; store?: string } = {}
   ): Promise<FindingsFixture> {
     const projectDir = await mkdtemp(join(tmpdir(), 'openspecui-opsx-findings-'))
@@ -1143,7 +1144,7 @@ process.exit(1)
   }
 
   it('loads findings through one gated spawn on an admitted 2.4 session with the Store selector forwarded', async () => {
-    const { kernel, readInvocations, dispose } = await prepareFindingsKernel('2.4.1', {
+    const { kernel, readInvocations, dispose } = await prepareFindingsKernel('2.4.2', {
       store: 'shared',
     })
 
@@ -1179,7 +1180,7 @@ process.exit(1)
   })
 
   it('maps the archived bulk scope onto the archived validate target', async () => {
-    const { kernel, readInvocations, dispose } = await prepareFindingsKernel('2.4.1')
+    const { kernel, readInvocations, dispose } = await prepareFindingsKernel('2.4.2')
 
     try {
       const projection = await kernel.readValidationFindingsProjection('archived')
@@ -1227,7 +1228,7 @@ process.exit(1)
   })
 
   it('keeps the CLI request-failure envelope as decoded evidence instead of throwing', async () => {
-    const { kernel, dispose } = await prepareFindingsKernel('2.4.1', {
+    const { kernel, dispose } = await prepareFindingsKernel('2.4.2', {
       markers: ['findings-request-error'],
     })
 
@@ -1253,7 +1254,7 @@ process.exit(1)
   })
 
   it('routes an unparseable findings document through the existing command error path', async () => {
-    const { kernel, dispose } = await prepareFindingsKernel('2.4.1', {
+    const { kernel, dispose } = await prepareFindingsKernel('2.4.2', {
       markers: ['findings-garbage'],
     })
 

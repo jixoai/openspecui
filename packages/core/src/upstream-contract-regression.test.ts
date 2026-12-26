@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-10-25 Asia/Shanghai):
- * 1. Pin the official OpenSpec v1.4 through v1.15 source contracts used by OpenSpecUI.
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Pin the official OpenSpec v1.4 through v2.4 source contracts used by OpenSpecUI.
  * 2. Prevent a version-gate-only adaptation from masking missing workflow or root behavior.
  * 3. Keep validation, archive, task, batch status, requirement-diff, and init-language
  *    fixtures traceable to first-party source.
@@ -43,6 +43,9 @@
  * Original request (2026-11-11): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
  *   — the v17 admission line moves the pin from v1.16.1 (0fa4a970) to the released v1.17.0 tag
  *   (579fcac5) and opens the `>=1.17.0 <1.18.0` window.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
+ *   2.4.2 moves the reference pin assertion from v2.4.1 (28818247) to v2.4.2 (4f28a56a)
+ *   inside the unchanged `>=2.4.0 <2.5.0` window; identity literals rotate, no projection change.
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -116,13 +119,13 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(rootInspection).toContain('inspectOptionalPlanningDirectory')
   })
 
-  it('pins the reference checkout to the official v2.4.1 commit', () => {
+  it('pins the reference checkout to the official v2.4.2 commit', () => {
     const commit = execFileSync('git', ['-C', upstreamRoot, 'rev-parse', 'HEAD'], {
       encoding: 'utf8',
       windowsHide: true,
     }).trim()
 
-    expect(commit).toBe('288182470c89874d098609396b98ce129ff4d4ab')
+    expect(commit).toBe('4f28a56a994ddbcdd647c1639036ab8c8b6d62a6')
   })
 
   it('locks the 2.4 update dry-run UpdatePlan contract sources', () => {

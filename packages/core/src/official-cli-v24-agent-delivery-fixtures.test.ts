@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 delivery contract against an isolated machine
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 delivery contract against an isolated machine
  *    environment: the default init scope is **global**, so the default core profile writes
  *    seven skills (six workflows plus the `openspec` router) into `$HOME/.agents/skills/`
  *    and no project artifacts at all. Command generation is retired in 2.0, so no
@@ -34,6 +34,7 @@
  *   skills in `$HOME/.agents/skills/`, 0 project files), `--scope project` is the opt-out
  *   that writes `.agents/skills/` + `.openspec-target` + a link tree, no scope generates
  *   command files, and the restart hint surface is now `skills`.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import {
   access,

@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-10-24 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 workflow contract end to end: skipped Status,
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 workflow contract end to end: skipped Status,
  *    tasks/Apply/Archive Instructions on one real skip-specs change.
  * 2. Prove explicit planning completion (`isPlanningComplete`) stays protocol truth while
  *    `isComplete` remains retained alias evidence, and Apply `progress` stays authoritative
@@ -43,6 +43,7 @@
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Status/Apply/
  *   Archive instructions, apply progress, context block, `x-` metadata, and the brace-depth
  *   guard are unchanged on 2.3.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

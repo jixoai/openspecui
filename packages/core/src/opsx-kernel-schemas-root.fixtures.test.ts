@@ -1,7 +1,7 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove the Kernel forwards the selected Root's Store selector to schemas on the
- *    admitted OpenSpec line (the v17 single-series window: 1.17 resolves schemas
+ *    admitted OpenSpec line (the v24 single-series window: 2.4 resolves schemas
  *    through the selected Root).
  * 2. Drive the proof through the production OpsxKernel path with the pinned executable.
  *
@@ -47,6 +47,8 @@
  *   boundary suite.
  * 2026-12-07 (target/openspec-cli-2): rotates to the admitted 2.3 line (`openspec-cli-2`);
  *   the 2.3 helper is retained only for the below-admitted boundary suite.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
+ *   2.4.2; the local PINNED_BINS key rotates with the v24 helper, no projection change.
  */
 import { mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -67,7 +69,7 @@ import { OpsxKernel } from './opsx-kernel.js'
 import { RuntimeInvalidationIndex } from './runtime-invalidation.js'
 
 const PINNED_BINS = {
-  '2.4.1': resolve(import.meta.dirname, '../node_modules/openspec-cli-24/bin/openspec.js'),
+  '2.4.2': resolve(import.meta.dirname, '../node_modules/openspec-cli-24/bin/openspec.js'),
 } satisfies Record<PinnedOpenspecV24Version, string>
 
 const tempDirs: string[] = []

@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-11-04 Asia/Shanghai):
- * 1. Combine the complete OpenSpec 1.9 Agent registry with authoritative Environment delivery policy.
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Combine the complete OpenSpec 2.4 Agent registry with authoritative Environment delivery policy.
  * 2. Expose fresh one-shot physical projections through Core `getToolInitStates`.
  * 3. Retain reactive physical projections through Core `createToolInitStateProjection`.
  * 4. Rebind retained work when Environment policy changes and retire all work on dispose.
@@ -12,6 +12,7 @@
  * Original request (2026-08-01): "新增 Agent delivery projection service 及 checked tests。"
  * Original request (2026-08-15): "v9的适配需要同时适配 1.8和1.9。"
  * Original request (2026-11-04): "关于'已知缺口'和需要我决策的问题。请白话解释一下"
+ * 2026-12-23 (update-openspec-cli-242): current-line comments rotate to the admitted 2.4 series; no projection change.
  */
 
 import {
@@ -183,7 +184,7 @@ interface AgentGeneratorEvidence {
    *
    * OpenSpec 2.0 stopped generating command files: the CLI still ships `command-generation/`
    * and `getCommandContents`, so asking for them keeps succeeding and would let a project's
-   * stale pre-2.0 files read as "current delivery". The admitted 2.3 series therefore never
+   * stale pre-2.0 files read as "current delivery". The admitted 2.4 series therefore never
    * loads this evidence — command artifacts are legacy state to explain, nothing to compare.
    */
   commandContents: AgentCommandContentResult | null
@@ -196,13 +197,14 @@ async function resolveGeneratorEvidence(
 ): Promise<AgentGeneratorEvidence> {
   const availability = await cliExecutor.checkAvailability()
   // Version identity for inventory selection comes only from a live, available CLI. An
-  // unavailable or versionless runner selects no inventory at all — fabricating the pinned
-  // 1.9.0 here would hand a non-admitted session the full 1.9 registry. The pinned constant
-  // stays in use only where Core compares on-disk generated-by evidence.
+  // unavailable or versionless runner selects no inventory at all — fabricating a pinned
+  // admitted version here would hand a non-admitted session the full 2.4 registry. The
+  // pinned generator constant stays in use only where Core compares on-disk generated-by
+  // evidence.
   const version = availability.available && availability.version ? availability.version : null
   // A retired `delivery` value is no longer a lever, and the commission to load command contents
   // is the CLI series' physical behavior, not a project's leftover policy. Only a line that still
-  // emits command files commissions a catalog; the admitted 2.3 never does, so the loader (which
+  // emits command files commissions a catalog; the admitted 2.4 never does, so the loader (which
   // still imports upstream's private generators) is retained but not reached.
   const generatesCommands =
     version !== null && openSpecCliSeriesGeneratesCommands(parseOpenSpecCliSeries(version))

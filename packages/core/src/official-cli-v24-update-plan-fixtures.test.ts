@@ -1,18 +1,18 @@
 /**
- * Orthogonal intents (updated 2026-12-07 Asia/Shanghai):
- * 1. Prove the pinned 2.4.1 executable emits a real non-empty `update --dry-run --json`
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the pinned 2.4.2 executable emits a real non-empty `update --dry-run --json`
  *    plan over a real Agent workspace: a corrupted managed skill plans `update` and a
  *    deleted tool link plans `add`. 2.4 writes one shared skill copy in `.agents/skills/`
  *    with the tool's own folder as a link tree, so those are the two paths a plan reports.
  * 2. Prove the plan is evidence, not a write: the corrupted disk bytes survive the
  *    dry run unchanged, `changes` stays sorted by `path.localeCompare`, and the
  *    `notes`/`failures` keys stay present arrays beside non-empty `changes`.
- * 3. Keep the positive matrix honest about the 1.15-carried `updateDryRun` contract the
- *    2.3 line still ships: synthetic payloads and the boundary contrast prove shapes,
- *    but only the real binary proves the actual emission a preview renders. 2.3 also
- *    widens the note-code set and reports machine-level writes (the global config)
- *    as `tool: "openspec"` rows, so the fixture asserts the wide shape, not a narrow
- *    project-only one.
+ * 3. Keep the positive matrix honest about the `updateDryRun` contract the admitted 2.4 line
+ *    carries forward: synthetic payloads and the boundary contrast prove shapes, but only the
+ *    real 2.4.2 binary proves the actual emission a preview renders. The 2.3 line widened the
+ *    note-code set and reports machine-level writes (the global config) as `tool: "openspec"`
+ *    rows; the admitted 2.4 line carries both unchanged, so the fixture asserts the wide shape,
+ *    not a narrow project-only one.
  *
  * Original request (2026-10-29): "检查一下上游openspec是否发布新版本，如果我们按照规范跟进更新"
  *   — flagship-contract positive proof for the v15 line (adversarial-review P2-2).
@@ -31,6 +31,7 @@
  *   shared-skill installer takes a dedicated file-copy branch on that platform —
  *   command files are never planned because command generation was retired in 2.0, and a real
  *   settled `update` still converges the next plan to empty.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change. The win32 copy plan now carries the two Explore reference files beside SKILL.md (upstream `shared-skill-install.ts` writes each file of the skill folder on win32), so the fixture asserts the complete per-platform add-row set instead of one path.
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -96,17 +97,22 @@ describe('pinned OpenSpec 2.4 update dry-run plan fixtures', () => {
       // The CLI reports plan paths with the host separator; compare in POSIX form.
       const normalizePlanPath = (value: string | undefined) => value?.replaceAll('\\', '/')
       expect(normalizePlanPath(updateRow?.path)).toBe('.agents/skills/openspec-propose/SKILL.md')
-      const addRow = plan.changes.find(
-        (change) => change.action === 'add' && change.tool === 'claude'
-      )
-      // POSIX replaces the deleted skill with a folder link; win32 copies the file set
-      // (`shared-skill-install.ts` branches on `process.platform`), so the plan subject is
-      // the copied file on that platform. Both are the same real repair, reported as
-      // upstream does it.
-      expect(normalizePlanPath(addRow?.path)).toBe(
+      const addPaths = plan.changes
+        .filter((change) => change.action === 'add' && change.tool === 'claude')
+        .map((change) => normalizePlanPath(change.path))
+      // POSIX replaces the deleted skill with one folder link; win32 copies the skill folder
+      // file by file (`shared-skill-install.ts` branches on `process.platform`), so the plan
+      // subject is every planned file under the tool's skill root. 2.4.2 adds the Explore
+      // references beside SKILL.md, so the win32 set is three files. Both are the same real
+      // repair, reported as upstream does it.
+      expect(addPaths).toEqual(
         process.platform === 'win32'
-          ? '.claude/skills/openspec-explore/SKILL.md'
-          : '.claude/skills/openspec-explore'
+          ? [
+              '.claude/skills/openspec-explore/references/create-change.md',
+              '.claude/skills/openspec-explore/references/project-recovery.md',
+              '.claude/skills/openspec-explore/SKILL.md',
+            ]
+          : ['.claude/skills/openspec-explore']
       )
 
       // The plan never proposes a command file: 2.0 retired command generation entirely,

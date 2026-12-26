@@ -1,15 +1,14 @@
 /**
- * Orthogonal intents (updated 2026-10-25 Asia/Shanghai):
- * 1. Preserve the complete pinned OpenSpec 1.17 Agent delivery registry in one typed physical owner.
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Preserve the complete pinned OpenSpec 2.4 Agent delivery registry in one typed physical owner.
  * 2. Co-locate capability, command artifact, invocation, alias, setup, cleanup, and migration metadata.
  * 3. Model current/legacy project roots, user-global skill roots, detection paths, and IDE restart facts.
  * 4. Keep the per-series override mechanism available for future widened windows while the
- *    admitted window is the single '1.17' line (every 1.16/1.15/1.14/1.13/1.12 physical fact carries forward).
+ *    admitted window is the single '2.4' line (every earlier physical fact carries forward).
  * 5. Declare the shared `.agents` skills-root owner candidate set and its arbitration order as
  *    metadata only; physical arbitration stays owned by the official CLI and the Server projection.
- * 6. Select the official inventory for the admitted CLI line ('1.17') only; retired minors
- *    ('1.10'/'1.11'/'1.12'/'1.13'/'1.14'/'1.15'/'1.16') stay typed as provenance history and
- *    select no inventory.
+ * 6. Select the official inventory for the admitted CLI line ('2.4') only; retired minors
+ *    ('1.10' through '2.3') stay typed as provenance history and select no inventory.
  * 7. Carry Kilo Code's 1.13.2 command-path rotation as a physical fact: `.kilo/command/` is the
  *    live delivery target, the former `.kilocode/workflows/opsx-{workflow}.md` path is legacy
  *    evidence, and cleanup covers exactly the old folder's two generations — never `.kilo/command/`.
@@ -35,6 +34,7 @@
  *   every 1.15 physical fact carries forward and '1.15' joins the provenance union):
  * no new tools upstream in 1.15.0, a pure series rotation with every physical fact
  * (ten 1.14 entries, Kilo command-path rotation, all provenance) carried forward.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { INSTALLER_CATALOG_TOOLS } from './installer-catalog-tools.js'
 import { parseOpenSpecCliVersion } from './openspec-compat.js'
@@ -132,8 +132,8 @@ export type AgentCliSeries = '2.4'
  * Historical provenance lines for registry facts that predate or retire out of the
  * admitted window (`minCliSeries`, `requiresIdeRestartSince`, and on-disk
  * `generatedBy` stamps typed at their consumers). Selection math treats them as
- * ordered history: a provenance line below the admitted line never gates a v15
- * inventory, and retired admitted lines ('1.10'/'1.11'/'1.12'/'1.13'/'1.14') select no
+ * ordered history: a provenance line below the admitted line never gates a 2.4
+ * inventory, and retired admitted lines ('1.10' through '2.3') select no
  * inventory at all.
  */
 export type AgentProvenanceCliSeries =
@@ -231,8 +231,8 @@ export const SHARED_AGENTS_SKILLS_OWNER_CANDIDATES: readonly [
  * including the retired 2.0-2.3 lines and the whole 1.x history) and
  * unparseable output select none: a page-level version bypass must not manufacture
  * an admitted inventory for a CLI the release line refuses to admit. The returned
- * snapshot carries the 2.4 physical reality — upstream added no tools in 2.4.0 or
- * 2.4.1, a pure series rotation: the 2.3 inventory (87 admitted entries, global skills, no command
+ * snapshot carries the 2.4 physical reality — upstream added no tools across the 2.4
+ * line, a pure series rotation: the 2.3 inventory (87 admitted entries, global skills, no command
  * files) and every earlier root fact carry forward.
  */
 /**
@@ -279,10 +279,9 @@ export function selectAgentDeliveryRegistry(cliVersion: string | null): ToolConf
  *
  * Delegates to the single compat version parser so the same stdout that classifies a session
  * also selects its inventory — two parsers must never disagree at this boundary. Returns
- * '1.17' only for stable 1.17.x, and null for every non-admitted form: prereleases,
- * >=1.18, retired below-range lines (including the 1.16 v16 window, the 1.15 v15 window, the 1.14 v14 window, the 1.13 v13
- * window, the 1.12 v12 window, the 1.10/1.11 v11 window, and 1.9.x), or unparseable
- * output. Retired minors
+ * '2.4' only for stable 2.4.x, and null for every non-admitted form: prereleases,
+ * >=2.5, and every below-range line (the whole 1.x history through the retired 2.3
+ * window), or unparseable output. Retired minors
  * stay typed as `AgentProvenanceCliSeries` history for registry facts and on-disk
  * stamps; they never select an inventory here.
  */
@@ -361,11 +360,11 @@ const projectCleanup = (...patterns: string[]): AgentProjectCleanup => ({
 })
 
 /**
- * Complete OpenSpec 1.15 Agent delivery registry in official order (the newest admitted
- * line). 1.15 adds no new Agent tools — a pure series rotation; the ten 1.14 entries
- * (amp, atomcode, codestudio, dsh, easycode, gigacode, grok, gsd, veai, warp) and the
- * Bob Shell → IBM Bob rebrand carry forward, as does every 1.13/1.12/1.11 physical
- * fact (including Kilo's `.kilo/command/` rotation).
+ * Complete OpenSpec 2.4 Agent delivery registry in official order (the newest admitted
+ * line). 2.4 adds no new Agent tools — a pure series rotation; the ten 1.14 entries
+ * (amp, atomcode, codestudio, dsh, easycode, gigacode, grok, gsd, veai, warp), the 87-tool
+ * 2.3 inventory, and every earlier physical fact (including Kilo's `.kilo/command/`
+ * rotation) carry forward.
  */
 export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
   {
@@ -1023,7 +1022,7 @@ export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
     capability: 'skills-invocable',
     command: null,
   },
-  // The installer-catalog half of the admitted inventory. OpenSpec 2.3 derives these from the
+  // The installer-catalog half of the admitted inventory. OpenSpec 2.4 derives these from the
   // `skills` package, so they are generated (see scripts/capture-installer-catalog.mjs) rather than
   // hand-transcribed. They are skills-only targets: none carries a command artifact, because 2.0
   // stopped writing command files for every tool.

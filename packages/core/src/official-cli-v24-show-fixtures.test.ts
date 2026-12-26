@@ -1,13 +1,13 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 `show` family against a real fixture project:
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 `show` family against a real fixture project:
  *    `show <change> --json --diff` (MODIFIED deltas carry the unified diff body) and
  *    `show <spec> --type spec --json` (1.14 requirement/scenario name members).
  * 2. Prove the diff stays CLI-owned evidence (`@@` hunks, `-`/`+` lines, no warning on
  *    a clean modification; the exact upstream near-miss header warning when names
  *    differ in case).
  * 3. Carry over the admitted-line requirement-diff contract proven for 1.11-1.13 onto
- *    the v14 single-series window.
+ *    the admitted 2.4 single-series window.
  * 4. (2026-10-02, target-openspec-cli-114-line Slice 5) Prove the 1.14 show-Spec
  *    `name` members on the executed executable: every requirement and scenario carries
  *    its name (upstream normalizeRequirementName/scenarioNameFromHeaderText) beside
@@ -32,6 +32,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Unified
  *   diffs, near-miss header warnings, and Spec `name` members are unchanged on 2.3.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

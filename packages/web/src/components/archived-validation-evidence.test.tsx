@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-11-04 Asia/Shanghai):
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Present the typed admitted-line archived-validation report with items, issues, totals, and root.
  * 2. Preserve CLI failure evidence without repair or automatic archive actions.
  * 3. Identify the evidence as unavailable in static snapshots instead of fabricating it.
@@ -23,6 +23,7 @@
  * 2026-12-07 (target/openspec-cli-2): the admitted-session fixture sample rotates to 2.4.1 per
  *   the v24 window (>=2.4.0 <2.5.0); the retired 1.9.0 samples that prove no command is offered
  *   keep their own series literals.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { isStaticMode } from '@/lib/static-mode'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -53,7 +54,7 @@ const rootActionStateMock = vi.hoisted(() => ({
     message: '',
     evidence: [],
     context: {
-      cli: { available: true, version: '2.4.1' },
+      cli: { available: true, version: '2.4.2' },
     },
     observedAt: 1,
   },
@@ -117,7 +118,7 @@ describe('ArchivedValidationEvidence', () => {
       message: '',
       evidence: [],
       context: {
-        cli: { available: true, version: '2.4.1' },
+        cli: { available: true, version: '2.4.2' },
       },
       observedAt: 1,
     }

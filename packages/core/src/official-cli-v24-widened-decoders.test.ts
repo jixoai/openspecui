@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (created 2026-12-07 Asia/Shanghai):
- * 1. Prove the two decoders 2.3 widened accept real 2.4.1 payloads: `validate --all` gains a
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Prove the two decoders 2.3 widened accept real 2.4.2 payloads: `validate --all` gains a
  *    `config` item plus its summary bucket, and `update --dry-run` grows four skill-reconcile
  *    note codes.
  * 2. Prove both are silent-zero traps worth fixing: before the widening the same payloads fail
@@ -10,8 +10,9 @@
  *
  * Original request (2026-12-05): "我看到的上游已经到 v2.4.1"
  * 2026-12-07 (update-openspec-cli-2): CP4b fixture for the widened validate/update-plan decoders.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
-import { execFile } from 'node:child_process'
+import { execFile, type ExecFileException } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -29,7 +30,9 @@ import {
   CliValidateReportSchema,
 } from './cli-contracts/workflow.js'
 
-/** The retained below-admitted boundary executable (1.17.0) for the negative controls. */
+/** The retained historical carry-forward executable (1.17.0) for the negative controls.
+ * Under the v24 gate the below-admitted boundary is `openspec-cli-2` (2.3.0); 1.17.0 remains
+ * here only as a pre-2.0 writer control and never claims current-boundary status. */
 const RETIRED_V17_BIN = resolve(
   import.meta.dirname,
   '../node_modules/openspec-cli-117/bin/openspec.js'
@@ -46,8 +49,12 @@ async function runBoundary(
         process.execPath,
         [RETIRED_V17_BIN, ...args],
         { cwd, env, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, windowsHide: true },
-        (error: { code?: number } | null, stdout: string, stderr: string) => {
-          done({ code: error ? (error.code ?? 1) : 0, stdout, stderr })
+        (error: ExecFileException | null, stdout: string, stderr: string) => {
+          done({
+            code: typeof error?.code === 'number' ? error.code : error ? 1 : 0,
+            stdout,
+            stderr,
+          })
         }
       )
       child.on('error', fail)

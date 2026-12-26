@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (created 2026-10-02 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.1 change-list archive inventory (`list --archived`
+ * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.4.2 change-list archive inventory (`list --archived`
  *    and `list --all`, new in 1.14) against a real fixture project holding one active
  *    and one archived change.
  * 2. Prove the per-entry `archived` flag discipline: `--archived` returns only archive
@@ -27,6 +27,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The
  *   `archived` inventory member is unchanged on 2.3, so no expectation changed.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
