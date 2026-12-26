@@ -1,5 +1,12 @@
 # @openspecui/local-ct2-translator
 
+## 24.0.3
+
+### Patch Changes
+
+- Updated dependencies [cae3ecc]
+  - @openspecui/core@24.0.3
+
 ## 24.0.2
 
 ### Patch Changes
