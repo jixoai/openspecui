@@ -121,3 +121,12 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
 - Gate status: `pnpm format:check` green; `pnpm lint:ci` green; `pnpm typecheck` green (after
   server fixture trackingFiles fix); `pnpm test:browser:ci` green; full `pnpm test:ci` re-run
   after Round-C fixes pending at log time.
+
+## PR delivery (2027-01-01)
+
+- PR #357 opened from `target/openspec-cli-25` against `main` (base `1e0d0d7b`); Changeset Gate and CI
+  Scope passed; Fast Gate and Windows Portability Gate pending at log time.
+- Local `test:ci` EXIT=0 after: temporary `/tmp/v25-bin/npm` shim (machine lacks global npm),
+  copying main checkout's ignored `better-sqlite3/build` into worktree node_modules, building the
+  pinned reference CLI (`node scripts/prepare-openspec-reference.mjs`), and completing the 2.5
+  apply envelope in the historical 1.6 reference-fixture wrapper (`0eac1c1f`).
