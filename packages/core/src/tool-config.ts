@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Expose the unified OpenSpec 2.5 Agent delivery registry through the established Tool APIs.
  * 2. Detect configured project-local and user-global Agent roots reactively without duplicating registry metadata.
  *

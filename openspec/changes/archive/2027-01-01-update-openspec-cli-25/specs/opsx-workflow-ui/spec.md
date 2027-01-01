@@ -26,7 +26,8 @@ OpenSpecUI SHALL prove each accepted workflow contract against the pinned OpenSp
 - **WHEN** the fixture matrix asserts the capability boundary
 - **THEN** 2.4.2 SHALL be recorded as below-admitted for the v25 window
 - **AND** the 2.5-only members SHALL be absent on the 2.4.2 boundary: `trackingFiles` SHALL be absent
-  from apply instructions and malformed flow preset metadata SHALL report `change_error`
+  from apply instructions and single-line malformed flow preset metadata SHALL report `change_error`
+  (multi-line malformed preset metadata already reports `preset_unreadable` on 2.4.2)
 - **AND** the 2.5.0 executable SHALL prove the accepted payloads
 
 #### Scenario: Positive identity is proven, not assumed
@@ -86,7 +87,7 @@ The pinned fixture matrix SHALL prove the OpenSpec 2.5 skill reference delivery:
 - **WHEN** a fresh global-scope `openspec init <project> --tools claude` runs
 - **THEN** both reference files SHALL exist under `$HOME/.agents/skills/openspec-explore/references/`
 
-#### Scenario: The 2.4.0 floor lacks the Explore references
+#### Scenario: The 2.4.2 boundary lacks the 2.5 Explore references
 
 - **GIVEN** the retained OpenSpec 2.4.2 boundary executable and an isolated HOME
 - **WHEN** `openspec init <project> --tools claude --scope project` runs

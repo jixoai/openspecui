@@ -61,11 +61,11 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the capability-transport fixture set rotates to the
- *   admitted 1.17 line (admitted 1.17.0 as `capabilities25`; first below-window refusal
+ *   admitted 1.17 line (admitted 1.17.0 as `capabilities24`; first below-window refusal
  *   1.16.0); captured 1.14/1.15 decode payloads keep their own version literals because they
  *   are executable evidence, not admission facts.
  * 2026-12-07 (target/openspec-cli-2): the set rotates to OpenSpec 2.3 (admitted 2.3.0 as
- *   `capabilities25`; first below-window refusal is now the retained 1.17.0 as
+ *   `capabilities24`; first below-window refusal is now the retained 1.17.0 as
  *   `capabilities117`). Lifecycle is the one 2.3-only reader: its gated method is proven to
  *   refuse before any argv exists on a non-admitted session.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation to OpenSpec 2.4.2; current-line
@@ -1162,7 +1162,7 @@ describe('capability-gated 1.11 command argv', () => {
       ['status', '--all', '--json', '--schema', 'custom', '--store', 'shared'],
     ])
 
-    // Every retired line below the admitted 2.4 window derives no capability: the retained
+    // Every retired line below the admitted 2.5 window derives no capability: the retained
     // 1.17/1.15/1.14/1.13/1.12/1.11/1.10 series prove capability-boundary rejections only.
     const refused = await contracts.workflowStatusAll({ capabilities: capabilities117 })
     expect(refused).toEqual({ kind: 'unavailable', capability: 'batchStatus' })

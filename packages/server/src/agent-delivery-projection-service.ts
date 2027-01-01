@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
- * 1. Combine the complete OpenSpec 2.4 Agent registry with authoritative Environment delivery policy.
+ * 1. Combine the complete OpenSpec 2.5 Agent registry with authoritative Environment delivery policy.
  * 2. Expose fresh one-shot physical projections through Core `getToolInitStates`.
  * 3. Retain reactive physical projections through Core `createToolInitStateProjection`.
  * 4. Rebind retained work when Environment policy changes and retire all work on dispose.
@@ -13,6 +13,7 @@
  * Original request (2026-08-15): "v9的适配需要同时适配 1.8和1.9。"
  * Original request (2026-11-04): "关于'已知缺口'和需要我决策的问题。请白话解释一下"
  * 2026-12-23 (update-openspec-cli-242): current-line comments rotate to the admitted 2.4 series; no projection change.
+ * 2027-01-01 (update-openspec-cli-25): current-line comments rotate to the admitted 2.5 series; no projection change.
  */
 
 import {

@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove the public `cli.validate` findings member runs the OpenSpec 1.12+
  *    `validate --report findings` transport (admitted 2.5 line) through the real Core
  *    contract executor.

@@ -223,7 +223,7 @@ describe('pinned OpenSpec 2.5 preset fixtures', () => {
     expect(plan.globalSkills?.changes.some((change) => change.edit === 'edited')).toBe(true)
   }, 120_000)
 
-  it('reports malformed flow/JSON preset metadata as preset_unreadable and plain invalid YAML as change_error', async () => {
+  it('reports single-line malformed flow/JSON preset metadata as preset_unreadable and plain invalid YAML as change_error', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-25-preset-unreadable')
     const project = join(fixtureRoot, 'project')
     const env = pinnedFixtureEnv(fixtureRoot)

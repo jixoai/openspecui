@@ -1,12 +1,12 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove one-shot Agent delivery uses authoritative Environment policy and the complete Core registry.
  * 2. Prove retained Agent delivery re-emits from physical file changes and Environment policy replacement.
  * 3. Prove explicit refresh and dispose own deterministic replacement and retirement boundaries.
  * 4. Prove version-selected inventories including unavailable-CLI sessions.
  * 5. Keep the initial real-registry reactive wait ahead of shared CI runners.
  * 6. Lock the admitted 2.5 series snapshot: every earlier physical fact carries forward
- *    (upstream adds no tools across the 2.4 line — pure series rotation), Zed stays
+ *    (upstream adds no tools across the 2.5 line — pure series rotation), Zed stays
  *    skills-only, Antigravity keeps its `.agents` root plus `.agent` legacy-migration
  *    evidence, codeassistant joins with `.codeassistant`, the ten 1.14 entries join the
  *    admitted inventory, and retired sessions (the whole 1.x history through the retired 2.3
@@ -162,7 +162,7 @@ function findToolState(
 }
 
 /**
- * Write one skill the way a project-scope 2.4 install does.
+ * Write one skill the way a project-scope 2.5 install does.
  *
  * The project marker makes every tool read the project tree, and the skill file carries no
  * `generatedBy` stamp — 2.x stopped writing one. Global installs record provenance in the
@@ -567,7 +567,7 @@ describe('AgentDeliveryProjectionService', () => {
       const current = await service.getCurrent()
 
       // The admitted 2.5 session projects the complete registry (a pure series rotation:
-      // 2.4 adds no upstream tools), and the service projection agrees exactly with the
+      // 2.5 adds no upstream tools), and the service projection agrees exactly with the
       // Core series selector over the same detected version (the service strips the
       // selector's internal provenance fields before publishing).
       const admitted = selectAgentDeliveryRegistry('2.5.0')

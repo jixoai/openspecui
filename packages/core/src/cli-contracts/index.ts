@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Expose the public OpenSpec CLI command-contract surface for the admitted 2.5 line.
  * 2. Keep command evidence, common facts, Store facts, and workflow facts discoverable together.
  * 3. Expose the focused Schema-resolution, batch-status, and show-diff contract modules.

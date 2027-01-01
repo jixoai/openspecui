@@ -195,26 +195,11 @@ preserve upstream's absent-versus-empty distinction: a member upstream omits is 
 - **AND** `trackingFiles` SHALL be required on the Apply payload because 2.5 always emits it
 - **AND** a payload missing either SHALL fail the decode rather than default to `false` or `[]`
 
-#### Scenario: trackingFiles is a required 2.5 member
+#### Scenario: Apply tracking evidence is owned by the v25 decode surface
 
-- **GIVEN** a real 2.5.0 `instructions apply --json` payload
+- **GIVEN** the 2.5 apply `trackingFiles`, deprecated `tasks`, and unreadable tracked-file evidence
 - **WHEN** the payload is decoded and projected
-- **THEN** `trackingFiles` SHALL be required and preserved verbatim as an array
-- **AND** an empty array SHALL stay an empty array rather than being dropped
-
-#### Scenario: Deprecated tasks remains readable and typed
-
-- **GIVEN** a 2.5.0 payload whose `tasks` list carries source locations
-- **WHEN** the payload is projected
-- **THEN** `tasks` SHALL remain required and preserved verbatim
-- **AND** neither `trackingFiles` nor `tasks` SHALL alter `state` or progress arithmetic
-
-#### Scenario: Unreadable tracked files remain listed
-
-- **GIVEN** a 2.5.0 payload whose `trackingFiles` lists a matched unreadable path also named in `unavailableTrackingFiles`
-- **WHEN** the payload is projected
-- **THEN** `trackingFiles` SHALL still list that path
-- **AND** `progress` SHALL keep the CLI's readable-only counts
+- **THEN** their required-member, empty-versus-absent, and verbatim-preservation obligations SHALL remain owned by the OpenSpec 2.5 Typed Decode Surface requirement
 
 #### Scenario: An optional member has no default
 

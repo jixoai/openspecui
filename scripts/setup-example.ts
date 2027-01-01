@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Scaffold the E2E example project (openspec/ structure, sample specs and changes,
  *    .openspecui.json) for `pnpm example:setup [--clean]`.
  * 2. Pin the example's npx runner to the admitted CLI series instead of an unversioned
@@ -16,8 +16,8 @@
  * Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。"
  *   — rotate the mirrored CLI target series to 1.16 (update-openspec-cli-16-line Slice 1).
  * 2026-11-11 (update-openspec-cli-17): rotate the mirrored CLI target series to 1.17
- * 2027-01-01 (update-openspec-cli-25): rotate the mirrored CLI target series to 2.5 (OpenSpecUI 25).
  *   (update-openspec-cli-17 Slice 1).
+ * 2027-01-01 (update-openspec-cli-25): rotate the mirrored CLI target series to 2.5 (OpenSpecUI 25).
  */
 
 import { existsSync } from 'fs'

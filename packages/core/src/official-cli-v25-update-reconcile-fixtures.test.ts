@@ -43,7 +43,7 @@ import { CliUpdatePlanSchema } from './cli-contracts/workflow.js'
 
 /** The retained historical carry-forward executable (1.17.0), used as the pre-2.0 project writer.
  * Under the v25 gate the below-admitted boundary is `openspec-cli-24` (2.4.2); this control stays
- * because 1.17.0 writes the legacy command files the 2.4 reconcile proof needs on disk. */
+ * because 1.17.0 writes the legacy command files the 2.5 reconcile proof needs on disk. */
 const BOUNDARY_V17_BIN = resolve(
   import.meta.dirname,
   '../node_modules/openspec-cli-117/bin/openspec.js'
@@ -226,7 +226,7 @@ describe('pinned OpenSpec 2.5 update reconcile fixtures', () => {
       expect(await readdir(legacyRoot)).toEqual(['opsx-explore.md'])
       expect(await readFile(join(legacyRoot, 'opsx-explore.md'), 'utf8')).toBe('# legacy command\n')
 
-      // The detection is observable in the tool list 2.4 writes, which is how `update` still
+      // The detection is observable in the tool list 2.5 writes, which is how `update` still
       // knows which tools are configured after every tool shares one folder.
       expect(await readFile(join(project, '.agents', 'skills', '.openspec-target'), 'utf8')).toBe(
         'antigravity\n'

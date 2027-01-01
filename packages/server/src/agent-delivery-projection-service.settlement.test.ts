@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove V1(i): the awaited settle inside `ensurePhysicalObservation` precedes the retained
  *    projection's first read — asserted with a read-phase gate (nothing read while the settle is
  *    held) plus filesystem call order, never with a sleep, and with the post-settle truth as the

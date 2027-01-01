@@ -25,7 +25,9 @@
     "src/official-cli-v25-project-config-failure-fixtures.test.ts",
     "src/official-cli-v25-scenario-step-fixtures.test.ts",
     "src/official-cli-v25-unrecognized-delta-section-fixtures.test.ts",
-    "src/official-cli-v25-widened-decoders.test.ts"
+    "src/official-cli-v25-widened-decoders.test.ts",
+    "src/openspec-compat.test.ts",
+    "src/upstream-contract-regression.test.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

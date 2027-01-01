@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove the public `agentIntegrations.updatePlanPreview` read runs the OpenSpec 1.15+
  *    `update --dry-run --json` transport through the real Core contract executor on the
  *    admitted 2.5 line that still ships the capability.

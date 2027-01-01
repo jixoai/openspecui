@@ -6,7 +6,7 @@
  * 2. Prove the escalation is scoped: the same block under prose stays a WARNING and the change stays valid.
  * 3. Prove the retained historical 1.16.1 carry-forward boundary carries the same ERROR and prose
  *    WARNING, so the admitted 2.5 line does not regress a verdict an earlier line already shipped.
- *    This is carry-forward evidence, not a new-in-2.4 claim.
+ *    This is carry-forward evidence, not a new-in-2.5 claim.
  *
  * Original request (2026-11-07): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
  *   — update-openspec-cli-1161 Slice 2 (upstream #2207 / #2195).
@@ -15,7 +15,7 @@
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; the
  *   1.15.0 negative controls are replaced by carry-forward proofs on the retained 1.16.1 boundary.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.5.0 executable through the v23 helper; the carry-forward boundary is the
+ *   pinned 2.4.1 executable through the v23 helper; the carry-forward boundary is the
  *   retained 1.16.1 executable. The orphan-header ERROR and prose WARNING verdicts, and
  *   the `archive_validation_failed` refusal, are unchanged on 2.3.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
@@ -41,7 +41,7 @@ import { CliArchiveSchema, CliValidateReportSchema } from './cli-contracts/workf
 
 /** The retained historical carry-forward executable (1.16.1) kept through the openspec-cli-116
  * alias. Under the v25 gate the below-admitted boundary is `openspec-cli-24` (2.4.2); this control
- * stays because it proves a verdict an earlier line already shipped is carried forward by 2.4. */
+ * stays because it proves a verdict an earlier line already shipped is carried forward by 2.5. */
 const RETAINED_V16_BIN = resolve(
   import.meta.dirname,
   '../node_modules/openspec-cli-116/bin/openspec.js'
@@ -228,7 +228,7 @@ describe('pinned OpenSpec 2.5 unrecognized delta-section fixtures', () => {
   }
 
   // Historical carry-forward control: the 1.16.1 line fails the same near-miss header in plain
-  // mode, so the ERROR is proven present on both lines rather than treated as new in 2.4.
+  // mode, so the ERROR is proven present on both lines rather than treated as new in 2.5.
   it('fails plain validation with an error under "## Add Requirements" on the retained 1.16.1 boundary', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-116-near-miss-error-carry-forward')
     const version = PINNED_OPENSPEC_V25_VERSIONS[0]
@@ -250,7 +250,7 @@ describe('pinned OpenSpec 2.5 unrecognized delta-section fixtures', () => {
   }, 60_000)
 
   // Historical carry-forward control: the same block under prose stays a WARNING on 1.16.1, so the
-  // scope split is proven on both lines rather than treated as new in 2.4.
+  // scope split is proven on both lines rather than treated as new in 2.5.
   it('keeps a prose section at warning level on the retained 1.16.1 boundary', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-116-near-miss-warning-carry-forward')
     const version = PINNED_OPENSPEC_V25_VERSIONS[0]

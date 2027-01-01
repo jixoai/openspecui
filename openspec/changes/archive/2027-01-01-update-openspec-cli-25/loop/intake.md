@@ -35,7 +35,7 @@ OpenSpecUI 24 remains the historical released line; `2.4.0`/`2.4.2` are below th
    mirror test, `settings.tsx` line comment.
 2. **Agent registry & generator baseline**: series `'2.5'`, provenance union adds `'2.4'`,
    `parseOpenSpecCliSeries` admits stable `2.5.x` and rejects everything else; `PINNED_AGENT_GENERATOR_VERSION
-   = '2.5.0'`; cleanup fallback label `OpenSpec 2.5 Agent delivery`; tests updated.
+= '2.5.0'`; cleanup fallback label `OpenSpec 2.5 Agent delivery`; tests updated.
 3. **Installer catalog physical facts**: rotate `scripts/capture-installer-catalog.mjs` to `skills@1.11.0`,
    regenerate `packages/core/src/installer-catalog-tools.ts` (goose/zencoder rows: `.agents`, universal,
    shared-global; goose keeps dedicated `.config/goose/skills` global folder). Pin with assertions
@@ -65,7 +65,7 @@ OpenSpecUI 24 remains the historical released line; `2.4.0`/`2.4.2` are below th
 ## Non-goals
 
 - No new command/flag surface (`src/index.ts` byte-identical). No standalone `install.sh` work.
-- No hand-written Agent artifacts; OpenSpecUI never edits config.yaml, presets, or skill references.
+- No hand-written Agent artifacts; OpenSpecUI never writes skill references or presets, and its own Project Binding/Active Root editors only patch their declared config fields (`store`/`references`, `schema`/`context`/`rules`/`operations`).
 - No production projection change for CLI-owned preset/config edit behaviors; fixture evidence only.
 - `tasks` stays returned and typed; its removal belongs to the next major upstream.
 - Owner visual acceptance only if a production UI change lands (not planned).

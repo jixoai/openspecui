@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove OPSX Change enumeration comes from the executable typed OpenSpec CLI contract.
  * 2. Prove physical Change directories remain invalidation evidence rather than projected business truth.
  * 3. Preserve the exact Store-selected CLI payload and process evidence in the retained projection.
@@ -937,7 +937,7 @@ describe('OpsxKernel capability-gated batch status transport', () => {
     }
   })
 
-  it('keeps single-change status reads on the per-change transport under admitted 2.4 sessions', async () => {
+  it('keeps single-change status reads on the per-change transport under admitted 2.5 sessions', async () => {
     const { kernel, readInvocations, dispose } = await prepareBatchKernel('2.5.0')
 
     try {
@@ -995,7 +995,7 @@ describe('OpsxKernel capability-gated validate findings transport', () => {
    * Fake CLI fixture for the OpenSpec 1.12+ `validate --report findings` transport.
    *
    * Every invocation argv is appended to `cli-invocations.log`. `--version` selects the
-   * fixture line: `2.4.2` models the admitted session (findings capability true) while
+   * fixture line: `2.5.0` models the admitted session (findings capability true) while
    * the retired `2.3.0` and an unparseable version string model non-admitted sessions
    * deriving all-false capabilities. The fake rejects `--report` outside the 2.5 line
    * so any capability-gate leak fails loudly here; upstream fidelity of the retired-line
@@ -1144,7 +1144,7 @@ process.exit(1)
     }
   }
 
-  it('loads findings through one gated spawn on an admitted 2.4 session with the Store selector forwarded', async () => {
+  it('loads findings through one gated spawn on an admitted 2.5 session with the Store selector forwarded', async () => {
     const { kernel, readInvocations, dispose } = await prepareFindingsKernel('2.5.0', {
       store: 'shared',
     })

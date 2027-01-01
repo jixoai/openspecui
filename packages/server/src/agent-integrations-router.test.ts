@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove the public Agent Router exposes complete projection without client-authored policy inputs.
  * 2. Prove structured policy mutation preserves environment-global extension fields and refreshes authority.
  * 3. Prove Agent Init streams use Server-owned profile policy and propagate cancellation to the CLI handle.

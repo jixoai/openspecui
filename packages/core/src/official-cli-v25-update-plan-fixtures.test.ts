@@ -2,7 +2,7 @@
  * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove the pinned 2.5.0 executable emits a real non-empty `update --dry-run --json`
  *    plan over a real Agent workspace: a corrupted managed skill plans `update` and a
- *    deleted tool link plans `add`. 2.4 writes one shared skill copy in `.agents/skills/`
+ *    deleted tool link plans `add`. 2.5 writes one shared skill copy in `.agents/skills/`
  *    with the tool's own folder as a link tree, so those are the two paths a plan reports.
  * 2. Prove the plan is evidence, not a write: the corrupted disk bytes survive the
  *    dry run unchanged, `changes` stays sorted by `path.localeCompare`, and the
