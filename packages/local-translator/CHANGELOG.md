@@ -1,5 +1,12 @@
 # @openspecui/local-translator
 
+## 25.0.0
+
+### Patch Changes
+
+- Updated dependencies [f849251]
+  - @openspecui/core@25.0.0
+
 ## 24.0.3
 
 ### Patch Changes

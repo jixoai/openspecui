@@ -1,5 +1,7 @@
 # @openspecui/web
 
+## 25.0.0
+
 ## 24.0.3
 
 ### Patch Changes
