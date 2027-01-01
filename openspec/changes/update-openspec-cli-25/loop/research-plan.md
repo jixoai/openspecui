@@ -49,8 +49,10 @@ files + `tsc` lanes.
   output, `packages/core/src/opsx-types.test.ts` `baseApplyInstructions` + every spread sample,
   `packages/core/src/planning-cli-projection.test.ts` `readyProjectionValue`,
   `packages/server/src/router.test.ts` mock `readApplyInstructionsProjection` payloads,
-  `packages/server/src/workflow-invocation-service.test.ts` `applyFixture`, and the
-  `official-cli-v25-*` real-binary payloads. `CliApplyInstructionsSuccessSchema.parse` on old
+  `packages/server/src/workflow-invocation-service.test.ts` `applyFixture`,
+  `packages/server/src/planning-cli-projection-service.test.ts` apply projection mock,
+  `packages/web/src/routes/change-view.test.tsx` apply mock props (if typed payload requires it),
+  and the `official-cli-v25-*` real-binary payloads. `CliApplyInstructionsSuccessSchema.parse` on old
   1.13/1.14 verbatim documents must add the member (the old document predates it; the fixture
   comment records the added member) or move to a negative assertion that a payload without it
   fails the 2.5 success schema. `requireCommandData` fails closed on decode failure.
@@ -80,6 +82,20 @@ files + `tsc` lanes.
 - Rename helper `packages/core/src/__tests__/official-cli-v25-fixtures.ts` from v24 helper:
   `PINNED_OPENSPEC_V25_VERSIONS = ['2.5.0']`, bins key `2.5.0` -> `openspec-cli-25`; remove floor
   runner/exports; header history.
+- **Explicit alias/member retirement deletions** (no alias without a reader):
+  - `openspec-cli-2` (2.3.0): delete its `packages/core/package.json` alias, importer entry, lockfile
+    `@fission-ai/openspec@2.3.0` package/snapshot entries, `packages/core/src/__tests__/official-cli-v23-fixtures.ts`,
+    and `official-cli-v23-boundary-fixtures.test.ts` (replaced by the v24 boundary suite).
+  - `openspec-cli-240` (2.4.0): delete alias, lockfile `@fission-ai/openspec@2.4.0` entries, and the
+    v24 helper floor runner (`runFloorOpenspec`, `expectFloorVersion`, `OPENSPEC_V24_FLOOR_VERSION`);
+    retire the v24.0 floor test cases. 2.5.0 is its own line's floor.
+  - Keep every reader-backed carry-forward alias: `openspec-cli-117` (update-reconcile, widened-decoders),
+    `openspec-cli-116` (parser-acceptance, unrecognized-delta-section), `openspec-cli-112`
+    (agent-command-content), `openspec-cli-14/15/16/18/110/111`, and `openspec-cli-16` (Core spawn-mode
+    tests, Server manifest, and the three historical 1.6-era integration suites:
+    `planning-cli-reference-observation.integration.test.ts`,
+    `planning-cli-schema-observation.integration.test.ts`, `spec-catalog-service.integration.test.ts`).
+
 - Rename 23 `official-cli-v24-*` suites to `official-cli-v25-*`, imports and literals to 2.5.0; remap
   v24-only floor proofs (Explore 2.4.0 floor tests, preset 2.4.0 floor test) — remove floor test cases
   or convert to 2.4.2 boundary only where the boundary actually lacks the 2.5-only feature.
@@ -94,34 +110,59 @@ files + `tsc` lanes.
 - New proofs:
   - Extend apply-readiness suite with `trackingFiles` single/glob/untracked/missing/unreadable cases
     (assert exact arrays and `empty` behavior; keep POSIX unreadable guard).
-  - `official-cli-v25-skill-references-fixtures.test.ts`: project+global init writes reference files
-    for all eight changed skills with expected digests/word counts optional (stable asserts: files
-    exist, frontmatter `metadata.references` present for each of the eight; router unchanged digest);
-    remove a references dir → update dry-run plan add rows (project + globalSkills) → settled update
-    restores → next plan empty; boundary 2.4.2 lacks the eight reference dirs (except Explore old refs)
-    / lacks new digests.
+  - `official-cli-v25-skill-references-fixtures.test.ts`: default core `init --tools=claude --scope=project`
+    installs 7 skills (router + 6 core workflows) and 19 reference files (bulk-archive-change and
+    verify-change need a custom profile). With a custom profile enabling all workflows, project and
+    global init write reference files + `metadata.references` frontmatter for all eight workflows;
+    removing all references yields project + `globalSkills` add rows (measured 24 rows: 21 workflow
+    refs + 3 router refs) → settled update restores → next plan empty; boundary 2.4.2 lacks the new
+    reference dirs (except Explore old two files) / lacks new digests.
   - `official-cli-v25-preset-fixtures.test.ts`: add malformed flow/JSON preset metadata
     `preset_unreadable` on 2.5.0 vs `change_error` on 2.4.2; plain invalid no-preset stays
     `change_error`; symlinked openspec dir relative link resolves (POSIX+win32 junction if implementable,
     else POSIX guarded); preset add happy path unchanged.
   - `official-cli-v25-project-config-fixtures.test.ts` (new or existing project-config-failure suite):
-    project-scope init writes `skillsScope: project` above first comment line and preserves example
-    comments; 2.4.2 writes at end (boundary evidence).
+    fresh `init --tools=claude --scope=project` writes `skillsScope: project` above comments on both
+    2.4.2 and 2.5.0 (identical placement; NOT a boundary difference); the observable 2.5.0 config-edit
+    difference is on an existing CRLF config: `schema init my-workflow --artifacts proposal,specs,tasks
+--default` keeps CRLF + surrounding comments in 2.5.0 while 2.4.2 normalizes the document to LF.
   - goose/zencoder fixture proof (new `official-cli-v25-agent-delivery-fixtures.test.ts` additions or
     new file): 2.5.0 `init --tools goose|zencoder --scope project` writes shared `.agents` only (no
     own folder), global writes `.agents` shared root only; 2.4.2 boundary writes own folders; assert
     `.openspec-target` lists tool id; decode typed registry selection for 2.5.x.
-- Typecheck lanes: update `tsconfig.workflow-contract-tests.json`, `tsconfig.agent-delivery-tests.json`,
-  `tsconfig.default-store-tests.json`, `tsconfig.nested-spec-tests.json`; add all new suites in lanes.
+- Typecheck lanes: update `tsconfig.workflow-contract-tests.json` (all renamed/rotated/new official
+  fixture suites), `tsconfig.agent-delivery-tests.json`, `tsconfig.default-store-tests.json`,
+  `tsconfig.nested-spec-tests.json`; add `packages/core/src/planning-cli-projection.test.ts` and
+  `packages/core/src/opsx-kernel.test.ts` to `tsconfig.cli-projection-tests.json` (they contain
+  hand-authored apply payloads changed by required `trackingFiles`); record in the implementation
+  log that `packages/server/src/router.test.ts` remains outside the named server lanes and is covered
+  by the runtime Vitest gate only (or add it to `tsconfig.transport-tests.json` if it typechecks
+  cleanly).
 - Pin guards: `scripts/prepare-openspec-reference.mjs` EXPECTED_COMMIT `7c853de78c51fc31a2728296f38eae754b9798d5`
   - header; `packages/core/src/upstream-contract-regression.test.ts` title/commit + new 2.5 contract
     source assertions (`trackingFiles` in shared.ts/instructions.ts, `@deprecated` on tasks, docs line);
     `packages/server/src/root-context-cold-start.integration.test.ts` commit + 2.5.0; W2 script commit +
     version `2.5.0`.
-- Server/web fixture versions: rotate admitted session samples from `2.4.2` (or older admitted
-  labels) to `2.5.0` across server/web tests as measured by grep; update `opsx-kernel-schemas-root`
-  PINNED_BINS and `opsx-kernel-cli-projection` admitted samples; fix any test whose fixture payload
-  lacks required `trackingFiles` for admitted 2.5 decode.
+- Server/web fixture versions: classification table (no blind replace):
+  - `packages/web/src/components/cli-health-gate.test.tsx`: admitted `2.4.2` samples → `2.5.0`;
+    prerelease `2.4.0-rc.1` → `2.5.0-rc.1`; "blocks 2.5.0 and newer" negative sample → `2.6.0`;
+    skip-version-check sample `2.5.0` → `2.6.0`; retired list includes `2.4.2`; required range copy
+    `>=2.5.0 <2.6.0`; install command `@2.5`.
+  - `packages/server/src/agent-update-plan-preview-router.test.ts`: admitted `2.4.2` → `2.5.0`;
+    non-admitted `2.3.0` stays and its range copy updates to `>=2.5.0 <2.6.0`.
+  - `packages/server/src/agent-delivery-projection-service.test.ts` (+ `.settlement.test.ts`):
+    admitted version `2.4.2` → `2.5.0`, `selectAgentDeliveryRegistry('2.5.0')`, comments; retired
+    `2.4.0-rc.1` / `2.4.0-beta.1` samples remain negative controls.
+  - `packages/server/src/agent-integrations-router.test.ts`, `change-diff-evidence-service.test.ts`,
+    `cli-validate-findings-router.test.ts`, `root-context-cold-start.integration.test.ts`,
+    `router.test.ts`, `tool-subscription-router.test.ts`: admitted `2.4.2` → `2.5.0`, range copy
+    update.
+  - `packages/web/src/components/archived-validation-evidence.test.tsx`,
+    `change-diff-evidence.test.tsx`, `validation-findings-evidence.test.tsx`,
+    `routes/change-view.test.tsx`, `routes/config-agents.test.tsx`: admitted `2.4.2` → `2.5.0`.
+  - `packages/core/src/opsx-kernel-schemas-root.fixtures.test.ts`: `PINNED_BINS` key/alias →
+    `openspec-cli-25`; `opsx-kernel-cli-projection.test.ts`: admitted sample `2.4.2` → `2.5.0`,
+    retired boundary sample `2.3.0` stays, range expectations update.
 
 ### S4 — truth surfaces, specs deltas, changeset, audit
 
@@ -150,6 +191,21 @@ files + `tsc` lanes.
   skill-reference proof fails on 2.4.2; boundary tests fail before gate rotation.
 - S4 red: grep finds stale current-line statements until rotated.
 
+## Living-spec current-vs-history classification (before S4)
+
+Mechanical scan of `openspec/specs/**` for `2.4/24` finds hits in exactly four files, all covered by
+deltas: `openspec-cli-integration` (CLI Discovery rotated + new OpenSpec 2.5 Typed Decode Surface;
+the historical `OpenSpec 2.3 Typed Decode Surface` and `OpenSpec 2.4 Typed Decode Surface`
+requirements stay as prior-line decode history, matching the v24 precedent that kept the 2.3
+requirement), `opsx-config-center` (OpenSpecUI 25 Agent Delivery Inventory + Config Agents Update
+Plan Evidence), `opsx-workflow-ui` (Pinned Workflow Fixtures, Apply Completion, Overlength, Project
+Config Failure, Healthy Validate, Scenario Step, Unrecognized Delta, Section-Heading, Explore Skill
+References, Apply Tracking Evidence Surface), `projection-contract-truth` (Generator Evidence +
+CLI-Owned Evidence Decoding). Inherited historical scenario titles (e.g. "Accept the current 2.4
+line", "The 2.4.0 floor lacks the Explore references", "A retired-line session projects no v15
+inventory") remain as identity per the living-spec convention; their bodies state the v25
+classification. No other living requirement carries a current 2.4/24 fact.
+
 ## Deliberate keeps (do not rotate)
 
 - `references/openspec-2.4.1-report.md`, `references/openspec-2.4.2-report.md`, archived changes,
@@ -165,10 +221,16 @@ files + `tsc` lanes.
    payloads that decode the admitted schema; all such fixtures must be updated or classified
    (negative controls use failure schema/passthrough). Verify before locking required.
 2. The generated `installer-catalog-tools.ts` goose row keeps `globalSkillsDir: '.config/goose/skills'`
-   beside universal/shared facts; confirm `resolveToolSkillsScope` resolves shared-global first and
-   that observation roots include the dedicated folder only if meaningful (upstream writes no `~/.goose`
-   dir on global init per probe). Potential truth bug to fix or document.
-3. Upstream 2.5.0 update plan path rows and word counts change across eight skills; existing v24
-   fixtures asserting exact rows/behaviors must be re-measured (e.g., `official-cli-v24-update-plan`).
+   beside universal/shared facts. `resolveToolSkillsScope` already checks `deliversToSharedGlobal`
+   first. **Decision for observation roots**: keep existing behavior — `tool-init-state.ts` watches
+   every `INSTALLER_AGENT_FACTS` dedicated `globalSkillsDir` for universal tools just like existing
+   `firebender` (`.firebender/skills`), `cursor` (`.cursor/skills`), etc.; 2.5.0 writes nothing to
+   those dedicated folders at global scope. Assert `resolveToolSkillsScope(goose/zencoder)` =
+   shared-global; no production observation change this line.
+3. Default core profile installs 7 skills / 19 references; the 8-workflow reference proof requires
+   a custom profile enabling all workflows (measured 24 update-plan rows after removing references:
+   21 workflow + 3 router). Existing v24 fixtures asserting exact rows/behaviors must be re-measured
+   (e.g., `official-cli-v24-update-plan`: default core plan still yields 3 rows on 2.5.0, but win32
+   row set and corrupt-skill reference rows must be re-measured).
 4. `openspec-cli-spawn-mode.test.ts` uses `openspec-cli-16` alias (1.6.0) for spawn path tests; leave.
 5. No visual UI change planned; no HTML report unless UI changes.

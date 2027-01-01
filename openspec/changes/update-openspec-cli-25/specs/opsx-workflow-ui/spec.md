@@ -38,7 +38,7 @@ OpenSpecUI SHALL prove each accepted workflow contract against the pinned OpenSp
 
 ### Requirement: Explore Skill References Fixture Proof
 
-The pinned fixture matrix SHALL prove the OpenSpec 2.5 skill reference delivery as an executable fact: eight workflow skills write `references/` files with frontmatter digests, the CLI update plan reports missing reference files, and the 2.4.2 boundary lacks the new files.
+The pinned fixture matrix SHALL prove the OpenSpec 2.5 skill reference delivery: the default core profile installs seven skills (router + six core workflows, 19 reference files), a custom profile enabling all workflows delivers all eight workflow references with digests, the update plan reports missing references, and the 2.4.2 boundary lacks the new files.
 
 #### Scenario: Project-scope init delivers the Explore references
 
@@ -52,10 +52,17 @@ The pinned fixture matrix SHALL prove the OpenSpec 2.5 skill reference delivery 
 
 #### Scenario: Eight workflow skills declare references on 2.5.0
 
-- **GIVEN** the pinned OpenSpec 2.5.0 executable and an isolated HOME
+- **GIVEN** the pinned OpenSpec 2.5.0 executable, an isolated HOME, and a custom profile enabling all workflows
 - **WHEN** a project-scope init settles
 - **THEN** apply, archive, bulk-archive, explore, propose, sync-specs, update-change, and verify-change SHALL each carry a `references/` directory and frontmatter digest
 - **AND** continue-change, ff-change, new-change, onboard, and the router skill SHALL NOT declare new reference directories
+
+#### Scenario: Default core installs seven skills on 2.5.0
+
+- **GIVEN** the pinned OpenSpec 2.5.0 executable and an isolated HOME
+- **WHEN** default `openspec init <project> --tools claude --scope project` settles
+- **THEN** the installed skills SHALL be the router plus apply-change, archive-change, explore, propose, sync-specs, and update-change (seven skills, 19 reference files)
+- **AND** bulk-archive-change and verify-change SHALL NOT be installed by the default core profile
 
 #### Scenario: Missing Explore references are objective update-plan rows
 
@@ -267,7 +274,7 @@ stay carried-forward evidence.
 
 ### Requirement: Apply Tracking Evidence Surface
 
-The Change Detail Apply status region SHALL surface the OpenSpec 1.13.2 Apply task-tracking evidence on the direct plane: when `unavailableTrackingFiles` is non-empty, the region SHALL mount and render one amber evidence line per entry with the file path and the upstream reason verbatim; when `taskTrackingConfigured` is `false`, the region SHALL state that the schema tracks no tasks so empty `tasks` are not missing evidence. From OpenSpec 2.5, `trackingFiles` SHALL be accepted as typed evidence and SHALL NOT redefine Apply state, progress, or unlock presentation.
+The Change Detail Apply status region SHALL render CLI task-tracking evidence on the direct plane: each `unavailableTrackingFiles` entry as amber path+reason, and `taskTrackingConfigured === false` as a no-tracking note. From OpenSpec 2.5, `trackingFiles` SHALL be accepted as typed evidence only, never redefining Apply state, progress, or unlock.
 
 #### Scenario: Unreadable tracking files render as direct evidence
 
