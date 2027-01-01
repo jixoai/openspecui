@@ -16,20 +16,20 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
       with no existing v2.5.0 follow-up; latest archive `2026-12-26-update-openspec-cli-242`.
 - [x] Classification recorded: new minor line admitted as new major OpenSpecUI 25; `src/index.ts`
       byte-identical; `docs/agent-contract.md` 1-line contract change (trackingFiles, tasks deprecated).
-- [ ] Window constants: major 25, series `'2.5'`, `>=2.5.0 <2.6.0`, floor/recommended 2.5.0, next
+- [x] Window constants: major 25, series `'2.5'`, `>=2.5.0 <2.6.0`, floor/recommended 2.5.0, next
       2.6.0, tag `v2.5.*`; mirror constants in scripts rotated; compat test updated.
-- [ ] Registry series `'2.5'`; `'2.4'` in provenance union; parseOpenSpecCliSeries admits 2.5.x and
+- [x] Registry series `'2.5'`; `'2.4'` in provenance union; parseOpenSpecCliSeries admits 2.5.x and
       rejects 2.4.x; generator baseline 2.5.0; cleanup fallback label rotated; tests updated.
 
 ## CP2 — Apply contract and installer catalog
 
-- [ ] `CliApplyInstructionsSuccessSchema` requires `trackingFiles: string[]`; ApplyInstructions input
+- [x] `CliApplyInstructionsSuccessSchema` requires `trackingFiles: string[]`; ApplyInstructions input
       and projection schemas include it; kernel explicit rebuild preserves it; tests decode real 2.5.0
       payloads including empty/unreadable cases; `tasks` remains required with deprecation note.
-- [ ] `scripts/capture-installer-catalog.mjs` reads `skills@1.11.0`; regenerated
+- [x] `scripts/capture-installer-catalog.mjs` reads `skills@1.11.0`; regenerated
       `installer-catalog-tools.ts` carries goose/zencoder universal shared facts; tests assert the facts
       and scope resolution; `tool-init-state`/registry behavior green.
-- [ ] `openspec validate update-openspec-cli-25 --strict` exits 0.
+- [x] `openspec validate update-openspec-cli-25 --strict` exits 0.
 
 ## Review evidence (P3)
 
@@ -43,20 +43,20 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
 
 ## CP3 — Fixture matrix and executable proofs
 
-- [ ] `openspec-cli-25` (2.5.0) positive; `openspec-cli-24` (2.4.2) boundary suite; `openspec-cli-2` and
+- [x] `openspec-cli-25` (2.5.0) positive; `openspec-cli-24` (2.4.2) boundary suite; `openspec-cli-2` and
       `openspec-cli-240` retired with readers; all 23 suites renamed/rotated to v25; lanes updated so
       every new/changed fixture is typechecked; no `as any`/suppression/timeout inflation.
-- [ ] New proofs: trackingFiles branches, eight-skill reference delivery + update restore, preset_unreadable
+- [x] New proofs: trackingFiles branches, eight-skill reference delivery + update restore, preset_unreadable
       vs change_error boundary, config placement above comments, goose/zencoder 2.5.0 vs 2.4.2.
-- [ ] Pin guards: `EXPECTED_COMMIT`, upstream-contract-regression, cold-start commit/version, W2 commit/
+- [x] Pin guards: `EXPECTED_COMMIT`, upstream-contract-regression, cold-start commit/version, W2 commit/
       version all 2.5.0/`7c853de7...`; `node scripts/check-openspec-reference.mjs` exits 0.
-- [ ] Round-C dual-channel implementation review approval recorded.
+- [x] Round-C implementation review: first pass REJECT 7.5/10 (mechanical header/history fixes), Round-C2 **APPROVE 9.0/10** on `2741be96`; P2 comment cleanup folded in `69b29d56`; secondary ZCode child-agent channel infrastructure-blocked (`ECONNREFUSED 18899`).
 
 ## CP4 — Truth surfaces and audit
 
-- [ ] Four spec deltas validate strict; AGENTS.md decision + live pin; CLAUDE.md report pointer; READMEs
+- [x] Four spec deltas validate strict; AGENTS.md decision + live pin; CLAUDE.md report pointer; READMEs
       (`README.md`, `README-zh.md`, `packages/cli/README.md`) state v25/2.5; major changeset.
-- [ ] Mechanical full-repo grep audit for old/new literals with positive control, every hit classified;
+- [x] Mechanical full-repo grep audit for old/new literals with positive control, every hit classified;
       no live current-pin statement left on 2.4.2/4f28a56a; header obligation satisfied for every changed
       TS/TSX file.
 

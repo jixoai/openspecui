@@ -98,3 +98,26 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
   `/tmp/v25-bin/npm` shim was added (this machine lacks a global npm binary; main baseline fails
   identically without it), `pnpm test:browser:ci` green. `pnpm test:ci` re-running after the
   core fake-version/status-warnings fixes.
+
+## Round-C disposition and gate run (2027-01-01)
+
+- Round-C first pass: **7.5/10 REJECT** (`/tmp/round-c-review-25.md`) — production logic and
+  pinned-fixture runtime evidence passed; P1 items were header/history truthfulness (settings.tsx
+  2.5.2 history typo, missing 2027 header on workflow-invocation-service.test.ts, 22 v25 suites
+  with bulk-rewritten 2026-12-23 history, mangled web v24 windows, Explore/preset header facts).
+- Fix commit `2741be96` restored every historical line, corrected Explore/Preset narrative, added
+  missing headers, fixed README references wording (eight workflow skills plus router), gate test
+  titles, helper comment, fake CLI gate/version (opsx-kernel-cli-projection `startsWith('2.5')`,
+  status-warnings `2.5.0`), and documented the router.test.ts typecheck-lane exception.
+- Round-C2 (`/tmp/round-c2-review-25.md`): **9.0/10 APPROVE Round-C 进入门禁/PR** with no P0/P1;
+  P2 comment leftovers (current-line "admitted 2.4" wording, one historical line typo, fixture
+  root names) cleaned in `69b29d56`.
+- Environment gate notes: this machine has no global `npm` binary (`command-invocation.test.mjs`
+  fails identically on untouched main); a temporary `/tmp/v25-bin/npm` shim (bundled npm-cli.js)
+  was used to execute `pnpm test:root`. The worktree's `better-sqlite3` native binding was
+  missing after a non-install pnpm run; copied the existing main-checkout `build/` directory into
+  the worktree (ignored node_modules path, no tracked change) and `translation-cache-adapter`
+  passed. These are environment facts, not production changes.
+- Gate status: `pnpm format:check` green; `pnpm lint:ci` green; `pnpm typecheck` green (after
+  server fixture trackingFiles fix); `pnpm test:browser:ci` green; full `pnpm test:ci` re-run
+  after Round-C fixes pending at log time.
