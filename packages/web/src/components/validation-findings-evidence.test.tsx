@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Present the typed 1.12+ findings document (admitted 2.5 line): INFO as a distinct
  *    informational class, `returnedItems` beside preserved full-run totals, CLI provenance,
  *    filtered labeling.

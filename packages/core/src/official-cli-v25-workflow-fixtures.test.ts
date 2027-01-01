@@ -40,7 +40,7 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.5.0 executable through the v23 helper (v17 identifiers retired). Status/Apply/
+ *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Status/Apply/
  *   Archive instructions, apply progress, context block, `x-` metadata, and the brace-depth
  *   guard are unchanged on 2.3.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.

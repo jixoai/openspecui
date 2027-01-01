@@ -8,7 +8,7 @@
  * 3. Keep the capture honest — the `config` item is captured from a real invalid-lifecycle
  *    project, not hand-authored, so a future contract change shows up as a capture drift.
  *
- * Original request (2026-12-05): "我看到的上游已经到 v2.5.0"
+ * Original request (2026-12-05): "我看到的上游已经到 v2.4.1"
  * 2026-12-07 (update-openspec-cli-2): CP4b fixture for the widened validate/update-plan decoders.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
@@ -126,7 +126,7 @@ describe('pinned OpenSpec 2.5 widened decoder fixtures', () => {
         })
       }
       // And a whole plan carrying a 2.3-only note decodes, not just the note in isolation.
-      // `asks` is required on a 2.4 plan (2.4 always emits it), so a synthetic plan needs it too.
+      // `asks` is required on a 2.5 plan (2.5 always emits it), so a synthetic plan needs it too.
       const plan = CliUpdatePlanSchema.parse({
         changes: [{ path: '.agents/skills/openspec', action: 'update', tool: 'agents' }],
         notes: [{ code: 'global-skills', message: 'Skills moved to the shared global folder.' }],

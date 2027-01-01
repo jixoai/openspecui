@@ -55,7 +55,8 @@
  * Original request (2026-10-25): "开工" — install.scope gains 'standalone' (OpenSpec 1.15
  * standalone distribution) (target-openspec-cli-15-line Slice 1).
  * 2027-01-01 (update-openspec-cli-25): add OpenSpec 2.5 apply tracking-file evidence and the
- * `tasks` deprecation note; decode is admission-scoped, so `trackingFiles` is required here.
+ * `tasks` deprecation note; OpenSpecUI 25 admits only 2.5 (which always emits it), so
+ * `trackingFiles` is required here.
  */
 import { z } from 'zod'
 import {

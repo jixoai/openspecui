@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Present the typed admitted-line archived-validation report with items, issues, totals, and root.
  * 2. Preserve CLI failure evidence without repair or automatic archive actions.
  * 3. Identify the evidence as unavailable in static snapshots instead of fabricating it.

@@ -4,7 +4,8 @@
     "src/cli-executor-contracts.test.ts",
     "src/opsx-kernel-cli-projection.test.ts",
     "src/planning-cli-projection.test.ts",
-    "src/opsx-kernel.test.ts"
+    "src/opsx-kernel.test.ts",
+    "src/opsx-kernel-status-warnings.test.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }

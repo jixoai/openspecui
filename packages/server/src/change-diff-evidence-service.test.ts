@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove the capability-gated `show --diff` projection retains per-delta diff/warning and CLI provenance.
  * 2. Prove retired sessions (samples including 1.16 and 1.9), older, and unavailable-CLI sessions never construct the command (transport count 0).
  * 3. Prove capability refusal, root loss, and command failure project as typed unavailability, not errors.

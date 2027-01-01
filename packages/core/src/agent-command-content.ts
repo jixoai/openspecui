@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Resolve the running OpenSpec CLI's private command-generation boundary without bundling copied prompts.
  * 2. Produce exact per-Agent, per-workflow command contents for physical fingerprint comparison.
  * 3. Fail closed when the configured runner has no importable OpenSpec module or compatible generator contract.

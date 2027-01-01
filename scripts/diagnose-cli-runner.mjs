@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Reproduce the production CLI-runner resolution path and report every candidate attempt (no short-circuit).
  * 2. Surface Windows npm-global extension-less shim defects that `spawn({shell:false})` cannot execute.
  * 3. Emit machine-readable JSON via --json so users can paste objective evidence into bug reports.
@@ -30,9 +30,10 @@
  * Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。"
  *   — rotate the mirrored CLI target series to 1.16 (update-openspec-cli-16-line Slice 1).
  * 2026-11-11 (update-openspec-cli-17): rotate the mirrored CLI target series to 1.17
+ *   (update-openspec-cli-17 Slice 1).
  * 2026-12-07 (target/openspec-cli-2): rotate the mirror to 2.4 (OpenSpecUI 24).
- * 2027-01-01 (update-openspec-cli-25): rotate the mirrored CLI target series to 2.5 (OpenSpecUI 25).
- *   (update-openspec-cli-17 Slice 1); fallback probes keep resolving the admitted series.
+ * 2027-01-01 (update-openspec-cli-25): rotate the mirrored CLI target series to 2.5 (OpenSpecUI 25);
+ *   fallback probes keep resolving the admitted series.
  */
 import { execFile, spawn } from 'node:child_process'
 import { arch, homedir, platform } from 'node:os'

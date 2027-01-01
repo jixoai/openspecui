@@ -173,3 +173,44 @@ Four independent release facts, each verified separately:
 
 The submodule gitlink is unchanged at `7c853de7...` (v2.5.0) in the version commit `5311af8b` and on
 `main` at `7d8b1b87`.
+
+## Post-release residual corrections (2027-01-01 Asia/Shanghai)
+
+A late independent review of an earlier checkpoint plus direct HEAD verification found residual
+documentation/comment/lane issues that landed after the 25.0.0 release. This follow-up PR changes no
+runtime behavior, no package output, and no version:
+
+- **Evidence report / archived loop facts**: `references/openspec-2.5.0-report.md` — replaced the
+  overbroad "OpenSpecUI reads config, never edits it" claim with the actual Project Binding/Active
+  Root patch-field scope; qualified `preset_unreadable` as a single-line flow/JSON difference
+  (multi-line malformed preset metadata already reports `preset_unreadable` on 2.4.2/2.4.0; re-probed
+  on both pinned binaries), corrected the catalog diff line count, recorded the pre-existing
+  readerless `openspec-cli-110`/v11 helper residue, and noted three (not two) v24 floor proofs in
+  two suites. `loop/intake.md` and `loop/research-plan.md` were corrected in the same way
+  (config-edit scope, non-admission-scoped `trackingFiles` premise, retired wrong-floor title
+  convention).
+- **Specs**: renamed the wrong-floor scenario title "The 2.4.0 floor lacks the Explore references"
+  to "The 2.4.2 boundary lacks the 2.5 Explore references" and qualified the 2.4.2 single-line
+  preset boundary in both the living and archived `opsx-workflow-ui` deltas; removed the duplicate
+  2.5 trackingFiles decode scenarios from `projection-contract-truth` (they stay owned by
+  `openspec-cli-integration`'s OpenSpec 2.5 Typed Decode Surface).
+- **Headers/comments**: restored mechanically rewritten historical header facts (2026-12-07
+  `pinned 2.4.1`, 2026-12-05 original-request `v2.4.1`, `capabilities24` aliases, 2026-12-23
+  `2.4.2` fake-session line) across the v25 suites and `workflow.test.ts`; refreshed
+  comment-only current-line references (2.4 → 2.5 for admitted-line comments in tests/kernel
+  tests, single-line preset test titles, and the `AGENTS.md` preset sentence); updated the top
+  `updated 2027-01-01` date on edited TS/TSX headers.
+- **Typecheck lanes**: `openspec-compat.test.ts` and `upstream-contract-regression.test.ts` join
+  `packages/core/tsconfig.workflow-contract-tests.json`; `opsx-kernel-status-warnings.test.ts`
+  joins `packages/core/tsconfig.cli-projection-tests.json`. The three server tests
+  (`agent-update-plan-preview-router`, `change-diff-evidence-service`, `cli-validate-findings-router`)
+  and `router.test.ts`, plus the four web tests, remain outside named lanes because they carry
+  pre-existing strict typecheck errors in a standalone lane (re-verified this round); the runtime
+  Vitest gate covers them, consistent with the documented `router.test.ts` exception above.
+
+Verified after correction: `pnpm format:check` green (all changed files), `pnpm lint:ci` 0 errors
+(6 pre-existing warnings), `pnpm typecheck` green across all packages, `openspec validate --specs`
+20 passed / 0 failed (strict matches the main baseline: 9 passed / 11 pre-existing strict
+warnings), focused core (12 suites / 141 tests) + server (10 suites / 167 tests) + web (6 suites /
+74 tests) all passed. The `.changeset/v25-residual-truth-surfaces.md` empty changeset keeps the
+Changeset Gate satisfied without a release.

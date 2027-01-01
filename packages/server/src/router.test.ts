@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove public Router owner boundaries and dedicated Planning-root stream settlement.
  * 2. Prove strict Archive identity, generation, validation, diagnostics, and Store selection publicly.
  * 3. Prove reactive configuration, Dashboard Summary v2, Git, notification, and runtime procedures retain scoped behavior.
@@ -39,6 +39,8 @@
 *   1.17.0 per the v17 window.
 * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
 *   2.4.2; admitted-session fixture literals rotate, no projection change.
+* 2027-01-01 (update-openspec-cli-25): admitted-session validate fixture and hand-authored apply
+*   samples rotate to 2.5.0 with required trackingFiles; identity literals only, no projection change.
 */
 import {
   acquireWatcherRoot,

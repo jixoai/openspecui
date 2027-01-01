@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove the OpenSpec 1.14 top-level Status `warnings` advisory array survives the
  *    Kernel's `projectWorkflowStatus` rebuild on BOTH transports — the per-change
  *    serial `status --change` path and the capability-gated `status --all` batch path —

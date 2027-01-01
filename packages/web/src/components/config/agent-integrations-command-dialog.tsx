@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Present Agent Init, Update, and Repair command evidence in one native Dialog Terminal.
  * 2. Lock implicit dismissal while running and expose explicit cancellation.
  * 3. Separate destructive Repair confirmation from transport execution ownership.
@@ -7,7 +7,7 @@
  *    evidence: action chips and wrapped paths, closed note codes, per-tool failures as
  *    amber data rows (never an error banner), and the failed-command envelope as the only
  *    destructive row; preview absence never gates the real mutation.
- * 5. Render the 2.4 plan members as evidence too: `asks` says whether an interactive update
+ * 5. Render the UpdatePlan members introduced by 2.4 as evidence too: `asks` says whether an interactive update
  *    would prompt, and `globalSkills` rows are machine-wide writes outside the project plan.
  *    Neither member gates the Run control.
  *

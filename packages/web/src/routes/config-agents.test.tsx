@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove Config Agents renders Environment policy plus complete physical Agent status.
  * 2. Prove structured policy mutation stays inside the Agent Router owner.
  * 3. Prove Agent selection prepares the dedicated Init Terminal transport.

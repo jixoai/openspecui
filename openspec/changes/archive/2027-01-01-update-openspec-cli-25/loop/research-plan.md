@@ -42,8 +42,9 @@ files + `tsc` lanes.
 - `packages/core/src/cli-contracts/workflow.ts`: `CliApplyInstructionsSuccessSchema` adds
   `trackingFiles: z.array(z.string())` (required for 2.5, with comment on deprecation of `tasks` and
   absent-when-empty rule: always array, empty when no tracking/no files; unreadable still listed).
-  **Decision (fixed per v24 `asks` precedent)**: required is correct because the schema is
-  admission-scoped (only admitted 2.5 sessions decode it). Update every hand-authored fixture that
+  **Decision (fixed per v24 `asks` precedent)**: required is correct because OpenSpecUI 25
+  admits only 2.5, which always emits it; bypassed or retired sessions are outside the
+  supported contract and fail decode as a typed boundary. Update every hand-authored fixture that
   passes a synthetic success payload through it so the required member is present; this includes
   `packages/core/src/cli-contracts/workflow.test.ts` (all `CliApplyInstructionsSuccessSchema.parse`
   samples and the 1.13/1.14 verbatim payloads), `packages/core/src/opsx-kernel.test.ts` fake CLI
@@ -208,9 +209,10 @@ Plan Evidence), `opsx-workflow-ui` (Pinned Workflow Fixtures, Apply Completion, 
 Config Failure, Healthy Validate, Scenario Step, Unrecognized Delta, Section-Heading, Explore Skill
 References, Apply Tracking Evidence Surface), `projection-contract-truth` (Generator Evidence +
 CLI-Owned Evidence Decoding). Inherited historical scenario titles (e.g. "Accept the current 2.4
-line", "The 2.4.0 floor lacks the Explore references", "A retired-line session projects no v15
-inventory") remain as identity per the living-spec convention; their bodies state the v25
-classification. No other living requirement carries a current 2.4/24 fact. The inherited `CLI Discovery` requirement
+line", "A retired-line session projects no v15 inventory") remain as identity per the
+living-spec convention; their bodies state the v25 classification. The one
+wrong-floor title ("The 2.4.0 floor lacks the Explore references") was renamed by the
+post-release residual correction to "The 2.4.2 boundary lacks the 2.5 Explore references". No other living requirement carries a current 2.4/24 fact. The inherited `CLI Discovery` requirement
 text is 814 characters in the living spec and stays 814 in the delta (equal length, no strict growth
 warning); every newly introduced or redacted requirement text is under 500.
 

@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Own the live Agent policy draft and present current registry, readiness, drift, cleanup, and migration evidence.
  * 2. Own Agent selection plus cancellable Init, Update, and Repair command execution with global pending locks.
  * 3. Promote loading and failed authority directly without publishing this surface to static mode.
@@ -7,7 +7,7 @@
  * 5. Render version-scoped command-surface unavailability evidence.
  * 6. Fetch the admitted-line dry-run plan preview when Update/Repair opens and hand it to the
  *    command Dialog as read-only evidence; unavailability never gates the real mutation.
- * 7. Present OpenSpec 2.4 delivery truthfully: `delivery` is a retired key (still parsed, no
+ * 7. Present OpenSpec 2.5 delivery truthfully: `delivery` is a retired key (still parsed, no
  *    longer a lever), skills render their physical scope (shared global / dedicated global /
  *    project), and command artifacts are legacy evidence rather than a promised location.
  *

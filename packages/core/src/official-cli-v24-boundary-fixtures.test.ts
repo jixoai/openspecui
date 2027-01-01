@@ -5,8 +5,9 @@
  * 2. Prove the production v25 gate classifies 2.4.2 as `unsupported`, so the single-series
  *    window cannot silently re-admit the retired 2.4 line.
  * 3. Record 2.5-only observables as absent on the 2.4.2 boundary executable: `instructions
- *    apply --json` carries no `trackingFiles`, malformed flow/JSON preset metadata reports
- *    `change_error` instead of `preset_unreadable`, the only reference-bearing skills are the
+ *    apply --json` carries no `trackingFiles`, single-line malformed flow/JSON preset metadata
+ *    reports `change_error` instead of `preset_unreadable` (multi-line malformed metadata
+ *    already answers `preset_unreadable` on both lines), the only reference-bearing skills are the
  *    old router + Explore pair (5 files), and goose/zencoder deliver through their own
  *    project folders (`own-files`) rather than the shared `.agents` tree. This proves what
  *    2.5 introduced; it never asserts a 2.4-era member vanished.
@@ -132,7 +133,7 @@ describe('pinned OpenSpec 2.4 boundary fixtures', () => {
     expect(Object.hasOwn(payload, 'trackingFiles')).toBe(false)
   }, 120_000)
 
-  it('reports malformed flow preset metadata as change_error instead of preset_unreadable', async () => {
+  it('reports single-line malformed flow preset metadata as change_error instead of preset_unreadable', async () => {
     fixtureRoot = await createPinnedFixtureRoot('cli-24-boundary-preset')
     const project = join(fixtureRoot, 'project')
     const env = pinnedFixtureEnv(fixtureRoot)

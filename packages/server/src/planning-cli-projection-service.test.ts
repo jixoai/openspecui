@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove selector-exact isolation, including Reference-content invalidation, and same-identity single-flight.
  * 2. Prove retained A becomes display-only during B and survives a refresh failure.
  * 3. Prove an initial failure publishes no fabricated Planning CLI snapshot.
@@ -27,7 +27,7 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the transport-mirror fake session version rotates to the
  *   admitted 1.17.0 line (the warning payload keeps its 1.14.0 capture provenance).
- * 2026-12-23 (update-openspec-cli-242): the fake session version rotates to the admitted 2.5.2
+ * 2026-12-23 (update-openspec-cli-242): the fake session version rotates to the admitted 2.4.2
  *   line; invocation logging proves the batch `status --all` path is the one actually executed.
  * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */

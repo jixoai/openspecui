@@ -5,7 +5,7 @@
  *    actually applies to the main spec on archive.
  * 2. Prove the retained historical 1.16.1 carry-forward boundary executable carries the same
  *    acceptance, so the admitted 2.5 line does not regress a behavior an earlier line already
- *    shipped. This is carry-forward evidence, not a new-in-2.4 claim.
+ *    shipped. This is carry-forward evidence, not a new-in-2.5 claim.
  * 3. Prove the orphan scan masks HTML comments, so a commented-out draft is not reported as dropped —
  *    and prove the twin on the historical 1.16.1 boundary, so silence cannot pass for the wrong reason.
  *
@@ -16,7 +16,7 @@
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; the
  *   1.15.0 negative controls are replaced by carry-forward proofs on the retained 1.16.1 boundary.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.5.0 executable through the v23 helper, and the carry-forward boundary named in
+ *   pinned 2.4.1 executable through the v23 helper, and the carry-forward boundary named in
  *   the intents above is the retained 1.16.1 executable. Closing-run headings, delta
  *   application, and HTML-comment masking all answer identically on 2.3.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
@@ -46,7 +46,7 @@ import {
 
 /** The retained historical carry-forward executable (1.16.1) kept through the openspec-cli-116
  * alias. Under the v25 gate the below-admitted boundary is `openspec-cli-24` (2.4.2); this control
- * stays because it proves a behavior an earlier line already shipped is carried forward by 2.4. */
+ * stays because it proves a behavior an earlier line already shipped is carried forward by 2.5. */
 const RETAINED_V16_BIN = resolve(
   import.meta.dirname,
   '../node_modules/openspec-cli-116/bin/openspec.js'
@@ -210,7 +210,7 @@ describe('pinned OpenSpec 2.5 parser acceptance fixtures', () => {
       expect(names.some((name) => name?.includes('#'))).toBe(false)
 
       // Historical carry-forward control: the 1.16.1 line reads the same closing-run header,
-      // so acceptance is proven present on both lines rather than treated as new in 2.4.
+      // so acceptance is proven present on both lines rather than treated as new in 2.5.
       const boundary = await runBoundary(
         ['show', 'cap-closing', '--type', 'spec', '--json'],
         project,
@@ -228,7 +228,7 @@ describe('pinned OpenSpec 2.5 parser acceptance fixtures', () => {
 
       // Historical carry-forward control first: the 1.16.1 line reads this header too, so the
       // change already has a delta there and validates. This is equality evidence for the
-      // transferred behavior, not a new-in-2.4 claim.
+      // transferred behavior, not a new-in-2.5 claim.
       const boundary = await runBoundary(['validate', 'closing', '--json'], project, env)
       expect(boundary.exitCode, boundary.stdout + '\n' + boundary.stderr).toBe(0)
       const boundaryReport = CliValidateReportSchema.parse(JSON.parse(boundary.stdout))
@@ -297,7 +297,7 @@ describe('pinned OpenSpec 2.5 parser acceptance fixtures', () => {
       expect(twin).toMatchObject({ level: 'WARNING' })
 
       // Historical carry-forward control: the 1.16.1 line masks the same commented draft,
-      // so masking is proven present on both lines rather than treated as new in 2.4.
+      // so masking is proven present on both lines rather than treated as new in 2.5.
       const boundary = await runBoundary(['validate', 'masked', '--json'], project, env)
       expect(boundary.exitCode, boundary.stdout + '\n' + boundary.stderr).toBe(0)
       const boundaryReport = CliValidateReportSchema.parse(JSON.parse(boundary.stdout))
