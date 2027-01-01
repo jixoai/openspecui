@@ -42,3 +42,46 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
   wording, living-spec scan date exclusion, owner-map wording, suite old name, probe replay
   provenance, 240 importer specifier) folded in the follow-up docs commit; strict
   `validate update-openspec-cli-25 --strict` exits 0.
+
+## P4 — slice implementation (2027-01-01)
+
+- S1 (`0a18b8da`): `openspec-compat.ts` rotates to major 25, series `'2.5'`,
+  `>=2.5.0 <2.6.0`, floor/target/recommended `2.5.0`, next `2.6.0`, tag `v2.5.*`;
+  `agent-delivery-registry.ts` series `'2.5'`, provenance `'2.4'`, order 25, parse only 2.5.x;
+  `tool-init-state.ts` `PINNED_AGENT_GENERATOR_VERSION='2.5.0'`, cleanup fallback
+  `'OpenSpec 2.5 Agent delivery'`; mirrors (`scripts/diagnose-cli-runner.mjs`,
+  `scripts/setup-example.ts`, `scripts/diagnose-cli-runner.test.mjs`) rotate to `'2.5'`.
+  Focused tests: compat 10, registry 76, tool-init-state 32 + mirror 3 passed.
+- S2 (`0a18b8da`): `CliApplyInstructionsSuccessSchema` requires `trackingFiles: z.array(z.string())`;
+  `ApplyInstructionsInputSchema`/`ApplyInstructionsProjectionSchema` carry it (kernel explicit
+  rebuild preserved by the shared schema); `tasks` remains required with the deprecation note;
+  `scripts/capture-installer-catalog.mjs` reads `skills@1.11.0` and regenerated
+  `installer-catalog-tools.ts` (goose/zencoder universal shared; goose keeps declared
+  `.config/goose/skills` catalog string); hand-authored apply fixtures updated (workflow.test.ts,
+  opsx-types.test.ts, planning-cli-projection.test.ts, opsx-kernel.test.ts); three new apply
+  contract tests (required/empty/reject-absence, unreadable-listed). Focused: 121 passed.
+  goose/zencoder scope tests added (registry 76, tool-init 32).
+- S3 (`f8492517`): 23 `official-cli-v24-*` suites renamed to `official-cli-v25-*`, helper
+  `official-cli-v25-fixtures.ts` (no floor runner; 2.5.0 is the floor); floor cases removed;
+  `official-cli-v24-boundary-fixtures.test.ts` added (identity 2.4.2, unsupported under v25 gate,
+  no `trackingFiles`, `preset_unreadable` → `change_error`, old reference pair, goose/zencoder
+  own-folder delivery); new `official-cli-v25-skill-references-fixtures.test.ts` (core 7/19,
+  custom all-workflow 13/24, 24 project and 24 globalSkills rows after removal, restore, empty
+  follow-up plan); apply-readiness suite gains trackingFiles single/glob/zero/unreadable/all_done
+  assertions; preset suite gains `preset_unreadable`; project-config suite gains CRLF-preserving
+  edit + fresh `skillsScope` placement; agent-delivery suite gains goose/zencoder shared-only
+  proof; Explore digest rotates to `4855701395ca`; `openspec-cli-2` and `openspec-cli-240`
+  deleted from package.json/lockfile plus retired v23 helper/boundary files; tsconfig lanes
+  renamed and `planning-cli-projection.test.ts` + `opsx-kernel.test.ts` added to the
+  cli-projection lane; pin guards rotate (`EXPECTED_COMMIT` `7c853de7...`,
+  upstream-contract-regression adds 2.5 sources, cold-start commit, W2 script 2.5.0);
+  server/web positive samples 2.4.2 → 2.5.0, negative 2.3.0/2.6.0 boundaries and range copy
+  `>=2.5.0 <2.6.0`, cli-health-gate negative 2.5.0 → 2.6.0 and retired list gains 2.4.2.
+  `node scripts/check-openspec-reference.mjs` passed on `7c853de7`.
+- S4 (`f8492517`): AGENTS.md v25 architecture decision + live pin (`v2.5.0`, `7c853de7`),
+  CLAUDE.md current report pointer `references/openspec-2.5.0-report.md`, README.md /
+  README-zh.md / packages/cli/README.md v25 (25 / 2.5 window, `@2.5` install), major changeset
+  `.changeset/openspec-cli-25-rotation.md`; dated 2027-01-01 headers added to every changed
+  TS/TSX; production comments citing the admitted line rotate to 2.5.
+- Pending at log time: full typecheck/test/browser gates, Round-C implementation review,
+  PR/archive/release.
