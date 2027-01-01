@@ -21,134 +21,134 @@ Define how OpenSpecUI integrates with the OpenSpec CLI to execute OPSX workflows
 
 ### Requirement: CLI Discovery and Version Enforcement
 
-OpenSpecUI 24 SHALL classify stable OpenSpec CLI `>=2.4.0 <2.5.0` as supported, current, and recommended.
-OpenSpec CLI `<2.4.0` (including the whole 1.x history and the 2.0-2.3 lines below this floor),
-every prerelease, `>=2.5.0`, and an unparseable version SHALL be incompatible and blocked by default.
+OpenSpecUI 25 SHALL classify stable OpenSpec CLI `>=2.5.0 <2.6.0` as supported, current, and recommended.
+OpenSpec CLI `<2.5.0` (including the whole 1.x history and the 2.0-2.4 lines below this floor),
+every prerelease, `>=2.6.0`, and an unparseable version SHALL be incompatible and blocked by default.
 When an incompatible executable is available, the mismatch Dialog MAY expose `Skip version check`; that
 action SHALL bypass only the current Web page runtime's admission gate and SHALL NOT change the detected
 version, compatibility evidence, CLI payloads, downstream errors, or product support claim.
 
 Scenario titles below are inherited scenario identity: an "Accept ..." title names that line's historical
-admission era, while every scenario body states the OpenSpecUI 24 classification (retired and blocked).
+admission era, while every scenario body states the OpenSpecUI 25 classification (retired and blocked).
 
 #### Scenario: Accept the current 1.14 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.14.x executable that OpenSpecUI 14 admitted
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.14.x executable that OpenSpecUI 14 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.14 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges `>=2.4.0 <2.5.0`
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges `>=2.5.0 <2.6.0`
 
 #### Scenario: Retire the v15 admission window
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.15.x executable that OpenSpecUI 15 admitted
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.15.x executable that OpenSpecUI 15 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.15 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Retire the pre-2.3 majors
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 2.0.x, 2.1.x, or 2.2.x executable
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 2.0.x, 2.1.x, or 2.2.x executable
 - **WHEN** admission is evaluated
 - **THEN** the line SHALL be blocked by default as below the admitted floor
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges `>=2.4.0 <2.5.0`
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges `>=2.5.0 <2.6.0`
 
 #### Scenario: Retire the v16 admission window
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.17.x executable that OpenSpecUI 17 admitted
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.17.x executable that OpenSpecUI 17 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.17 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges `>=2.4.0 <2.5.0`
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges `>=2.5.0 <2.6.0`
 
 #### Scenario: Block unsupported version forms
 
-- **GIVEN** OpenSpecUI 24 detects CLI 2.3.0-beta.1, the stable upper bound 2.5.0, or an unparseable version
+- **GIVEN** OpenSpecUI 25 detects CLI 2.5.0-beta.1, the stable upper bound 2.6.0, or an unparseable version
 - **WHEN** admission is evaluated
 - **THEN** the mismatch Dialog SHALL block normal interactions
 - **AND** the mismatch evidence SHALL name the accepted and recommended ranges
 
 #### Scenario: Retire the v13 admission window
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.13.x executable that OpenSpecUI 13 admitted
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.13.x executable that OpenSpecUI 13 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Accept the current 1.13 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.13.x executable that OpenSpecUI 13 admitted
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.13.x executable that OpenSpecUI 13 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.13 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges `>=2.4.0 <2.5.0`
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges `>=2.5.0 <2.6.0`
 
 #### Scenario: Retire the v12 admission window
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.12.x executable that OpenSpecUI 12 admitted
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.12.x executable that OpenSpecUI 12 admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Accept the current 1.12 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.12.x executable that OpenSpecUI 12 admitted as its
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.12.x executable that OpenSpecUI 12 admitted as its
   current and recommended line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.12 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Retire the v11 admission window
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.10.x or 1.11.x executable that OpenSpecUI 11
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.10.x or 1.11.x executable that OpenSpecUI 11
   admitted
 - **WHEN** admission is evaluated
 - **THEN** the retired line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Accept the supported non-current 1.10 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.10.x executable that OpenSpecUI 11 admitted as its
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.10.x executable that OpenSpecUI 11 admitted as its
   supported non-current line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.10 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Accept the current 1.11 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.11.x executable that OpenSpecUI 11 admitted as its
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.11.x executable that OpenSpecUI 11 admitted as its
   current and recommended line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.11 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Accept the supported non-current 1.8 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.8.x executable that OpenSpecUI 9 admitted as its
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.8.x executable that OpenSpecUI 9 admitted as its
   supported non-current line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.8 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Accept the current 1.9 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.9.x executable that OpenSpecUI 9 admitted as its
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.9.x executable that OpenSpecUI 9 admitted as its
   current and recommended line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.9 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Accept the adapted 1.7 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 1.7.x executable that OpenSpecUI 7 admitted as its
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 1.7.x executable that OpenSpecUI 7 admitted as its
   adapted line
 - **WHEN** admission is evaluated
 - **THEN** the retired 1.7 line SHALL remain blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges
 
 #### Scenario: Block OpenSpec CLI 1.6
 
-- **GIVEN** OpenSpecUI 24 detects an available OpenSpec CLI 1.6.x executable
+- **GIVEN** OpenSpecUI 25 detects an available OpenSpec CLI 1.6.x executable
 - **WHEN** admission is evaluated
 - **THEN** the mismatch Dialog SHALL block normal interactions
-- **AND** SHALL identify the v24 accepted and recommended ranges
+- **AND** SHALL identify the v25 accepted and recommended ranges
 
 #### Scenario: Bypass only the current page runtime
 
@@ -177,25 +177,33 @@ admission era, while every scenario body states the OpenSpecUI 24 classification
 
 #### Scenario: Retire the v23 admission window
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 2.3.x executable that OpenSpecUI 23 admitted as its
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 2.3.x executable that OpenSpecUI 23 admitted as its
   current and recommended line
 - **WHEN** admission is evaluated
 - **THEN** the retired 2.3 line SHALL be blocked by default
-- **AND** the mismatch evidence SHALL name the v24 accepted and recommended ranges `>=2.4.0 <2.5.0`
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges `>=2.5.0 <2.6.0`
 
 #### Scenario: Accept the current 2.4 line
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 2.4.0, 2.4.1, or 2.4.2 executable
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 2.4.x executable that OpenSpecUI 24 admitted as its
+  current and recommended line
+- **WHEN** admission is evaluated
+- **THEN** the retired 2.4 line SHALL be blocked by default
+- **AND** the mismatch evidence SHALL name the v25 accepted and recommended ranges `>=2.5.0 <2.6.0`
+
+#### Scenario: Accept the current 2.5 line
+
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 2.5.0 executable
 - **WHEN** admission is evaluated
 - **THEN** the version SHALL be classified as current and recommended
-- **AND** both the window floor 2.4.0 and the pinned 2.4.2 patch SHALL be admitted
+- **AND** the window floor 2.5.0 and every stable 2.5 patch SHALL be admitted
 
 #### Scenario: Block the next series preemptively
 
-- **GIVEN** OpenSpecUI 24 detects a stable OpenSpec CLI 2.5.0 executable
+- **GIVEN** OpenSpecUI 25 detects a stable OpenSpec CLI 2.6.0 executable
 - **WHEN** admission is evaluated
 - **THEN** the version SHALL be classified as unsupported
-- **AND** 2.5 SHALL NOT be described as admitted or pre-claimed
+- **AND** 2.6 SHALL NOT be described as admitted or pre-claimed
 
 ### Requirement: Safe CLI Execution
 
@@ -1127,3 +1135,34 @@ contracts for CLI-owned surfaces it does not consume.
 - **THEN** Doctor root evidence SHALL admit the optional `binding` member
 - **AND** lifecycle evidence SHALL admit the optional per-scope `presets` member
 - **AND** neither member SHALL create mutation authority in OpenSpecUI
+
+### Requirement: OpenSpec 2.5 Typed Decode Surface
+
+OpenSpecUI 25 SHALL decode the OpenSpec 2.5 `instructions apply --json` addition: a required `trackingFiles` array naming each existing tracked-task file once, empty when tracking is unconfigured or no file exists. `tasks` SHALL remain required and read verbatim while deprecated upstream. Both SHALL be evidence only and SHALL NOT gate apply state, progress authority, or action unlock.
+
+#### Scenario: trackingFiles decodes on the admitted line
+
+- **GIVEN** a real 2.5.0 `instructions apply --json` success payload with `trackingFiles`
+- **WHEN** the payload is decoded through the CLI contract and projected through the Apply instructions schema
+- **THEN** every path SHALL survive verbatim in order
+- **AND** an empty `trackingFiles` array SHALL remain an empty array, not a missing member
+
+#### Scenario: Absent trackingFiles is a decode failure on the admitted line
+
+- **GIVEN** a payload missing `trackingFiles`
+- **WHEN** it is decoded as a 2.5 success payload
+- **THEN** the CLI success schema SHALL reject it because 2.5 always emits the member
+
+#### Scenario: Deprecated tasks remains readable and typed
+
+- **GIVEN** a 2.5.0 payload whose `tasks` list carries source locations
+- **WHEN** the payload is projected
+- **THEN** `tasks` SHALL remain required and preserved verbatim
+- **AND** neither `trackingFiles` nor `tasks` SHALL alter `state` or progress arithmetic
+
+#### Scenario: Unreadable tracked files remain listed
+
+- **GIVEN** a 2.5.0 payload whose `trackingFiles` lists a matched unreadable path also named in `unavailableTrackingFiles`
+- **WHEN** the payload is projected
+- **THEN** `trackingFiles` SHALL still list that path
+- **AND** `progress` SHALL keep the CLI's readable-only counts

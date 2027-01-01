@@ -130,3 +130,15 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
   copying main checkout's ignored `better-sqlite3/build` into worktree node_modules, building the
   pinned reference CLI (`node scripts/prepare-openspec-reference.mjs`), and completing the 2.5
   apply envelope in the historical 1.6 reference-fixture wrapper (`0eac1c1f`).
+
+## Archive (2027-01-01)
+
+- PR #357 merged at `2027-01-01T12:30:24Z` (merge commit `d1da28e1ec3b4a04e54274b584ade065baca882b`).
+  First CI run's Fast Gate flaked on `store-observation-service.test.ts:127` (Git worktree watcher
+  regression test, file identical to `origin/main`, local 3/3 pass); zero-change rerun succeeded on
+  Fast Gate, both Browser Gate shards, and Windows Portability Gate.
+- Archived with the pinned 2.5.0 CLI: `openspec archive update-openspec-cli-25 --yes` moved the
+  change to `openspec/changes/archive/2027-01-01-update-openspec-cli-25/` (+1 added, ~15 modified,
+  1 renamed across four specs). Post-archive `openspec validate --specs`: 20 passed / 0 failed
+  (pre-existing placeholder-Purpose warnings baseline). `references/openspec` gitlink stays
+  `7c853de78c51fc31a2728296f38eae754b9798d5`.
