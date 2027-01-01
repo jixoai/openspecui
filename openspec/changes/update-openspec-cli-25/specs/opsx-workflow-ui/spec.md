@@ -264,3 +264,38 @@ stay carried-forward evidence.
   wrong reason
 - **WHEN** validation runs on the retained historical 1.16.1 carry-forward boundary executable
 - **THEN** the commented draft SHALL also be masked, proving the masking is carried forward
+
+### Requirement: Apply Tracking Evidence Surface
+
+The Change Detail Apply status region SHALL surface the OpenSpec 1.13.2 Apply task-tracking evidence on the direct plane: when `unavailableTrackingFiles` is non-empty, the region SHALL mount and render one amber evidence line per entry with the file path and the upstream reason verbatim; when `taskTrackingConfigured` is `false`, the region SHALL state that the schema tracks no tasks so empty `tasks` are not missing evidence. From OpenSpec 2.5, `trackingFiles` SHALL be accepted as typed evidence and SHALL NOT redefine Apply state, progress, or unlock presentation.
+
+#### Scenario: Unreadable tracking files render as direct evidence
+
+- **GIVEN** a Change Detail whose apply instructions carry
+  `unavailableTrackingFiles: [{path: "/abs/x/tasks.md", reason: "EACCES: permission denied"}]`
+- **WHEN** the detail renders
+- **THEN** the Apply status region SHALL be mounted showing the path and the reason verbatim in an amber
+  evidence treatment beside the existing warnings/build-order evidence
+- **AND** the Apply state chip SHALL still reflect the payload's own `state`
+
+#### Scenario: No-tracking schemas are not missing evidence
+
+- **GIVEN** a Change Detail whose apply instructions carry `taskTrackingConfigured: false` and empty
+  `tasks`
+- **WHEN** the detail renders
+- **THEN** the status region SHALL state that the schema tracks no tasks
+- **AND** SHALL NOT present the empty task list as blocked or incomplete work
+
+#### Scenario: Absent members render nothing extra
+
+- **GIVEN** apply instructions decoded from a 1.13.0/1.13.1 payload (neither member present)
+- **WHEN** the detail renders
+- **THEN** the status region SHALL be exactly what the member-less payload implies today (regression
+  guard)
+
+#### Scenario: trackingFiles is evidence, not a gate
+
+- **GIVEN** a decoded 2.5 apply payload carrying `trackingFiles` alongside the CLI's own progress and state
+- **WHEN** the Change Detail renders
+- **THEN** the Apply presentation SHALL keep the CLI's `state` and progress arithmetic unchanged
+- **AND** the member SHALL never enable, disable, or relabel an Apply action
