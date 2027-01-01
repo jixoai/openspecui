@@ -41,11 +41,19 @@ files + `tsc` lanes.
 - `packages/core/src/cli-contracts/workflow.ts`: `CliApplyInstructionsSuccessSchema` adds
   `trackingFiles: z.array(z.string())` (required for 2.5, with comment on deprecation of `tasks` and
   absent-when-empty rule: always array, empty when no tracking/no files; unreadable still listed).
-  Grep all hand-authored fixtures that decode a 2.5 schema; classify. Consider keeping required only
-  when all non-official fixtures are updated; otherwise (if any non-admitted legacy fixture decodes
-  through the same schema) the schema is admission-scoped (only decoded for admitted sessions), so
-  required is correct per v24 `asks` precedent — verify `executor` only calls it for admitted sessions
-  and tests use retained payloads accordingly.
+  **Decision (fixed per v24 `asks` precedent)**: required is correct because the schema is
+  admission-scoped (only admitted 2.5 sessions decode it). Update every hand-authored fixture that
+  passes a synthetic success payload through it so the required member is present; this includes
+  `packages/core/src/cli-contracts/workflow.test.ts` (all `CliApplyInstructionsSuccessSchema.parse`
+  samples and the 1.13/1.14 verbatim payloads), `packages/core/src/opsx-kernel.test.ts` fake CLI
+  output, `packages/core/src/opsx-types.test.ts` `baseApplyInstructions` + every spread sample,
+  `packages/core/src/planning-cli-projection.test.ts` `readyProjectionValue`,
+  `packages/server/src/router.test.ts` mock `readApplyInstructionsProjection` payloads,
+  `packages/server/src/workflow-invocation-service.test.ts` `applyFixture`, and the
+  `official-cli-v25-*` real-binary payloads. `CliApplyInstructionsSuccessSchema.parse` on old
+  1.13/1.14 verbatim documents must add the member (the old document predates it; the fixture
+  comment records the added member) or move to a negative assertion that a payload without it
+  fails the 2.5 success schema. `requireCommandData` fails closed on decode failure.
 - `packages/core/src/opsx-types.ts`: add `trackingFiles: z.array(z.string())` to
   `ApplyInstructionsInputSchema` and `ApplyInstructionsProjectionSchema`; header intents; `tasks`
   stays required with deprecation comment; `ApplyInstructionsSchema` transform spread keeps it.
@@ -106,10 +114,10 @@ files + `tsc` lanes.
 - Typecheck lanes: update `tsconfig.workflow-contract-tests.json`, `tsconfig.agent-delivery-tests.json`,
   `tsconfig.default-store-tests.json`, `tsconfig.nested-spec-tests.json`; add all new suites in lanes.
 - Pin guards: `scripts/prepare-openspec-reference.mjs` EXPECTED_COMMIT `7c853de78c51fc31a2728296f38eae754b9798d5`
-  + header; `packages/core/src/upstream-contract-regression.test.ts` title/commit + new 2.5 contract
-  source assertions (`trackingFiles` in shared.ts/instructions.ts, `@deprecated` on tasks, docs line);
-  `packages/server/src/root-context-cold-start.integration.test.ts` commit + 2.5.0; W2 script commit +
-  version `2.5.0`.
+  - header; `packages/core/src/upstream-contract-regression.test.ts` title/commit + new 2.5 contract
+    source assertions (`trackingFiles` in shared.ts/instructions.ts, `@deprecated` on tasks, docs line);
+    `packages/server/src/root-context-cold-start.integration.test.ts` commit + 2.5.0; W2 script commit +
+    version `2.5.0`.
 - Server/web fixture versions: rotate admitted session samples from `2.4.2` (or older admitted
   labels) to `2.5.0` across server/web tests as measured by grep; update `opsx-kernel-schemas-root`
   PINNED_BINS and `opsx-kernel-cli-projection` admitted samples; fix any test whose fixture payload
@@ -118,13 +126,13 @@ files + `tsc` lanes.
 ### S4 — truth surfaces, specs deltas, changeset, audit
 
 - Spec deltas: `openspec-cli-integration` (CLI Discovery and Version Enforcement rotate to OpenSpecUI 25
-  + 2.4 retired scenario; ADD/modify `OpenSpec 2.5 Typed Decode Surface` requirement with trackingFiles
-  scenarios and deprecation), `opsx-config-center` (OpenSpecUI 24 Agent Delivery Inventory ->
-  OpenSpecUI 25, goose/zencoder shared facts bullet), `projection-contract-truth` (Generator Evidence
-  Follows Admitted CLI -> 2.5 / baseline 2.5.0; CLI-Owned Evidence Decoding trackingFiles scenario),
-  `opsx-workflow-ui` (Pinned Workflow Fixtures Are Executable -> 2.5.0 positive, 2.4.2 boundary, no
-  floor; Explore Skill References Fixture Proof -> 2.5.0 eight-skill reference proof wording or new
-  requirement; Apply Tracking Evidence Surface note on trackingFiles evidence).
+  - 2.4 retired scenario; ADD/modify `OpenSpec 2.5 Typed Decode Surface` requirement with trackingFiles
+    scenarios and deprecation), `opsx-config-center` (OpenSpecUI 24 Agent Delivery Inventory ->
+    OpenSpecUI 25, goose/zencoder shared facts bullet), `projection-contract-truth` (Generator Evidence
+    Follows Admitted CLI -> 2.5 / baseline 2.5.0; CLI-Owned Evidence Decoding trackingFiles scenario),
+    `opsx-workflow-ui` (Pinned Workflow Fixtures Are Executable -> 2.5.0 positive, 2.4.2 boundary, no
+    floor; Explore Skill References Fixture Proof -> 2.5.0 eight-skill reference proof wording or new
+    requirement; Apply Tracking Evidence Surface note on trackingFiles evidence).
 - Docs: AGENTS.md live pin + dated 2027-01-01 decision (OpenSpecUI 25, floor, trackingFiles, deprecated
   tasks, goose/zencoder catalog, fixture roles); CLAUDE.md current report pointer; READMEs version
   table/upgrade `@2.5`; packages/cli/README.md v25 scope; changeset major.
