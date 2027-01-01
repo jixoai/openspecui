@@ -26,4 +26,19 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
 
 ## P3 — planning and review
 
-(to be filled after Round-A/Round-B)
+- Dual-channel review: the ZCode research/reviewer child-agent channel could not start because the
+  local provider gateway (127.0.0.1:18899/18900) was down (`ECONNREFUSED 18899`); Codex via
+  `herdr` (`aiweb` provider, `gpt-6.1-sol` high, workspace `w9Q`) was the working independent
+  channel. The missing second channel is recorded as an environment limitation.
+- Codex Round-A (`/tmp/round-a-review-25.md`): **6.5/10**, NO-GO until P1 fixes. Five P1
+  (config `skillsScope` placement/CRLF evidence, default-core 7 skills/19 refs vs custom-profile
+  eight workflows, Apply Tracking requirement >500 chars, config-center stale admitted line/title,
+  server/web per-file version classification) and the P2 checklist (hand-authored fixture list,
+  typecheck lanes, explicit alias deletions, goose observation-root decision, 1.6 integration
+  keeps, living-spec classification, unreplayed probes) folded in `584a9aac`; deltas revalidated
+  strict.
+- Codex Round-B (`/tmp/round-b-review-25.md`): **8.8/10**, **APPROVE Round-B 进入实现** with no
+  P0/P1; P2/P3 recompute requests (report P4 default-core wording, CRLF fixture shape, S1 red
+  wording, living-spec scan date exclusion, owner-map wording, suite old name, probe replay
+  provenance, 240 importer specifier) folded in the follow-up docs commit; strict
+  `validate update-openspec-cli-25 --strict` exits 0.

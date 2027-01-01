@@ -31,8 +31,9 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
   to 2.5.0/`v2.5.0` and replacement label assertion; kernel tests admitted sample 2.4.2 -> 2.5.0 and
   retired samples stay.
 
-Red point: before constants rotate, `openspec-compat.test.ts` expects major 25/ranges and fails; a
-2.4.2 session would select the 2.5 inventory after registry rotation — demonstrate via focused test.
+Red point: before constants rotate, `openspec-compat.test.ts` expects major 25/ranges and fails.
+After rotation, a 2.4.2 session must be rejected by the v25 gate and project no v25 inventory;
+a red test that rotates the registry without the gate exposes the wrong-inventory selection.
 Green gate: focused `pnpm --filter @openspecui/core exec vitest run` on compat/registry/tool-init-state
 files + `tsc` lanes.
 
@@ -83,12 +84,15 @@ files + `tsc` lanes.
   `PINNED_OPENSPEC_V25_VERSIONS = ['2.5.0']`, bins key `2.5.0` -> `openspec-cli-25`; remove floor
   runner/exports; header history.
 - **Explicit alias/member retirement deletions** (no alias without a reader):
-  - `openspec-cli-2` (2.3.0): delete its `packages/core/package.json` alias, importer entry, lockfile
-    `@fission-ai/openspec@2.3.0` package/snapshot entries, `packages/core/src/__tests__/official-cli-v23-fixtures.ts`,
+  - `openspec-cli-2` (2.3.0): delete its `packages/core/package.json` alias, the
+    `pnpm-lock.yaml` `packages/core` importer specifier and `@fission-ai/openspec@2.3.0`
+    package/snapshot entries, `packages/core/src/__tests__/official-cli-v23-fixtures.ts`,
     and `official-cli-v23-boundary-fixtures.test.ts` (replaced by the v24 boundary suite).
-  - `openspec-cli-240` (2.4.0): delete alias, lockfile `@fission-ai/openspec@2.4.0` entries, and the
-    v24 helper floor runner (`runFloorOpenspec`, `expectFloorVersion`, `OPENSPEC_V24_FLOOR_VERSION`);
-    retire the v24.0 floor test cases. 2.5.0 is its own line's floor.
+  - `openspec-cli-240` (2.4.0): delete its `packages/core/package.json` alias, the
+    `pnpm-lock.yaml` `packages/core` importer specifier and `@fission-ai/openspec@2.4.0`
+    package/snapshot entries, and the v24 helper floor runner (`runFloorOpenspec`,
+    `expectFloorVersion`, `OPENSPEC_V24_FLOOR_VERSION`); retire the v24.0 floor test cases.
+    2.5.0 is its own line's floor.
   - Keep every reader-backed carry-forward alias: `openspec-cli-117` (update-reconcile, widened-decoders),
     `openspec-cli-116` (parser-acceptance, unrecognized-delta-section), `openspec-cli-112`
     (agent-command-content), `openspec-cli-14/15/16/18/110/111`, and `openspec-cli-16` (Core spawn-mode
@@ -124,8 +128,9 @@ files + `tsc` lanes.
   - `official-cli-v25-project-config-fixtures.test.ts` (new or existing project-config-failure suite):
     fresh `init --tools=claude --scope=project` writes `skillsScope: project` above comments on both
     2.4.2 and 2.5.0 (identical placement; NOT a boundary difference); the observable 2.5.0 config-edit
-    difference is on an existing CRLF config: `schema init my-workflow --artifacts proposal,specs,tasks
---default` keeps CRLF + surrounding comments in 2.5.0 while 2.4.2 normalizes the document to LF.
+    difference is on an existing minimal CRLF config: `schema init my-workflow --artifacts proposal,specs,tasks
+--default` keeps CRLF + surrounding comments in 2.5.0 while 2.4.2 normalizes the minimal document to LF
+    (fixture shape pinned: a full fresh-init 2.4.2 config can instead produce mixed line endings).
   - goose/zencoder fixture proof (new `official-cli-v25-agent-delivery-fixtures.test.ts` additions or
     new file): 2.5.0 `init --tools goose|zencoder --scope project` writes shared `.agents` only (no
     own folder), global writes `.agents` shared root only; 2.4.2 boundary writes own folders; assert
@@ -193,8 +198,9 @@ files + `tsc` lanes.
 
 ## Living-spec current-vs-history classification (before S4)
 
-Mechanical scan of `openspec/specs/**` for `2.4/24` finds hits in exactly four files, all covered by
-deltas: `openspec-cli-integration` (CLI Discovery rotated + new OpenSpec 2.5 Typed Decode Surface;
+Mechanical scan of `openspec/specs/**` for `2.4/24`, excluding `YYYY-MM-DD` date strings (the raw
+grep also hits `hosted-environment-delivery/spec.md:9-11`'s `2026-07-24` date, not a CLI fact),
+finds semantic current-line hits in four files, all covered by deltas: `openspec-cli-integration` (CLI Discovery rotated + new OpenSpec 2.5 Typed Decode Surface;
 the historical `OpenSpec 2.3 Typed Decode Surface` and `OpenSpec 2.4 Typed Decode Surface`
 requirements stay as prior-line decode history, matching the v24 precedent that kept the 2.3
 requirement), `opsx-config-center` (OpenSpecUI 25 Agent Delivery Inventory + Config Agents Update
@@ -204,7 +210,9 @@ References, Apply Tracking Evidence Surface), `projection-contract-truth` (Gener
 CLI-Owned Evidence Decoding). Inherited historical scenario titles (e.g. "Accept the current 2.4
 line", "The 2.4.0 floor lacks the Explore references", "A retired-line session projects no v15
 inventory") remain as identity per the living-spec convention; their bodies state the v25
-classification. No other living requirement carries a current 2.4/24 fact.
+classification. No other living requirement carries a current 2.4/24 fact. The inherited `CLI Discovery` requirement
+text is 814 characters in the living spec and stays 814 in the delta (equal length, no strict growth
+warning); every newly introduced or redacted requirement text is under 500.
 
 ## Deliberate keeps (do not rotate)
 
@@ -230,7 +238,7 @@ classification. No other living requirement carries a current 2.4/24 fact.
 3. Default core profile installs 7 skills / 19 references; the 8-workflow reference proof requires
    a custom profile enabling all workflows (measured 24 update-plan rows after removing references:
    21 workflow + 3 router). Existing v24 fixtures asserting exact rows/behaviors must be re-measured
-   (e.g., `official-cli-v24-update-plan`: default core plan still yields 3 rows on 2.5.0, but win32
+   (e.g., the v24 `official-cli-v24-update-plan` suite, renamed to `official-cli-v25-update-plan`: default core plan still yields 3 rows on 2.5.0, but win32
    row set and corrupt-skill reference rows must be re-measured).
 4. `openspec-cli-spawn-mode.test.ts` uses `openspec-cli-16` alias (1.6.0) for spawn path tests; leave.
 5. No visual UI change planned; no HTML report unless UI changes.

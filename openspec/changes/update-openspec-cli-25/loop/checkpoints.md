@@ -11,10 +11,10 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
 
 ## CP1 — Detection and window
 
-- [ ] Detection uses submodule `git fetch origin --tags` + `git tag --list 'v1.*'`/npm latest; pinned
+- [x] Detection uses submodule `git fetch origin --tags` + `git tag --list 'v1.*'`/npm latest; pinned
       v2.4.2 `4f28a56a` vs latest stable v2.5.0 `7c853de7`; npm latest 2.5.0; remote main at `1e0d0d7b`
       with no existing v2.5.0 follow-up; latest archive `2026-12-26-update-openspec-cli-242`.
-- [ ] Classification recorded: new minor line admitted as new major OpenSpecUI 25; `src/index.ts`
+- [x] Classification recorded: new minor line admitted as new major OpenSpecUI 25; `src/index.ts`
       byte-identical; `docs/agent-contract.md` 1-line contract change (trackingFiles, tasks deprecated).
 - [ ] Window constants: major 25, series `'2.5'`, `>=2.5.0 <2.6.0`, floor/recommended 2.5.0, next
       2.6.0, tag `v2.5.*`; mirror constants in scripts rotated; compat test updated.
@@ -30,6 +30,16 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
       `installer-catalog-tools.ts` carries goose/zencoder universal shared facts; tests assert the facts
       and scope resolution; `tool-init-state`/registry behavior green.
 - [ ] `openspec validate update-openspec-cli-25 --strict` exits 0.
+
+## Review evidence (P3)
+
+- [x] Codex Round-A: score 6.5/10, NO-GO until P1 fixes; all five P1 and the P2 checklist folded
+      into `584a9aac` (report, research-plan, deltas).
+- [x] Codex Round-B: score 8.8/10, **APPROVE Round-B 进入实现**; P2/P3 wording and fixture-shape
+      clarifications folded in the commit following Round-B.
+- [ ] Secondary ZCode child-agent channel: infrastructure-blocked in this environment
+      (`ECONNREFUSED 127.0.0.1:18899`; local provider gateway down). Codex review is the sole
+      independent channel for this rotation; this limitation is recorded, not hidden.
 
 ## CP3 — Fixture matrix and executable proofs
 

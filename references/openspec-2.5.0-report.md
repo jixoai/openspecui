@@ -54,6 +54,12 @@ The single contract change:
 
 ## Measured 2.5.0 behavior (pinned binary, isolated HOME)
 
+Replay provenance (2027-01-01): the `trackingFiles` table, preset status probes, and
+goose/zencoder delivery probes were measured during the P0/P1 evidence pass; the CRLF
+config-edit difference was re-replayed independently in Round-B. `preset_config_changed`
+and the symlink relative-link repair are recorded from upstream source/tests, not directly
+replayed. Unreplayed items are marked below.
+
 ### `trackingFiles` on `instructions apply --json`
 
 | Case                                                                                      | 2.5.0 payload                                                                                                                                                       | 2.4.2 comparison                       |
@@ -73,19 +79,23 @@ carry `trackingFiles`; the member is apply-instructions-specific (`src/commands/
   on 2.5.0 (`{preset: strict-tdd, goal: [`, `{"preset": "strict-tdd", "goal": [`,
   missing comma) where 2.4.2 / 2.4.0 report `change_error`; plain invalid YAML without a
   preset stays `change_error` on both. The diagnostic schema's `code` is an open string, so
-  decode passes through unchanged.
+  decode passes through unchanged. (Measured in P0/P1; upstream source/tests re-checked in
+  Round-B, status probe not replayed there.)
 - `preset add` race guard emits `preset_config_changed` (message `"<config> changed while
 OpenSpec was adding its presets."`, fix `"Run the command again."`); relative folder links
   compute from `path.dirname(configPath)` so symlinked `openspec/` resolves back to the
-  collection. Both are CLI-only repairs (upstream tests `preset-add.test.ts`, `links.test.ts`).
+  collection. Both are CLI-only repairs (upstream tests `preset-add.test.ts`, `links.test.ts`;
+  recorded from upstream source/tests, not directly probed).
 - New `config.yaml` settings (`schema`/`defaultSchema`, `skillsScope`, `githubCopilot`)
   are edited text-preservingly: existing setting lines keep comments/spacing, a new
-  setting goes after the last one above the example comments, and CRLF files keep CRLF
-  (probed: `schema init --default` on a CRLF config rewrites only the schema line with
-  CRLF in 2.5.0; 2.4.2 serialized the whole document as LF; generated configs'
-  `skillsScope`/`githubCopilot` placement is identical on both). `src/utils/edit-yaml.ts`
-  is new and fallback-based (`YamlEditError` → whole-document serialize for brace/flow
-  configs). CLI-owned; OpenSpecUI reads config, never edits it.
+  setting goes after the last one above the example comments, and CRLF files keep CRLF.
+  Measured (replayed in Round-B): `schema init --default` on a minimal CRLF config rewrites
+  only the schema line and keeps every CRLF in 2.5.0, while 2.4.2 writes the whole minimal
+  document as LF; on a full fresh-init 2.4.2 config the output can instead be mixed line
+  endings, so the "whole document LF" assertion holds only for the minimal fixture shape.
+  Generated configs' `skillsScope`/`githubCopilot` placement is identical on both.
+  `src/utils/edit-yaml.ts` is new and fallback-based (`YamlEditError` → whole-document
+  serialize for brace/flow configs). CLI-owned; OpenSpecUI reads config, never edits it.
 
 ### Generated skill references
 
@@ -199,9 +209,10 @@ Fixture roles for v25 (no alias is kept without a reader):
     `official-cli-fixtures.test.ts` / `agent-command-content.test.ts`. `openspec-cli-16` has
     readers in Core spawn-mode tests and in the Server package's own manifest.
 - All 23 `official-cli-v24-*` suites rotate names/imports to `official-cli-v25-*` (pinned 2.5.0)
-  and their literals to 2.5.0; existing assertions must be re-measured on 2.5.0 (several
-  reference-file/plan-row facts change: 2.5.0 plans add reference rows for all eight
-  workflows, not only Explore, and every install writes the `references/` files).
+  and their literals to 2.5.0; existing assertions must be re-measured on 2.5.0 (reference-file
+  and plan-row facts change: a custom all-workflow profile's plan covers all eight workflow
+  references, not only Explore, and each installed skill that carries references writes its
+  `references/` files on init; the default core profile installs 7 skills / 19 references).
 - Server/web fixture versions rotate from `2.4.2` to `2.5.0` (session samples, cold-start pin,
   W2 Playwright pin). Version literals in `AGENTS.md`/READMEs/`CLAUDE.md` and living specs rotate.
 
@@ -224,18 +235,18 @@ Fixture roles for v25 (no alias is kept without a reader):
 
 ## Current owner map
 
-| Surface                                   | Primary production owner                                                                                                                                                                                                                                   | Obligation this rotation                                                                                                                                       |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CLI identity gate / capability derivation | `packages/core/src/openspec-compat.ts`                                                                                                                                                                                                                     | open OpenSpecUI 25 window; rotate constants/comments                                                                                                           |
-| Apply instructions decode/projection      | `packages/core/src/cli-contracts/workflow.ts` (`CliApplyInstructionsSuccessSchema`), `packages/core/src/opsx-types.ts` (`ApplyInstructionsInputSchema`/`ApplyInstructionsProjectionSchema`), `packages/core/src/opsx-kernel.ts` (`fetchApplyInstructions`) | add typed optional-or-required `trackingFiles`, preserve explicit rebuild; keep `tasks` required (deprecated window); surface/evidence tests                   |
-| Apply UI evidence (optional)              | `packages/web/src/components/apply-progress-notice.tsx`, `packages/web/src/routes/change-view.tsx`, `packages/web/src/components/change-context-summary.tsx`                                                                                               | no required visual change this line; absent-versus-empty rules already implemented for tracking facts; if trackingFiles is rendered it must stay evidence-only |
-| Agent registry / generator baseline       | `packages/core/src/agent-delivery-registry.ts`, `packages/core/src/tool-init-state.ts`                                                                                                                                                                     | series `'2.5'` + provenance `'2.4'`; baseline `2.5.0`; cleanup fallback label `OpenSpec 2.5 Agent delivery`                                                    |
-| Installer catalog generated table         | `scripts/capture-installer-catalog.mjs`, `packages/core/src/installer-catalog-tools.ts`                                                                                                                                                                    | regenerate from `skills@1.11.0`; goose/zencoder universal/shared-delivery facts                                                                                |
-| Pinned fixture matrix                     | `packages/core/src/__tests__/official-cli-v25-fixtures.ts`, `official-cli-v25-*.test.ts`, `official-cli-v24-boundary-fixtures.test.ts`                                                                                                                     | rotate matrix, add trackingFiles/skill-refs/preset/config proofs; retire the v23 boundary suite and v24 floor alias                                            |
-| Reference pin guard                       | `scripts/prepare-openspec-reference.mjs`, `packages/core/src/upstream-contract-regression.test.ts`                                                                                                                                                         | rotate EXPECTED_COMMIT to `7c853de7...`; add 2.5 source contract assertions (trackingFiles, task deprecation)                                                  |
-| Cold-start integration / browser fixture  | `packages/server/src/root-context-cold-start.integration.test.ts`, `packages/web/scripts/w2-project-binding-playwright.ts`                                                                                                                                 | rotate commit/version expectations to 2.5.0                                                                                                                    |
-| Mirror series constants                   | `scripts/diagnose-cli-runner.mjs`, `scripts/setup-example.ts`, `scripts/diagnose-cli-runner.test.mjs`                                                                                                                                                      | rotate to `'2.5'` / OpenSpecUI 25                                                                                                                              |
-| Living specifications                     | `openspec/specs/**`                                                                                                                                                                                                                                        | rotate current pin/baseline/admission statements + Agent inventory goose/zencoder facts                                                                        |
+| Surface                                   | Primary production owner                                                                                                                                                                                                                                   | Obligation this rotation                                                                                                                                                              |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CLI identity gate / capability derivation | `packages/core/src/openspec-compat.ts`                                                                                                                                                                                                                     | open OpenSpecUI 25 window; rotate constants/comments                                                                                                                                  |
+| Apply instructions decode/projection      | `packages/core/src/cli-contracts/workflow.ts` (`CliApplyInstructionsSuccessSchema`), `packages/core/src/opsx-types.ts` (`ApplyInstructionsInputSchema`/`ApplyInstructionsProjectionSchema`), `packages/core/src/opsx-kernel.ts` (`fetchApplyInstructions`) | add typed required `trackingFiles` (admitted-2.5 schema; absent-versus-empty preserved), preserve explicit rebuild; keep `tasks` required (deprecated window); surface/evidence tests |
+| Apply UI evidence (optional)              | `packages/web/src/components/apply-progress-notice.tsx`, `packages/web/src/routes/change-view.tsx`, `packages/web/src/components/change-context-summary.tsx`                                                                                               | no required visual change this line; absent-versus-empty rules already implemented for tracking facts; if trackingFiles is rendered it must stay evidence-only                        |
+| Agent registry / generator baseline       | `packages/core/src/agent-delivery-registry.ts`, `packages/core/src/tool-init-state.ts`                                                                                                                                                                     | series `'2.5'` + provenance `'2.4'`; baseline `2.5.0`; cleanup fallback label `OpenSpec 2.5 Agent delivery`                                                                           |
+| Installer catalog generated table         | `scripts/capture-installer-catalog.mjs`, `packages/core/src/installer-catalog-tools.ts`                                                                                                                                                                    | regenerate from `skills@1.11.0`; goose/zencoder universal/shared-delivery facts                                                                                                       |
+| Pinned fixture matrix                     | `packages/core/src/__tests__/official-cli-v25-fixtures.ts`, `official-cli-v25-*.test.ts`, `official-cli-v24-boundary-fixtures.test.ts`                                                                                                                     | rotate matrix, add trackingFiles/skill-refs/preset/config proofs; retire the v23 boundary suite and v24 floor alias                                                                   |
+| Reference pin guard                       | `scripts/prepare-openspec-reference.mjs`, `packages/core/src/upstream-contract-regression.test.ts`                                                                                                                                                         | rotate EXPECTED_COMMIT to `7c853de7...`; add 2.5 source contract assertions (trackingFiles, task deprecation)                                                                         |
+| Cold-start integration / browser fixture  | `packages/server/src/root-context-cold-start.integration.test.ts`, `packages/web/scripts/w2-project-binding-playwright.ts`                                                                                                                                 | rotate commit/version expectations to 2.5.0                                                                                                                                           |
+| Mirror series constants                   | `scripts/diagnose-cli-runner.mjs`, `scripts/setup-example.ts`, `scripts/diagnose-cli-runner.test.mjs`                                                                                                                                                      | rotate to `'2.5'` / OpenSpecUI 25                                                                                                                                                     |
+| Living specifications                     | `openspec/specs/**`                                                                                                                                                                                                                                        | rotate current pin/baseline/admission statements + Agent inventory goose/zencoder facts                                                                                               |
 
 ## Release gate
 
