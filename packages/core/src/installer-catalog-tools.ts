@@ -1,12 +1,13 @@
 /**
- * Orthogonal intents (generated 2026-12-07 Asia/Shanghai):
- * 1. Carry the installer-catalog half of the OpenSpec 2.3 Agent inventory as plain data.
+ * Orthogonal intents (generated 2026-12-07 Asia/Shanghai; regenerated 2027-01-01):
+ * 1. Carry the installer-catalog half of the OpenSpec 2.5 Agent inventory as plain data.
  * 2. Stay generated: `scripts/capture-installer-catalog.mjs` writes this from the same `skills`
  *    package the pinned CLI depends on, so the list cannot drift from upstream by hand-editing.
  * 3. Name no command artifact: these tools are skills-only targets, which is exactly the 2.0
  *    delivery model (no command files exist for any tool any more).
  *
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
+ * Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
  */
 
 export interface InstallerCatalogTool {
@@ -112,9 +113,9 @@ export const INSTALLER_CATALOG_TOOLS: readonly InstallerCatalogTool[] = [
   {
     value: 'goose',
     name: 'Goose',
-    skillsDir: '.goose',
-    globalSkillsDir: '.config/goose',
-    detectionPaths: ['.goose/skills'],
+    skillsDir: '.agents',
+    globalSkillsDir: null,
+    detectionPaths: ['.agents/skills'],
   },
   {
     value: 'inference-sh',
@@ -280,9 +281,9 @@ export const INSTALLER_CATALOG_TOOLS: readonly InstallerCatalogTool[] = [
   {
     value: 'zencoder',
     name: 'Zencoder',
-    skillsDir: '.zencoder',
-    globalSkillsDir: '.zencoder',
-    detectionPaths: ['.zencoder/skills'],
+    skillsDir: '.agents',
+    globalSkillsDir: null,
+    detectionPaths: ['.agents/skills'],
   },
   {
     value: 'zenflow',
@@ -580,8 +581,8 @@ export const INSTALLER_AGENT_FACTS: Readonly<Record<string, InstallerAgentFacts>
   goose: {
     value: 'goose',
     installerId: 'goose',
-    universal: false,
-    deliversToSharedGlobal: false,
+    universal: true,
+    deliversToSharedGlobal: true,
     globalSkillsDir: '.config/goose/skills',
   },
   grok: {
@@ -909,9 +910,9 @@ export const INSTALLER_AGENT_FACTS: Readonly<Record<string, InstallerAgentFacts>
   zencoder: {
     value: 'zencoder',
     installerId: 'zencoder',
-    universal: false,
-    deliversToSharedGlobal: false,
-    globalSkillsDir: '.zencoder/skills',
+    universal: true,
+    deliversToSharedGlobal: true,
+    globalSkillsDir: '.agents/skills',
   },
   zenflow: {
     value: 'zenflow',

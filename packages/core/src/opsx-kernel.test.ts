@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-08-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove path-backed OPSX projections react to both Active Root YAML filename variants.
  * 2. Prove non-canonical Change ids are rejected before projection streams start.
  * 3. Prove demand-driven Status does not require Apply/artifact warmup and retains CLI evidence.
@@ -12,6 +12,9 @@
  * Original request (2026-07-23): "OPSX Status 不应等待完整 Kernel warmup，且必须保留 CLI evidence。"
  * Full-gate correction (2026-07-31): prove warmup independence by immediate rejection if touched, not a loaded-suite timing race.
  * Original request (2026-08-28): "直接将 0.10.0 和 0.11.0 一起适配，然后发布 v11。"
+ * 2027-01-01 (update-openspec-cli-25): kernel fake CLI `instructions apply --json` payload carries
+ *   the OpenSpec 2.5 required `trackingFiles: []` so the admitted schema decodes it; no projection
+ *   behavior change.
  */
 import { mkdir, realpath, writeFile } from 'fs/promises'
 import { join } from 'path'
@@ -183,6 +186,8 @@ if (args[0] === 'instructions' && args[1] === 'apply' && args.includes('--json')
     contextFiles: {},
     progress: { total: 0, complete: 0, remaining: 0 },
     tasks: [],
+    // OpenSpec 2.5 admitted-schema fixture: the required trackingFiles member is always an array.
+    trackingFiles: [],
     state: 'all_done',
     instruction: args.includes('--store')
       ? 'Apply via Store ' + args[args.indexOf('--store') + 1] + '.'

@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Verify Apply instruction context-file normalization.
  * 2. Require command-specific CLI evidence on demand-driven instruction leaves.
  * 3. Preserve typed OpenSpec 1.6 Reference indexes on both instruction surfaces.
@@ -21,6 +21,9 @@
  * 9. Preserve the OpenSpec 1.14 Status top-level `warnings` advisory array through the
  *    retained `ChangeStatusSchema`: verbatim CLI evidence, absent when the CLI omitted
  *    it, never a gate on planning facts.
+ * 10. Preserve the OpenSpec 2.5 Apply `trackingFiles: string[]` member through the transform:
+ *    required on the admitted-2.5 schema (a payload without it fails), empty array preserved,
+ *    never synthesized, and `tasks` stays required under its deprecation window.
  *
  * Original request (2026-07-15): "Preserve CLI-provided paths, action context, References, and diagnostics end to end."
  * Original request (2026-07-23): "OPSX Status 不应等待完整 Kernel warmup，且必须保留 CLI evidence。"
@@ -29,6 +32,8 @@
  * Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关 issue" — typed contracts Slice 2 (target-openspec-cli-114-line);
  *   Slice 5 fixture-matrix lane hygiene: the source-location guard annotation becomes
  *   optional members (matching the optional schema members) so the typecheck lane compiles.
+ * 2027-01-01 (update-openspec-cli-25): project OpenSpec 2.5 apply trackingFiles evidence; the
+ *   base fixture gains `trackingFiles: []` and the new block pins decode/preservation/rejection.
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -64,6 +69,7 @@ const baseApplyInstructions = {
       done: false,
     },
   ],
+  trackingFiles: [],
   state: 'ready',
   instruction: 'Read context files and apply the change.',
   references: referenceIndex,

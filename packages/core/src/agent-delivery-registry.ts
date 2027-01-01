@@ -1,14 +1,14 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Preserve the complete pinned OpenSpec 2.4 Agent delivery registry in one typed physical owner.
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Preserve the complete pinned OpenSpec 2.5 Agent delivery registry in one typed physical owner.
  * 2. Co-locate capability, command artifact, invocation, alias, setup, cleanup, and migration metadata.
  * 3. Model current/legacy project roots, user-global skill roots, detection paths, and IDE restart facts.
  * 4. Keep the per-series override mechanism available for future widened windows while the
- *    admitted window is the single '2.4' line (every earlier physical fact carries forward).
+ *    admitted window is the single '2.5' line (every earlier physical fact carries forward).
  * 5. Declare the shared `.agents` skills-root owner candidate set and its arbitration order as
  *    metadata only; physical arbitration stays owned by the official CLI and the Server projection.
- * 6. Select the official inventory for the admitted CLI line ('2.4') only; retired minors
- *    ('1.10' through '2.3') stay typed as provenance history and select no inventory.
+ * 6. Select the official inventory for the admitted CLI line ('2.5') only; retired minors
+ *    ('1.10' through '2.4') stay typed as provenance history and select no inventory.
  * 7. Carry Kilo Code's 1.13.2 command-path rotation as a physical fact: `.kilo/command/` is the
  *    live delivery target, the former `.kilocode/workflows/opsx-{workflow}.md` path is legacy
  *    evidence, and cleanup covers exactly the old folder's two generations — never `.kilo/command/`.
@@ -35,6 +35,10 @@
  * no new tools upstream in 1.15.0, a pure series rotation with every physical fact
  * (ten 1.14 entries, Kilo command-path rotation, all provenance) carried forward.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate the registry series to '2.5' with '2.4' joining the
+ *   provenance union. Upstream adds no tools across the line; the only physical shift is the
+ *   `skills@1.11.0` installer catalog, where goose and zencoder become universal shared-delivery
+ *   facts carried in the regenerated installer table.
  */
 import { INSTALLER_CATALOG_TOOLS } from './installer-catalog-tools.js'
 import { parseOpenSpecCliVersion } from './openspec-compat.js'
@@ -126,14 +130,14 @@ export interface AIToolOption {
 }
 
 /** Official OpenSpec CLI lines with distinct Agent inventories admitted by this release line. */
-export type AgentCliSeries = '2.4'
+export type AgentCliSeries = '2.5'
 
 /**
  * Historical provenance lines for registry facts that predate or retire out of the
  * admitted window (`minCliSeries`, `requiresIdeRestartSince`, and on-disk
  * `generatedBy` stamps typed at their consumers). Selection math treats them as
- * ordered history: a provenance line below the admitted line never gates a 2.4
- * inventory, and retired admitted lines ('1.10' through '2.3') select no
+ * ordered history: a provenance line below the admitted line never gates a 2.5
+ * inventory, and retired admitted lines ('1.10' through '2.4') select no
  * inventory at all.
  */
 export type AgentProvenanceCliSeries =
@@ -147,12 +151,13 @@ export type AgentProvenanceCliSeries =
   | '1.16'
   | '1.17'
   | '2.3'
+  | '2.4'
   | AgentCliSeries
 
 /**
  * Per-series divergence applied when one admitted CLI line pins a different physical
  * reality than the newest line. The base registry always mirrors the newest admitted
- * line (2.4); an override replaces the listed fields for an older admitted line
+ * line (2.5); an override replaces the listed fields for an older admitted line
  * when a future release widens the window again. A field explicitly set to
  * `undefined` clears the newest-line value.
  */
@@ -189,6 +194,8 @@ function agentCliSeriesOrder(series: AgentProvenanceCliSeries): number {
       return 23
     case '2.4':
       return 24
+    case '2.5':
+      return 25
   }
 }
 
@@ -226,14 +233,15 @@ export const SHARED_AGENTS_SKILLS_OWNER_CANDIDATES: readonly [
 /**
  * Select the official Agent delivery inventory for one CLI version string.
  *
- * Only a stable, admitted version — stable 2.4.x on this single-series line —
- * selects an inventory. Unsupported forms (prereleases, >=2.5, below-range lines
- * including the retired 2.0-2.3 lines and the whole 1.x history) and
+ * Only a stable, admitted version — stable 2.5.x on this single-series line —
+ * selects an inventory. Unsupported forms (prereleases, >=2.6, below-range lines
+ * including the retired 2.0-2.4 lines and the whole 1.x history) and
  * unparseable output select none: a page-level version bypass must not manufacture
  * an admitted inventory for a CLI the release line refuses to admit. The returned
- * snapshot carries the 2.4 physical reality — upstream added no tools across the 2.4
- * line, a pure series rotation: the 2.3 inventory (87 admitted entries, global skills, no command
- * files) and every earlier root fact carry forward.
+ * snapshot carries the 2.5 physical reality — upstream added no tools across the 2.5
+ * line, a pure series rotation: the 2.4 inventory (87 admitted entries, global skills, no command
+ * files, goose/zencoder universal shared delivery from the 1.11 installer catalog) and every
+ * earlier root fact carry forward.
  */
 /**
  * Whether an admitted CLI series writes per-tool command files at all.
@@ -241,7 +249,7 @@ export const SHARED_AGENTS_SKILLS_OWNER_CANDIDATES: readonly [
  * OpenSpec 2.0 stopped generating them, but the CLI still ships `command-generation/` and
  * `getCommandContents`, so an import-based probe keeps succeeding and would report a project's
  * leftover pre-2.0 files as current delivery. This is therefore a series fact, not a capability
- * probe: neither the retired 2.3 line nor the admitted 2.4 line generates command files for any tool.
+ * probe: neither the retired 2.3 line nor the admitted 2.5 line generates command files for any tool.
  */
 export function openSpecCliSeriesGeneratesCommands(series: AgentCliSeries | null): boolean {
   if (series === null) return false
@@ -279,8 +287,8 @@ export function selectAgentDeliveryRegistry(cliVersion: string | null): ToolConf
  *
  * Delegates to the single compat version parser so the same stdout that classifies a session
  * also selects its inventory — two parsers must never disagree at this boundary. Returns
- * '2.4' only for stable 2.4.x, and null for every non-admitted form: prereleases,
- * >=2.5, and every below-range line (the whole 1.x history through the retired 2.3
+ * '2.5' only for stable 2.5.x, and null for every non-admitted form: prereleases,
+ * >=2.6, and every below-range line (the whole 1.x history through the retired 2.4
  * window), or unparseable output. Retired minors
  * stay typed as `AgentProvenanceCliSeries` history for registry facts and on-disk
  * stamps; they never select an inventory here.
@@ -288,7 +296,7 @@ export function selectAgentDeliveryRegistry(cliVersion: string | null): ToolConf
 export function parseOpenSpecCliSeries(cliVersion: string | null): AgentCliSeries | null {
   const version = parseOpenSpecCliVersion(cliVersion ?? undefined)
   if (!version || version.prerelease !== null) return null
-  if (version.major === 2 && version.minor === 4) return '2.4'
+  if (version.major === 2 && version.minor === 5) return '2.5'
   return null
 }
 
@@ -360,11 +368,12 @@ const projectCleanup = (...patterns: string[]): AgentProjectCleanup => ({
 })
 
 /**
- * Complete OpenSpec 2.4 Agent delivery registry in official order (the newest admitted
- * line). 2.4 adds no new Agent tools — a pure series rotation; the ten 1.14 entries
+ * Complete OpenSpec 2.5 Agent delivery registry in official order (the newest admitted
+ * line). 2.5 adds no new Agent tools — a pure series rotation; the ten 1.14 entries
  * (amp, atomcode, codestudio, dsh, easycode, gigacode, grok, gsd, veai, warp), the 87-tool
- * 2.3 inventory, and every earlier physical fact (including Kilo's `.kilo/command/`
- * rotation) carry forward.
+ * 2.4 inventory, and every earlier physical fact (including Kilo's `.kilo/command/`
+ * rotation) carry forward, with goose and zencoder becoming universal shared-delivery
+ * facts in the regenerated installer catalog.
  */
 export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
   {
@@ -1022,7 +1031,7 @@ export const AGENT_DELIVERY_REGISTRY: ToolConfig[] = [
     capability: 'skills-invocable',
     command: null,
   },
-  // The installer-catalog half of the admitted inventory. OpenSpec 2.4 derives these from the
+  // The installer-catalog half of the admitted inventory. OpenSpec 2.5 derives these from the
   // `skills` package, so they are generated (see scripts/capture-installer-catalog.mjs) rather than
   // hand-transcribed. They are skills-only targets: none carries a command artifact, because 2.0
   // stopped writing command files for every tool.

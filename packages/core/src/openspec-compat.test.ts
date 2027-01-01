@@ -1,12 +1,12 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove parsing of real OpenSpec CLI version output.
- * 2. Prove OpenSpecUI 24 admits only the single 2.4 series and recommends that line.
+ * 2. Prove OpenSpecUI 25 admits only the single 2.5 series and recommends that line.
  * 3. Prove older lines (including the retired 1.17 v17 window, the 1.16 v16 window, the
  *    1.15 v15 window, the 1.14 v14 window, the 1.13 v13 window, the 1.12 v12 window, and the
- *    1.10/1.11 v11 window), the retired 2.3 v23 window, the future 2.5 series, prereleases, and
+ *    1.10/1.11 v11 window), the retired 2.3/2.4 windows, the future 2.6 series, prereleases, and
  *    unknown CLI versions remain blocked by default.
- * 4. Prove per-command capabilities follow the admitted series law: the 2.4 target
+ * 4. Prove per-command capabilities follow the admitted series law: the 2.5 target
  *    series grants every capability including the findings report, and a bypassed
  *    unsupported version manufactures no command surface.
  *
@@ -28,6 +28,8 @@
  *   window (>=1.17.0 <1.18.0; 1.16 retires; stable 1.18.0 stays blocked).
  * 2026-11-11 (update-openspec-cli-17): the target line is 1.17; identity literals rotate,
  *   no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate the compat classification law to the OpenSpecUI 25
+ *   window (>=2.5.0 <2.6.0; 2.4 retires; stable 2.6.0 stays blocked).
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -65,20 +67,20 @@ describe('openspec CLI compatibility law', () => {
     })
   })
 
-  it('anchors the OpenSpecUI 24 single-series range constants verbatim', () => {
-    expect(OPENSPECUI_TARGET_MAJOR).toBe(24)
-    expect(OPENSPEC_CLI_TARGET_SERIES).toBe('2.4')
-    expect([...OPENSPEC_CLI_SUPPORTED_SERIES]).toEqual(['2.4'])
-    expect(OPENSPEC_CLI_ACCEPTED_RANGE).toBe('>=2.4.0 <2.5.0')
-    expect(OPENSPEC_CLI_RECOMMENDED_RANGE).toBe('>=2.4.0 <2.5.0')
-    // The next-series boundary keeps >=2.5.0 blocked; only a separate verified
+  it('anchors the OpenSpecUI 25 single-series range constants verbatim', () => {
+    expect(OPENSPECUI_TARGET_MAJOR).toBe(25)
+    expect(OPENSPEC_CLI_TARGET_SERIES).toBe('2.5')
+    expect([...OPENSPEC_CLI_SUPPORTED_SERIES]).toEqual(['2.5'])
+    expect(OPENSPEC_CLI_ACCEPTED_RANGE).toBe('>=2.5.0 <2.6.0')
+    expect(OPENSPEC_CLI_RECOMMENDED_RANGE).toBe('>=2.5.0 <2.6.0')
+    // The next-series boundary keeps >=2.6.0 blocked; only a separate verified
     // decision may widen this single-series window.
-    expect(OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION).toBe('2.5.0')
-    expect(OPENSPEC_CLI_REFERENCE_TAG_PATTERN).toBe('v2.4.*')
+    expect(OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION).toBe('2.6.0')
+    expect(OPENSPEC_CLI_REFERENCE_TAG_PATTERN).toBe('v2.5.*')
   })
 
-  it('classifies the 2.4 line as the current recommended OpenSpecUI 24 target line', () => {
-    for (const version of ['2.4.0', '2.4.1', 'openspec 2.4.2']) {
+  it('classifies the 2.5 line as the current recommended OpenSpecUI 25 target line', () => {
+    for (const version of ['2.5.0', '2.5.1', 'openspec 2.5.0']) {
       expect(classifyOpenSpecCliVersion(version)).toMatchObject({
         status: 'current',
         supported: true,
@@ -88,8 +90,11 @@ describe('openspec CLI compatibility law', () => {
     }
   })
 
-  it('blocks the retired 1.13/1.14/1.15/1.16/1.17 and 2.3 windows with actionable v24 range copy', () => {
+  it('blocks the retired 1.13/1.14/1.15/1.16/1.17 and 2.3/2.4 windows with actionable v25 range copy', () => {
     for (const version of [
+      '2.4.0',
+      '2.4.1',
+      '2.4.2',
       '2.3.0',
       '2.3.1',
       '1.13.0',
@@ -110,15 +115,15 @@ describe('openspec CLI compatibility law', () => {
         recommended: false,
         blocksCoreInteractions: true,
       })
-      expect(compatibility.message).toContain('>=2.4.0 <2.5.0')
+      expect(compatibility.message).toContain('>=2.5.0 <2.6.0')
       expect(compatibility.message).toContain(OPENSPEC_CLI_RECOMMENDED_RANGE)
     }
   })
 
-  it('blocks versions below the OpenSpecUI 24 accepted range', () => {
+  it('blocks versions below the OpenSpecUI 25 accepted range', () => {
     // 1.9.x was the v9 release line's target; 1.10/1.11 were the v11 window; 1.12 the
     // v12 window; 1.13 the v13 window; 1.14 the v14 window; 1.15 the v15 window; 1.16
-    // the v16 window; v17 blocks every older line by default.
+    // the v16 window; v17 + later series lines block every older line by default.
     // The currently retained 1.16 line is a below-admitted boundary fact.
     expect(classifyOpenSpecCliVersion('1.16.1')).toMatchObject({
       status: 'unsupported',
@@ -195,9 +200,9 @@ describe('openspec CLI compatibility law', () => {
       supported: false,
       blocksCoreInteractions: true,
     })
-    // The stable next-series boundary: 2.5.0 is outside the accepted range and not
+    // The stable next-series boundary: 2.6.0 is outside the accepted range and not
     // pre-claimed — blocked as a stable release, not only as an alpha.
-    expect(classifyOpenSpecCliVersion('2.5.0')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.6.0')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
@@ -211,19 +216,19 @@ describe('openspec CLI compatibility law', () => {
   })
 
   it('blocks every prerelease, including prereleases inside the accepted range', () => {
-    expect(classifyOpenSpecCliVersion('2.4.0-rc.1')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.5.0-rc.1')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
       blocksCoreInteractions: true,
     })
-    expect(classifyOpenSpecCliVersion('2.4.1-beta.2')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.5.1-beta.2')).toMatchObject({
       status: 'unsupported',
       supported: false,
       recommended: false,
       blocksCoreInteractions: true,
     })
-    expect(classifyOpenSpecCliVersion('2.5.0-alpha')).toMatchObject({
+    expect(classifyOpenSpecCliVersion('2.6.0-alpha')).toMatchObject({
       status: 'unsupported',
       supported: false,
       blocksCoreInteractions: true,
@@ -257,8 +262,8 @@ describe('openspec CLI compatibility law', () => {
 })
 
 describe('deriveOpenSpecCliCapabilities admission boundary', () => {
-  it('grants every capability, including the findings report and update dry run, to the admitted 2.4 series', () => {
-    expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.4.0'))).toEqual({
+  it('grants every capability, including the findings report and update dry run, to the admitted 2.5 series', () => {
+    expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.5.0'))).toEqual({
       schemasRootSelector: true,
       archivedValidation: true,
       initLanguage: true,
@@ -268,7 +273,7 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
       updateDryRun: true,
       lifecycleActions: true,
     })
-    expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.4.5'))).toEqual({
+    expect(deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.5.5'))).toEqual({
       schemasRootSelector: true,
       archivedValidation: true,
       initLanguage: true,
@@ -282,9 +287,10 @@ describe('deriveOpenSpecCliCapabilities admission boundary', () => {
 
   it('grants no capabilities to bypassed unsupported or unparseable versions', () => {
     for (const raw of [
-      '2.5.0-alpha',
-      '2.4.0-rc.1',
-      '2.5.0',
+      '2.6.0-alpha',
+      '2.5.0-rc.1',
+      '2.6.0',
+      '2.4.2',
       '2.3.0',
       '1.16.1',
       '1.16.0',

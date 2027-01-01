@@ -1,14 +1,14 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Project the unified OpenSpec 2.4 Agent registry into exact skill and command artifact state.
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Project the unified OpenSpec 2.5 Agent registry into exact skill and command artifact state.
  * 2. Report partial, stale-version, cleanup-needed, migration-required, and unavailable states from physical evidence.
  * 3. Observe user-global skill roots (e.g. MiniMax Code) without ever cleaning or migrating them here.
  * 4. Preserve bounded reactive directory observation and fresh one-shot reads: settle every input
  *    root this projection depends on before reading, and never delete or release the registrations
  *    (a retained projection of the same project keeps its refreshers).
  * 5. Expose Codex managed-global-prompt observation without treating those prompts as current commands.
- * 6. Judge generated-by staleness series-aware: only the admitted line (stable 2.4.x) is
- *    current; below-admitted generators (the whole 1.x history, 2.0-2.3, and any other
+ * 6. Judge generated-by staleness series-aware: only the admitted line (stable 2.5.x) is
+ *    current; below-admitted generators (the whole 1.x history, 2.0-2.4, and any other
  *    unadmitted line) and unparseable stamps are stale.
  *
  * Original request (2026-08-01): adapt the complete OpenSpec 1.7 Agent delivery protocol for OpenSpecUI 7.
@@ -32,6 +32,8 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
  *   2.4.2; the generator staleness baseline rotates, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): generator staleness baseline rotates to 2.5.0 and the
+ *   cleanup fallback label follows the 2.5 line; no projection change.
  */
 
 import { homedir } from 'node:os'
@@ -73,7 +75,7 @@ export type ToolInitReadiness = 'unavailable' | 'uninitialized' | 'partial' | 'i
 export type ToolInitIssue = 'stale-version' | 'cleanup-needed' | 'migration-required'
 
 /** Pinned source version used when a runtime CLI version is not supplied by the Server owner. */
-export const PINNED_AGENT_GENERATOR_VERSION = '2.4.2'
+export const PINNED_AGENT_GENERATOR_VERSION = '2.5.0'
 
 /**
  * Physical delivery scope of one tool's skills inventory.
@@ -103,7 +105,7 @@ export const SHARED_GLOBAL_SKILLS_ROOT = '.agents'
 export const PROJECT_SKILLS_TARGET_MARKER = '.openspec-target'
 
 /**
- * Resolve the skills scope for one registry entry under the **2.4 model**.
+ * Resolve the skills scope for one registry entry under the **2.5 model**.
  *
  * `INSTALLER_AGENT_FACTS` is generated from the installer the pinned CLI depends on, because the
  * global root is a per-tool installer fact rather than a naming convention. A project-level
@@ -267,7 +269,7 @@ export interface ToolInitProjectionOptions {
   /**
    * Whether this project keeps its own skills (`--scope project`, or `skillsScope: project` on a
    * project that already held skills). Omitted means "detect it from `openspec/config.yaml`";
-   * defaults to the 2.4 default, the one shared global copy.
+   * defaults to the 2.5 default, the one shared global copy.
    */
   projectKeepsOwnSkills?: boolean
   /**
@@ -589,8 +591,8 @@ async function areExpectedCommandContentsCurrent(
 /**
  * Series-aware generator currency.
  *
- * Artifacts whose `generatedBy` stamp names the admitted line (stable 2.4.x) are
- * current; every below-admitted generator (the whole 1.x history through the retired 2.3
+ * Artifacts whose `generatedBy` stamp names the admitted line (stable 2.5.x) are
+ * current; every below-admitted generator (the whole 1.x history through the retired 2.4
  * window) plus unparseable or future stamps is stale. The pinned constant never
  * feeds this comparison — it is fallback display only and never fabricates a
  * live version.
@@ -704,7 +706,7 @@ async function collectCleanup(
           : 'project-artifacts',
     paths,
     workflows,
-    replacementLabel: globalCleanup?.replacementLabel ?? 'OpenSpec 2.4 Agent delivery',
+    replacementLabel: globalCleanup?.replacementLabel ?? 'OpenSpec 2.5 Agent delivery',
   }
 }
 
