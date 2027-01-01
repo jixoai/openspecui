@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Combine the complete OpenSpec 2.4 Agent registry with authoritative Environment delivery policy.
  * 2. Expose fresh one-shot physical projections through Core `getToolInitStates`.
  * 3. Retain reactive physical projections through Core `createToolInitStateProjection`.
@@ -184,7 +184,7 @@ interface AgentGeneratorEvidence {
    *
    * OpenSpec 2.0 stopped generating command files: the CLI still ships `command-generation/`
    * and `getCommandContents`, so asking for them keeps succeeding and would let a project's
-   * stale pre-2.0 files read as "current delivery". The admitted 2.4 series therefore never
+   * stale pre-2.0 files read as "current delivery". The admitted 2.5 series therefore never
    * loads this evidence — command artifacts are legacy state to explain, nothing to compare.
    */
   commandContents: AgentCommandContentResult | null
@@ -198,13 +198,13 @@ async function resolveGeneratorEvidence(
   const availability = await cliExecutor.checkAvailability()
   // Version identity for inventory selection comes only from a live, available CLI. An
   // unavailable or versionless runner selects no inventory at all — fabricating a pinned
-  // admitted version here would hand a non-admitted session the full 2.4 registry. The
+  // admitted version here would hand a non-admitted session the full 2.5 registry. The
   // pinned generator constant stays in use only where Core compares on-disk generated-by
   // evidence.
   const version = availability.available && availability.version ? availability.version : null
   // A retired `delivery` value is no longer a lever, and the commission to load command contents
   // is the CLI series' physical behavior, not a project's leftover policy. Only a line that still
-  // emits command files commissions a catalog; the admitted 2.4 never does, so the loader (which
+  // emits command files commissions a catalog; the admitted 2.5 never does, so the loader (which
   // still imports upstream's private generators) is retained but not reached.
   const generatesCommands =
     version !== null && openSpecCliSeriesGeneratesCommands(parseOpenSpecCliSeries(version))

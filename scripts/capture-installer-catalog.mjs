@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (created 2026-12-07 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Generate the installer-catalog half of the Agent registry from the `skills` package the
  *    pinned CLI itself depends on, rather than hand-transcribing 38 tool entries.
  * 2. Emit a plain data module so the registry stays the only typed owner of the shapes.
@@ -9,6 +9,8 @@
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"
  * 2026-12-23 (update-openspec-cli-242): rotate the pinned skills dependency path from
  *   1.9.0 to the CLI's 1.10.1 (measured catalogs byte-equal; no generated data change).
+ * 2027-01-01 (update-openspec-cli-25): rotate the pinned skills dependency path to the CLI's
+ *   1.11.0: goose and zencoder become universal/shared-delivery facts; inventory stays 87.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -17,7 +19,7 @@ import { pathToFileURL } from 'node:url'
 const REPO = path.resolve(import.meta.dirname, '..')
 const SKILLS_DIST = path.join(
   REPO,
-  'node_modules/.pnpm/skills@1.10.1/node_modules/skills/dist/index.mjs'
+  'node_modules/.pnpm/skills@1.11.0/node_modules/skills/dist/index.mjs'
 )
 const REGISTRY = path.join(REPO, 'packages/core/src/agent-delivery-registry.ts')
 const OUT = path.join(REPO, 'packages/core/src/installer-catalog-tools.ts')
@@ -132,14 +134,15 @@ if (entries.length === 0) {
 
 const lines = [
   '/**',
-  ' * Orthogonal intents (generated 2026-12-07 Asia/Shanghai):',
-  ' * 1. Carry the installer-catalog half of the OpenSpec 2.3 Agent inventory as plain data.',
+  ' * Orthogonal intents (generated 2026-12-07 Asia/Shanghai; regenerated 2027-01-01):',
+  ' * 1. Carry the installer-catalog half of the OpenSpec 2.5 Agent inventory as plain data.',
   ' * 2. Stay generated: `scripts/capture-installer-catalog.mjs` writes this from the same `skills`',
   ' *    package the pinned CLI depends on, so the list cannot drift from upstream by hand-editing.',
   ' * 3. Name no command artifact: these tools are skills-only targets, which is exactly the 2.0',
   ' *    delivery model (no command files exist for any tool any more).',
   ' *',
   ' * Original request (2026-12-05): "我看到的上游已经到 v2.3.0"',
+  ' * Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"',
   ' */',
   '',
   'export interface InstallerCatalogTool {',

@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Present the typed 1.12+ findings document (admitted 2.4 line): INFO as a distinct
+ * 1. Present the typed 1.12+ findings document (admitted 2.5 line): INFO as a distinct
  *    informational class, `returnedItems` beside preserved full-run totals, CLI provenance,
  *    filtered labeling.
  * 2. Attribute findings to their owning change: the current change's entries are the
@@ -28,6 +28,7 @@
  *   the v24 window (>=2.4.0 <2.5.0); the retired 1.13.0 samples that prove no command is offered
  *   keep their own series literals.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import { isStaticMode } from '@/lib/static-mode'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -58,7 +59,7 @@ const rootActionStateMock = vi.hoisted(() => ({
     message: '',
     evidence: [],
     context: {
-      cli: { available: true, version: '2.4.2' },
+      cli: { available: true, version: '2.5.0' },
     },
     observedAt: 1,
   },
@@ -134,7 +135,7 @@ describe('ValidationFindingsEvidence', () => {
       message: '',
       evidence: [],
       context: {
-        cli: { available: true, version: '2.4.2' },
+        cli: { available: true, version: '2.5.0' },
       },
       observedAt: 1,
     }

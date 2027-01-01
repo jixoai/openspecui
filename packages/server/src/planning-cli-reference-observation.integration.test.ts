@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-08-07 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove pinned OpenSpec 1.6 Store-list truth installs Reference Store observation.
  * 2. Prove a physical referenced Spec edit invalidates the production Planning Catalog Work.
  * 3. Prove replacement Catalog and Instructions truth comes from real selector-exact OpenSpec CLI results.
@@ -11,6 +11,8 @@
  * Original request (2026-08-04): "Make pnpm openspecui start and equivalent package scripts work on Windows."
  * Original request (2026-07-26): "真正基于文件、甚至是文件内容结构的变更去拉取更新。"
  * Owner architecture clarification (2026-07-26): "最终计算结果本质是来自于 OpenSpec CLI 所提供的内容。"
+ * 2027-01-01 (update-openspec-cli-25): the historical 1.6 wrapper completes the 2.5-shaped apply
+ *   envelope with `trackingFiles: []` so the production required-member decoder still runs.
  */
 import {
   CliExecutor,
@@ -28,7 +30,6 @@ import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { describe, expect, it, vi } from 'vitest'
 import {
   createPlanningCliProjectionWorkOwner,
@@ -186,7 +187,33 @@ describe('Planning CLI Reference Store observation', () => {
       }
       await writeFile(
         cliWrapper,
-        `Object.assign(process.env, ${JSON.stringify(cliEnvironment)})\nawait import(${JSON.stringify(pathToFileURL(CLI_BIN).href)})\n`,
+        [
+          `Object.assign(process.env, ${JSON.stringify(cliEnvironment)})`,
+          // Historical 1.6 executable: OpenSpec 2.5 requires the `trackingFiles` member on
+          // `instructions apply --json`, which 1.6 never emitted. This suite proves Reference
+          // Store observation, not 2.5 tracking arithmetic, so the wrapper runs the real 1.6
+          // executable, completes the 2.5-shaped envelope with `trackingFiles: []`, and
+          // forwards exit code/stdout/stderr unchanged otherwise.
+          `import { spawnSync } from 'node:child_process'`,
+          `const args = process.argv.slice(2)`,
+          `const result = spawnSync(process.execPath, [${JSON.stringify(CLI_BIN)}, ...args], { encoding: 'utf8', windowsHide: true })`,
+          `let stdout = result.stdout ?? ''`,
+          `if (args[0] === 'instructions' && args[1] === 'apply' && args.includes('--json') && result.status === 0) {`,
+          `  try {`,
+          `    const payload = JSON.parse(stdout)`,
+          `    if (payload && typeof payload === 'object' && !('trackingFiles' in payload)) {`,
+          `      payload.trackingFiles = []`,
+          `      stdout = JSON.stringify(payload)`,
+          `    }`,
+          `  } catch {`,
+          `    // Non-JSON stdout flows through untouched so the production decoder reports it.`,
+          `  }`,
+          `}`,
+          `process.stdout.write(stdout)`,
+          `if (result.stderr) process.stderr.write(result.stderr)`,
+          `process.exit(result.status ?? 1)`,
+          ``,
+        ].join('\n'),
         'utf8'
       )
       const configManager = new ConfigManager(launch)

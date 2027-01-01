@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Pin the official OpenSpec v1.4 through v2.4 source contracts used by OpenSpecUI.
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Pin the official OpenSpec v1.4 through v2.5 source contracts used by OpenSpecUI.
  * 2. Prevent a version-gate-only adaptation from masking missing workflow or root behavior.
  * 3. Keep validation, archive, task, batch status, requirement-diff, and init-language
  *    fixtures traceable to first-party source.
@@ -46,6 +46,9 @@
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
  *   2.4.2 moves the reference pin assertion from v2.4.1 (28818247) to v2.4.2 (4f28a56a)
  *   inside the unchanged `>=2.4.0 <2.5.0` window; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): the v25 admission line moves the reference pin assertion
+ *   from v2.4.2 (4f28a56a) to v2.5.0 (7c853de7) and pins the 2.5 source contract: required
+ *   `trackingFiles` on apply instructions and the `tasks` deprecation note.
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -119,13 +122,13 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(rootInspection).toContain('inspectOptionalPlanningDirectory')
   })
 
-  it('pins the reference checkout to the official v2.4.2 commit', () => {
+  it('pins the reference checkout to the official v2.5.0 commit', () => {
     const commit = execFileSync('git', ['-C', upstreamRoot, 'rev-parse', 'HEAD'], {
       encoding: 'utf8',
       windowsHide: true,
     }).trim()
 
-    expect(commit).toBe('4f28a56a994ddbcdd647c1639036ab8c8b6d62a6')
+    expect(commit).toBe('7c853de78c51fc31a2728296f38eae754b9798d5')
   })
 
   it('locks the 2.4 update dry-run UpdatePlan contract sources', () => {
@@ -157,6 +160,20 @@ describe('first-party OpenSpec 1.4-1.7 contracts', () => {
     expect(cliIndex).toContain('--json is only available with --dry-run.')
     expect(cliIndex).toContain("fallbackCode: 'update_error'")
     expect(cliIndex).toContain('payload: { changes: [], notes: [], failures: [], asks: false }')
+  })
+
+  it('locks the 2.5 apply trackingFiles request and tasks deprecation sources', () => {
+    const instructions = readPinned('src/commands/workflow/instructions.ts')
+    const contract = readPinned('docs/agent-contract.md')
+    const changeMetadata = readPinned('src/utils/change-metadata.ts')
+
+    // Required 2.5 member listing every existing tracked task file; the parsed tasks list is
+    // deprecated (still returned until the next major).
+    expect(instructions).toContain('trackingFiles')
+    expect(contract).toContain('trackingFiles')
+    expect(contract).toContain('deprecated')
+    // 2.5 distinguishes unreadable preset metadata from a plain change error.
+    expect(changeMetadata).toContain("'preset_unreadable'")
   })
 
   it('locks the retained planning-completion, schemas sum type, and archived validation sources', () => {

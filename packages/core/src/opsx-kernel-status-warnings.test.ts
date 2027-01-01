@@ -26,6 +26,8 @@
  * 2026-12-23 (update-openspec-cli-242): the fake session version rotates to the admitted
  *   2.4.2 line and invocation logging proves the batch `status --all` transport is the one
  *   executed; no projection change.
+ * 2027-01-01 (update-openspec-cli-25): the fake session version rotates to the admitted
+ *   2.5.0 line; batch transport and warning shape assertions unchanged.
  */
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -57,9 +59,9 @@ const WARNED_CHANGE = 'warned-change'
 const CLEAN_CHANGE = 'clean-change'
 
 /**
- * Fake 2.4 CLI fixture for the Status warnings projection.
+ * Fake 2.5 CLI fixture for the Status warnings projection.
  *
- * `--version` reports the admitted 2.4.2 line so the session derives the batch
+ * `--version` reports the admitted 2.5.0 line so the session derives the batch
  * capability. `status --change warned-change` and its batch healthy entry both carry
  * the executed top-level `warnings` array; `clean-change` never does, proving the
  * absent-member law on the same envelope.
@@ -126,7 +128,7 @@ function statusFields(changeName, batch) {
 }
 
 if (args.includes('--version')) {
-  console.log('2.4.2')
+  console.log('2.5.0')
   process.exit(0)
 }
 
@@ -166,7 +168,7 @@ process.exit(1)
   )
 }
 
-describe('OpsxKernel Status warnings projection (OpenSpec 2.4 admitted session)', () => {
+describe('OpsxKernel Status warnings projection (OpenSpec 2.5 admitted session)', () => {
   async function prepareKernel(): Promise<{
     kernel: OpsxKernel
     executor: CliExecutor

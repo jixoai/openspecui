@@ -7,7 +7,7 @@
 
  * 5. Forward the selected Root selector only where the admitted CLI declares it.
  * 6. Own the `validate --report findings` argv exclusively inside the capability-gated
- *    `validateFindings` method (declared since OpenSpec 1.12 and carried by the admitted 2.4
+ *    `validateFindings` method (declared since OpenSpec 1.12 and carried by the admitted 2.5
  *    line; the retired 1.11 line rejects `--report` entirely), decode findings through their
  *    own result schema, and answer a non-admitted session with a typed refusal before any argv
  *    is composed; the CLI owns every remaining request-combination rejection.
@@ -21,6 +21,7 @@
  * Original request (2026-09-03): "Openspec 1.12.0 刚刚放出来，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进"
  * Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关 issue" — version command contract (target-openspec-cli-114-line Slice 2).
  * 2026-12-23 (update-openspec-cli-242): current-line comments cite the admitted 2.4 line; no behavior change.
+ * 2027-01-01 (update-openspec-cli-25): current-line comments cite the admitted 2.5 line; no behavior change.
  */
 import type { z } from 'zod'
 import type { CliResult } from '../cli-executor.js'
@@ -450,7 +451,7 @@ export class OpenSpecCliContractExecutor {
    * Read the filtered OpenSpec 1.12 findings evidence for one bulk scope (one spawn).
    *
    * Gated by the `findingsReport` capability because only a line from 1.12 onward declares
-   * the `--report` flag at all (the admitted 2.4 line carries it): a non-admitted CLI receives
+   * the `--report` flag at all (the admitted 2.5 line carries it): a non-admitted CLI receives
    * the typed refusal before any argv exists, never a flag it would reject. The findings document decodes through
    * its own result schema (findings document or `invalid_validation_report_request`
    * envelope), never the full-report union: a findings document is a filtered evidence
@@ -473,7 +474,7 @@ export class OpenSpecCliContractExecutor {
 
   /**
    * Plan what `openspec update` would change without writing (OpenSpec 1.15+; the admitted
-   * 2.4 line carries it).
+   * 2.5 line carries it).
    *
    * Gated by the `updateDryRun` capability because a pre-1.15 line rejects the
    * `--dry-run` flag entirely: a non-admitted CLI receives the typed refusal before any

@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Pin that the Planning-root CLI Projection Work contract passes the OpenSpec 1.13
  *    Apply `warnings` and `missingPrerequisites` members through the shared
  *    `ApplyInstructionsProjectionSchema` value without any projection-specific branch:
@@ -18,6 +18,9 @@
  * Original request (2026-09-17): "Openspec 1.13.1 释放了…" — change-list nested/warnings projection (update-openspec-cli-1131 Slice 2).
  * Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关 issue" — typed contracts Slice 2 (target-openspec-cli-114-line).
  * Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关 issue" — per-entry `archived` three-state projection assertions (true / mixed --all / default absent).
+ * 2027-01-01 (update-openspec-cli-25): the ready projection fixture carries the OpenSpec 2.5
+ *   required `trackingFiles` member (`[]` for the captured 1.13 document) and a passthrough test
+ *   pins that non-empty tracking paths survive the planning projection verbatim.
  */
 import { describe, expect, it } from 'vitest'
 import { PlanningCliProjectionDataSchema } from './planning-cli-projection.js'
@@ -42,6 +45,9 @@ const readyProjectionValue = {
     { id: '1', description: 'First task done', done: true },
     { id: '2', description: 'Second task pending', done: false },
   ],
+  // OpenSpec 2.5 required tracking-file evidence; the captured 1.13 document predates it and
+  // the fixture records the added member so the shared projection keeps validating.
+  trackingFiles: [],
   state: 'ready',
   missingPrerequisites: ['specs', 'design'],
   warnings: [executedApplyReady113Warning],
@@ -133,13 +139,31 @@ describe('PlanningCliProjectionDataSchema opsx-apply-instructions passthrough', 
     })
 
     if (parsed.kind !== 'opsx-apply-instructions') throw new Error('expected apply projection')
-    const first: { sourcePath: string | undefined; line: number | undefined } =
+    const first: { sourcePath?: string | undefined; line?: number | undefined } =
       parsed.value.tasks[0]!
     expect(first.sourcePath).toBe(
       '/private/tmp/os113-slice2.SykHfF/openspec/changes/no-specs-but-tasks/tasks.md'
     )
     expect(first.line).toBe(1)
     expect(parsed.value.tasks[1]?.line).toBe(3)
+  })
+
+  it('passes OpenSpec 2.5 trackingFiles through untouched and keeps an empty array distinct', () => {
+    const trackingPath =
+      '/private/tmp/os113-slice2.SykHfF/openspec/changes/no-specs-but-tasks/tasks.md'
+    const parsed = PlanningCliProjectionDataSchema.parse({
+      kind: 'opsx-apply-instructions',
+      value: { ...readyProjectionValue, trackingFiles: [trackingPath] },
+    })
+    if (parsed.kind !== 'opsx-apply-instructions') throw new Error('expected apply projection')
+    expect(parsed.value.trackingFiles).toEqual([trackingPath])
+
+    const empty = PlanningCliProjectionDataSchema.parse({
+      kind: 'opsx-apply-instructions',
+      value: readyProjectionValue,
+    })
+    if (empty.kind !== 'opsx-apply-instructions') throw new Error('expected apply projection')
+    expect(empty.value.trackingFiles).toEqual([])
   })
 })
 
@@ -265,7 +289,21 @@ describe('PlanningCliProjectionDataSchema opsx-change-list namespace/warnings', 
       'openspec/changes/area is not a change; it wraps nested change directories area/alpha and area/beta.',
   }
 
-  function changeListPayload() {
+  function changeListPayload(): {
+    kind: 'opsx-change-list'
+    value: string[]
+    entries: Array<{
+      name: string
+      completedTasks: number
+      totalTasks: number
+      lastModified: string
+      status: 'in-progress' | 'complete' | 'no-tasks'
+      archived?: boolean
+    }>
+    namespaces: string[]
+    warnings: (typeof nestedWarning)[]
+    evidence: typeof changeListEvidence
+  } {
     return {
       kind: 'opsx-change-list' as const,
       // Kernel-filtered actionable-only members: the namespace entry never appears here.

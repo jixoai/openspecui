@@ -1,0 +1,132 @@
+<!--
+Orthogonal intents (created 2027-01-01 Asia/Shanghai):
+1. Keep implementation evidence synchronized with actual commands and results.
+2. Record review rounds, corrections, and delivery/release facts as they occur.
+
+Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
+-->
+
+# Implementation log — update-openspec-cli-25
+
+## 2027-01-01 — P0/P1 detection and pin baseline
+
+- Detection: remote main `1e0d0d7b` (clean), latest archive `2026-12-26-update-openspec-cli-242`,
+  no existing v2.5.0 follow-up; submodule pin v2.4.2 (`4f28a56a`) vs upstream latest stable v2.5.0
+  (`7c853de7`, annotated tag object `a36ec721`); npm latest 2.5.0.
+- Classification: new minor line admitted as new major OpenSpecUI 25 (`>=2.5.0 <2.6.0`); command
+  surface `src/index.ts` byte-identical; `docs/agent-contract.md` 1-line change (`trackingFiles`,
+  `tasks` deprecated); 21 commits, 101 files +3688/-2447, src 18 files +837/-832.
+- P1 worktree `target/openspec-cli-25`; commit `79aaf547` adds `openspec-cli-25` (npm 2.5.0),
+  minimal lockfile patch (openspec/skills/ora/tar/string-width entries), gitlink v2.5.0. Frozen
+  install passed; alias prints 2.5.0 (2.4.2/2.4.0 aliases retained). P2 report committed as
+  `2f4398a2` (`references/openspec-2.5.0-report.md`).
+- Measured probes: trackingFiles single/glob/untracked/missing/unreadable; preset_unreadable on
+  malformed flow/JSON vs 2.4.2 change_error; config placement; skills@1.11.0 catalog change
+  goose/zencoder; 2.5.0 vs 2.4.2 delivery probes.
+
+## P3 — planning and review
+
+- Dual-channel review: the ZCode research/reviewer child-agent channel could not start because the
+  local provider gateway (127.0.0.1:18899/18900) was down (`ECONNREFUSED 18899`); Codex via
+  `herdr` (`aiweb` provider, `gpt-6.1-sol` high, workspace `w9Q`) was the working independent
+  channel. The missing second channel is recorded as an environment limitation.
+- Codex Round-A (`/tmp/round-a-review-25.md`): **6.5/10**, NO-GO until P1 fixes. Five P1
+  (config `skillsScope` placement/CRLF evidence, default-core 7 skills/19 refs vs custom-profile
+  eight workflows, Apply Tracking requirement >500 chars, config-center stale admitted line/title,
+  server/web per-file version classification) and the P2 checklist (hand-authored fixture list,
+  typecheck lanes, explicit alias deletions, goose observation-root decision, 1.6 integration
+  keeps, living-spec classification, unreplayed probes) folded in `584a9aac`; deltas revalidated
+  strict.
+- Codex Round-B (`/tmp/round-b-review-25.md`): **8.8/10**, **APPROVE Round-B 进入实现** with no
+  P0/P1; P2/P3 recompute requests (report P4 default-core wording, CRLF fixture shape, S1 red
+  wording, living-spec scan date exclusion, owner-map wording, suite old name, probe replay
+  provenance, 240 importer specifier) folded in the follow-up docs commit; strict
+  `validate update-openspec-cli-25 --strict` exits 0.
+
+## P4 — slice implementation (2027-01-01)
+
+- S1 (`0a18b8da`): `openspec-compat.ts` rotates to major 25, series `'2.5'`,
+  `>=2.5.0 <2.6.0`, floor/target/recommended `2.5.0`, next `2.6.0`, tag `v2.5.*`;
+  `agent-delivery-registry.ts` series `'2.5'`, provenance `'2.4'`, order 25, parse only 2.5.x;
+  `tool-init-state.ts` `PINNED_AGENT_GENERATOR_VERSION='2.5.0'`, cleanup fallback
+  `'OpenSpec 2.5 Agent delivery'`; mirrors (`scripts/diagnose-cli-runner.mjs`,
+  `scripts/setup-example.ts`, `scripts/diagnose-cli-runner.test.mjs`) rotate to `'2.5'`.
+  Focused tests: compat 10, registry 76, tool-init-state 32 + mirror 3 passed.
+- S2 (`0a18b8da`): `CliApplyInstructionsSuccessSchema` requires `trackingFiles: z.array(z.string())`;
+  `ApplyInstructionsInputSchema`/`ApplyInstructionsProjectionSchema` carry it (kernel explicit
+  rebuild preserved by the shared schema); `tasks` remains required with the deprecation note;
+  `scripts/capture-installer-catalog.mjs` reads `skills@1.11.0` and regenerated
+  `installer-catalog-tools.ts` (goose/zencoder universal shared; goose keeps declared
+  `.config/goose/skills` catalog string); hand-authored apply fixtures updated (workflow.test.ts,
+  opsx-types.test.ts, planning-cli-projection.test.ts, opsx-kernel.test.ts); three new apply
+  contract tests (required/empty/reject-absence, unreadable-listed). Focused: 121 passed.
+  goose/zencoder scope tests added (registry 76, tool-init 32).
+- S3 (`f8492517`): 23 `official-cli-v24-*` suites renamed to `official-cli-v25-*`, helper
+  `official-cli-v25-fixtures.ts` (no floor runner; 2.5.0 is the floor); floor cases removed;
+  `official-cli-v24-boundary-fixtures.test.ts` added (identity 2.4.2, unsupported under v25 gate,
+  no `trackingFiles`, `preset_unreadable` → `change_error`, old reference pair, goose/zencoder
+  own-folder delivery); new `official-cli-v25-skill-references-fixtures.test.ts` (core 7/19,
+  custom all-workflow 13/24, 24 project and 24 globalSkills rows after removal, restore, empty
+  follow-up plan); apply-readiness suite gains trackingFiles single/glob/zero/unreadable/all_done
+  assertions; preset suite gains `preset_unreadable`; project-config suite gains CRLF-preserving
+  edit + fresh `skillsScope` placement; agent-delivery suite gains goose/zencoder shared-only
+  proof; Explore digest rotates to `4855701395ca`; `openspec-cli-2` and `openspec-cli-240`
+  deleted from package.json/lockfile plus retired v23 helper/boundary files; tsconfig lanes
+  renamed and `planning-cli-projection.test.ts` + `opsx-kernel.test.ts` added to the
+  cli-projection lane; pin guards rotate (`EXPECTED_COMMIT` `7c853de7...`,
+  upstream-contract-regression adds 2.5 sources, cold-start commit, W2 script 2.5.0);
+  server/web positive samples 2.4.2 → 2.5.0, negative 2.3.0/2.6.0 boundaries and range copy
+  `>=2.5.0 <2.6.0`, cli-health-gate negative 2.5.0 → 2.6.0 and retired list gains 2.4.2.
+  `node scripts/check-openspec-reference.mjs` passed on `7c853de7`.
+- S4 (`f8492517`): AGENTS.md v25 architecture decision + live pin (`v2.5.0`, `7c853de7`),
+  CLAUDE.md current report pointer `references/openspec-2.5.0-report.md`, README.md /
+  README-zh.md / packages/cli/README.md v25 (25 / 2.5 window, `@2.5` install), major changeset
+  `.changeset/openspec-cli-25-rotation.md`; dated 2027-01-01 headers added to every changed
+  TS/TSX; production comments citing the admitted line rotate to 2.5.
+- Round-C (`/tmp/round-c-review-25.md`): **7.5/10**, REJECT until P1 header/doc fixes. All
+  production logic and pinned fixture runtime evidence passed; the P1 set is mechanical
+  truthfulness repairs (settings.tsx fake 2.5.2 history + missing 2027 line,
+  workflow-invocation-service.test.ts missing 2027 line, 22 v25 suites whose 2026-12-23 history
+  line was bulk-rewritten to 2.5.0, mangled web v24 window comments, Explore/preset header
+  facts). Follow-up commit restores every historical line, corrects the Explore digest/preset
+  narrative, adds the missing headers, and fixes the README references wording + gate test
+  titles. `router.test.ts` was tried in `tsconfig.transport-tests.json` and reverted: it carries
+  pre-existing errors (`Promise.withResolvers` lib target, broad mock types, missing Context
+  fields), so the documented typecheck-lane exception stands (runtime Vitest gate covers it).
+- Gate status at log time: `pnpm format:check` green, `pnpm lint:ci` green (0 errors),
+  `pnpm typecheck` green after the server fixture fix, `pnpm test:root` green once a temporary
+  `/tmp/v25-bin/npm` shim was added (this machine lacks a global npm binary; main baseline fails
+  identically without it), `pnpm test:browser:ci` green. `pnpm test:ci` re-running after the
+  core fake-version/status-warnings fixes.
+
+## Round-C disposition and gate run (2027-01-01)
+
+- Round-C first pass: **7.5/10 REJECT** (`/tmp/round-c-review-25.md`) — production logic and
+  pinned-fixture runtime evidence passed; P1 items were header/history truthfulness (settings.tsx
+  2.5.2 history typo, missing 2027 header on workflow-invocation-service.test.ts, 22 v25 suites
+  with bulk-rewritten 2026-12-23 history, mangled web v24 windows, Explore/preset header facts).
+- Fix commit `2741be96` restored every historical line, corrected Explore/Preset narrative, added
+  missing headers, fixed README references wording (eight workflow skills plus router), gate test
+  titles, helper comment, fake CLI gate/version (opsx-kernel-cli-projection `startsWith('2.5')`,
+  status-warnings `2.5.0`), and documented the router.test.ts typecheck-lane exception.
+- Round-C2 (`/tmp/round-c2-review-25.md`): **9.0/10 APPROVE Round-C 进入门禁/PR** with no P0/P1;
+  P2 comment leftovers (current-line "admitted 2.4" wording, one historical line typo, fixture
+  root names) cleaned in `69b29d56`.
+- Environment gate notes: this machine has no global `npm` binary (`command-invocation.test.mjs`
+  fails identically on untouched main); a temporary `/tmp/v25-bin/npm` shim (bundled npm-cli.js)
+  was used to execute `pnpm test:root`. The worktree's `better-sqlite3` native binding was
+  missing after a non-install pnpm run; copied the existing main-checkout `build/` directory into
+  the worktree (ignored node_modules path, no tracked change) and `translation-cache-adapter`
+  passed. These are environment facts, not production changes.
+- Gate status: `pnpm format:check` green; `pnpm lint:ci` green; `pnpm typecheck` green (after
+  server fixture trackingFiles fix); `pnpm test:browser:ci` green; full `pnpm test:ci` re-run
+  after Round-C fixes pending at log time.
+
+## PR delivery (2027-01-01)
+
+- PR #357 opened from `target/openspec-cli-25` against `main` (base `1e0d0d7b`); Changeset Gate and CI
+  Scope passed; Fast Gate and Windows Portability Gate pending at log time.
+- Local `test:ci` EXIT=0 after: temporary `/tmp/v25-bin/npm` shim (machine lacks global npm),
+  copying main checkout's ignored `better-sqlite3/build` into worktree node_modules, building the
+  pinned reference CLI (`node scripts/prepare-openspec-reference.mjs`), and completing the 2.5
+  apply envelope in the historical 1.6 reference-fixture wrapper (`0eac1c1f`).

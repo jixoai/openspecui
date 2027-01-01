@@ -14,6 +14,7 @@
  * Original request (2026-09-03): "Openspec 1.12.0 刚刚放出来，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进"
  * Original request (2026-09-12): rotate the admitted-generator comment to the 1.13 line (comment only).
  * 2026-12-23 (update-openspec-cli-242): current-line generator comment rotates to the admitted 2.4 line; no behavior change.
+ * 2027-01-01 (update-openspec-cli-25): current-line generator comment rotates to the admitted 2.5 line; no behavior change.
  */
 
 import { dirname, resolve } from 'node:path'
@@ -32,7 +33,7 @@ export type AgentCommandContentCatalog = Readonly<
  * contract when a command template carries no argument placeholder of its own
  * (see the pinned upstream `command-generation/adapters/opencode.ts`). OpenSpecUI
  * treats this line as generator-owned, so command files may differ by exactly
- * this line and still be content-current against the admitted 2.4 generator
+ * this line and still be content-current against the admitted 2.5 generator
  * even when an older line's generator wrote the pre-injection body.
  */
 export const OPENCODE_PROVIDED_ARGUMENTS_LINE = '**Provided arguments**: $ARGUMENTS'

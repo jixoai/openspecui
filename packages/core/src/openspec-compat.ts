@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Encode the shipped OpenSpecUI release line's OpenSpec CLI compatibility law.
  * 2. Classify current, supported non-current, unsupported, and unknown CLI versions.
  * 3. Express the accepted range and the recommended line as separate public facts.
@@ -37,8 +37,11 @@
  *   rewrites the Agent delivery model rather than rotating constants; 2.1-2.3 add the router skill
  *   and lifecycle actions this line must project, which is why the floor opens at 2.3.0.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): open the OpenSpecUI 25 admission window (>=2.5.0 <2.6.0).
+ *   The 2.5 contract adds required `trackingFiles` on apply instructions and deprecates `tasks`;
+ *   the command surface is unchanged and the 2.4 line is now below-admitted.
  */
-export const OPENSPECUI_TARGET_MAJOR = 24
+export const OPENSPECUI_TARGET_MAJOR = 25
 // Browser-safe contract schemas this surface re-exports for renderer evidence boundaries.
 // Both modules import only zod, so this subpath stays free of Node-only module graphs
 // (the Core barrel re-exports Node-bound values like reactive-fs and must not be imported
@@ -51,37 +54,36 @@ export {
   isCliValidateFindings,
 } from './cli-contracts/workflow.js'
 
-// OpenSpecUI 24 opens a single-series window on a new major: stable CLI 2.4.x is published and
-// fixture-verified (pinned v2.4.2). There is no admitted non-current series; 2.5 is not pre-claimed,
+// OpenSpecUI 25 opens a single-series window on a new major: stable CLI 2.5.x is published and
+// fixture-verified (pinned v2.5.0). There is no admitted non-current series; 2.6 is not pre-claimed,
 // and widening to it is a separately verified decision, so OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION keeps
-// >=2.5.0 blocked by default. The floor stays at 2.4.0 rather than the pinned 2.4.2 because 2.4.0
-// already ships every contract this line projects; a 2.4.2 floor would reject 2.4.0 itself, which is a
-// gate change rather than a patch rotation. The 2.3 window (OpenSpecUI 23) is retired and blocked.
-export const OPENSPEC_CLI_TARGET_SERIES = '2.4'
-export const OPENSPEC_CLI_SUPPORTED_SERIES = ['2.4'] as const
-export const OPENSPEC_CLI_MIN_VERSION = '2.4.0'
-export const OPENSPEC_CLI_TARGET_MIN_VERSION = '2.4.0'
-export const OPENSPEC_CLI_RECOMMENDED_MIN_VERSION = '2.4.0'
-export const OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION = '2.5.0'
-export const OPENSPEC_CLI_ACCEPTED_RANGE = '>=2.4.0 <2.5.0'
-export const OPENSPEC_CLI_RECOMMENDED_RANGE = '>=2.4.0 <2.5.0'
-export const OPENSPEC_CLI_REFERENCE_TAG_PATTERN = 'v2.4.*'
+// >=2.6.0 blocked by default. The floor opens at 2.5.0, the first release of the line (there is no
+// earlier 2.5 release), and the whole 2.4 window (OpenSpecUI 24) and earlier lines are retired.
+export const OPENSPEC_CLI_TARGET_SERIES = '2.5'
+export const OPENSPEC_CLI_SUPPORTED_SERIES = ['2.5'] as const
+export const OPENSPEC_CLI_MIN_VERSION = '2.5.0'
+export const OPENSPEC_CLI_TARGET_MIN_VERSION = '2.5.0'
+export const OPENSPEC_CLI_RECOMMENDED_MIN_VERSION = '2.5.0'
+export const OPENSPEC_CLI_NEXT_SERIES_MIN_VERSION = '2.6.0'
+export const OPENSPEC_CLI_ACCEPTED_RANGE = '>=2.5.0 <2.6.0'
+export const OPENSPEC_CLI_RECOMMENDED_RANGE = '>=2.5.0 <2.6.0'
+export const OPENSPEC_CLI_REFERENCE_TAG_PATTERN = 'v2.5.*'
 
 /** Per-command capabilities derived from one admitted OpenSpec CLI version. */
 export interface OpenSpecCliCapabilities {
-  /** `openspec schemas --json --store <id>` accepts the selector (OpenSpec 1.9+; the admitted 2.4 line). */
+  /** `openspec schemas --json --store <id>` accepts the selector (OpenSpec 1.9+; the admitted 2.5 line). */
   schemasRootSelector: boolean
-  /** `openspec validate --archived --json` exists (OpenSpec 1.9+; the admitted 2.4 line). */
+  /** `openspec validate --archived --json` exists (OpenSpec 1.9+; the admitted 2.5 line). */
   archivedValidation: boolean
   /** `openspec init --language <language>` exists (OpenSpec 1.10+). */
   initLanguage: boolean
-  /** `openspec status --all --json` batch envelope exists (OpenSpec 1.11+; the admitted 2.4 line accepts the flag). */
+  /** `openspec status --all --json` batch envelope exists (OpenSpec 1.11+; the admitted 2.5 line accepts the flag). */
   batchStatus: boolean
-  /** `openspec show <change> --json --diff` requirement diffs exist (OpenSpec 1.11+; the admitted 2.4 line). */
+  /** `openspec show <change> --json --diff` requirement diffs exist (OpenSpec 1.11+; the admitted 2.5 line). */
   requirementDiff: boolean
-  /** `openspec validate --report findings --json` exists (OpenSpec 1.12+; the admitted 2.4 line; explicit bulk scope required). */
+  /** `openspec validate --report findings --json` exists (OpenSpec 1.12+; the admitted 2.5 line; explicit bulk scope required). */
   findingsReport: boolean
-  /** `openspec update --dry-run --json` plans artifacts without writing (OpenSpec 1.15+; the admitted 2.4 line). */
+  /** `openspec update --dry-run --json` plans artifacts without writing (OpenSpec 1.15+; the admitted 2.5 line). */
   updateDryRun: boolean
   /**
    * `openspec lifecycle actions [--at <hook>] --json` resolves which named in-project actions attach
@@ -94,9 +96,9 @@ export interface OpenSpecCliCapabilities {
  * Derive command capabilities from one parsed CLI version.
  *
  * Only an admitted version — stable inside the accepted range — can select version-specific
- * capabilities. Unsupported forms (prereleases, >=2.5, below-range) and unparseable output
+ * capabilities. Unsupported forms (prereleases, >=2.6, below-range) and unparseable output
  * keep their mismatch evidence and expose no capability, so a page-level version bypass can
- * never manufacture a 2.4 command surface for a CLI the release line does not admit.
+ * never manufacture a 2.5 command surface for a CLI the release line does not admit.
  */
 export function deriveOpenSpecCliCapabilities(
   version: OpenSpecCliVersion | null

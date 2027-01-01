@@ -24,6 +24,7 @@
  *   the v24 window (>=2.4.0 <2.5.0); the retired 1.9.0 samples that prove no command is offered
  *   keep their own series literals.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import { isStaticMode } from '@/lib/static-mode'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -54,7 +55,7 @@ const rootActionStateMock = vi.hoisted(() => ({
     message: '',
     evidence: [],
     context: {
-      cli: { available: true, version: '2.4.2' },
+      cli: { available: true, version: '2.5.0' },
     },
     observedAt: 1,
   },
@@ -118,7 +119,7 @@ describe('ArchivedValidationEvidence', () => {
       message: '',
       evidence: [],
       context: {
-        cli: { available: true, version: '2.4.2' },
+        cli: { available: true, version: '2.5.0' },
       },
       observedAt: 1,
     }

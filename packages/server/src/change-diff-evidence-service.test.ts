@@ -19,6 +19,7 @@
  * 2026-11-11 (update-openspec-cli-17): the samples rotate to the v17 window (admitted
  *   1.17.0, retired 1.16.0).
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import type { CliExecutor, RootContext } from '@openspecui/core'
 import { describe, expect, it, vi } from 'vitest'
@@ -102,14 +103,14 @@ function depsFixture(
 }
 
 describe('readChangeDiffEvidence', () => {
-  it('projects MODIFIED delta diff and warning with CLI provenance for an admitted 2.4 session', async () => {
+  it('projects MODIFIED delta diff and warning with CLI provenance for an admitted 2.5 session', async () => {
     const deps = depsFixture({
       kind: 'executed',
       result: commandResultFixture(successPayload()),
     })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.4.2' }),
+      rootContextFixture({ version: '2.5.0' }),
       'add-search'
     )
 
@@ -146,7 +147,7 @@ describe('readChangeDiffEvidence', () => {
     const projection = await readChangeDiffEvidence(
       deps,
       rootContextFixture({
-        version: '2.4.2',
+        version: '2.5.0',
         planningRoot: { path: '/store/repo', source: 'store' },
         storeId: 'team-store',
       }),
@@ -217,7 +218,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.4.2', planningRoot: null }),
+      rootContextFixture({ version: '2.5.0', planningRoot: null }),
       'add-search'
     )
 
@@ -229,14 +230,14 @@ describe('readChangeDiffEvidence', () => {
     const deps = depsFixture({ kind: 'unavailable', capability: 'requirementDiff' })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.4.2' }),
+      rootContextFixture({ version: '2.5.0' }),
       'add-search'
     )
 
     expect(projection).toEqual({
       kind: 'unavailable',
       reason: 'capability',
-      detectedVersion: '2.4.2',
+      detectedVersion: '2.5.0',
     })
   })
 
@@ -250,7 +251,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.4.2' }),
+      rootContextFixture({ version: '2.5.0' }),
       'missing-change'
     )
 
@@ -275,7 +276,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       drift,
-      rootContextFixture({ version: '2.4.2' }),
+      rootContextFixture({ version: '2.5.0' }),
       'add-search'
     )
 
@@ -297,7 +298,7 @@ describe('readChangeDiffEvidence', () => {
     })
     const projection = await readChangeDiffEvidence(
       deps,
-      rootContextFixture({ version: '2.4.2' }),
+      rootContextFixture({ version: '2.5.0' }),
       'add-search'
     )
 

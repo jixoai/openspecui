@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-02 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Publish runtime schemas for final Projection Work payloads, including transformed Apply progress.
  * 2. Keep isPlanningComplete as the authoritative planning fact over any local tracked alias.
  * 3. Carry CLI status evidence, diagnostics, and per-artifact requires as typed facts.
@@ -23,12 +23,19 @@
  *    keys), optional with no empty-array default, never a gate on planning facts — and
  *    explicitly copied through the Kernel's projectWorkflowStatus rebuild so decode-time
  *    passthrough retention is not lost there.
+ * 11. Project the OpenSpec 2.5 Apply `trackingFiles: string[]` member through both the input and
+ *    final projection schemas (required, always an array; `[]` when no tracking or no file
+ *    exists; unreadable files stay listed and also appear in `unavailableTrackingFiles`). The
+ *    deprecated `tasks` list stays required and verbatim; trackingFiles is evidence only and
+ *    never changes progress or apply gating.
  *
  * Original request (2026-07-15): "为内核载荷建立强类型。"
  * Original request (2026-08-15): "v9的适配需要同时适配 1.8和1.9。"
  * Original request (2026-09-12): "Openspec 1.13.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。"
  * Original request (2026-09-26): "Openspec 1.13.2 释放了…" — tracking-evidence projection + glob-recognition watcher parity (update-openspec-cli-1132 Slice 2).
  * Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关 issue" — typed contracts Slice 2 (target-openspec-cli-114-line).
+ * 2027-01-01 (update-openspec-cli-25): project OpenSpec 2.5 apply `trackingFiles` evidence through
+ * the transformed Apply projection; `tasks` stays required under its deprecation window.
  */
 import { z } from 'zod'
 import type { CliJsonValue } from './cli-contracts/command-result.js'
@@ -228,7 +235,13 @@ const ApplyInstructionsInputSchema = z.object({
     complete: z.number(),
     remaining: z.number(),
   }),
+  // OpenSpec 2.5 deprecates the parsed task list (removal at the next major); it stays
+  // required and verbatim until then.
   tasks: z.array(ApplyTaskSchema),
+  // OpenSpec 2.5 required tracking-file evidence: absolute path of every existing file
+  // holding tracked tasks, each once; `[]` when no tracking or no file exists; unreadable
+  // files stay listed here and also appear in `unavailableTrackingFiles`.
+  trackingFiles: z.array(z.string()),
   state: z.enum(['blocked', 'all_done', 'ready']),
   missingArtifacts: z.array(z.string()).optional(),
   // OpenSpec 1.13 additive members: conditionally spread upstream, so they are
@@ -280,7 +293,10 @@ export const ApplyInstructionsProjectionSchema = z.object({
   changeDir: z.string(),
   schemaName: z.string(),
   contextFiles: ApplyInstructionsContextFilesSchema,
+  // Deprecated by OpenSpec 2.5 (next-major removal); still required and verbatim.
   tasks: z.array(ApplyTaskSchema),
+  // OpenSpec 2.5 tracking-file evidence, projected unchanged through the transform below.
+  trackingFiles: z.array(z.string()),
   state: z.enum(['blocked', 'all_done', 'ready']),
   missingArtifacts: z.array(z.string()).optional(),
   // OpenSpec 1.13 additive members: conditionally spread upstream, so they are

@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Lock the admitted 2.4-session rendering: MODIFIED diff body, line roles, exact upstream
+ * 1. Lock the admitted 2.5-session rendering: MODIFIED diff body, line roles, exact upstream
  *    warning, and CLI provenance are directly visible in the Evidence workspace detail pane.
  * 2. Lock the near-miss contract: a delta carrying both warning and diff renders both.
  * 3. Prove retired (1.10/1.11/1.12/1.13) and static sessions never issue the diff transport call and
@@ -25,6 +25,7 @@
  *   window (>=2.3.0 <2.4.0); no assertion changes, the 1.10/static degradation samples keep
  *   their own series literals.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import { isStaticMode } from '@/lib/static-mode'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
@@ -55,7 +56,7 @@ const rootActionStateMock = vi.hoisted(() => ({
     message: null,
     evidence: [] as string[],
     context: {
-      cli: { available: true, version: '2.4.2' },
+      cli: { available: true, version: '2.5.0' },
     } as { cli: { available: boolean; version: string } } | null,
     observedAt: 1,
   },
@@ -121,13 +122,13 @@ describe('ChangeDiffEvidence', () => {
       message: null,
       evidence: [],
       context: {
-        cli: { available: true, version: '2.4.2' },
+        cli: { available: true, version: '2.5.0' },
       },
       observedAt: 1,
     }
   })
 
-  it('renders the MODIFIED delta diff with line roles, warning, and CLI provenance on an admitted 2.4 session', async () => {
+  it('renders the MODIFIED delta diff with line roles, warning, and CLI provenance on an admitted 2.5 session', async () => {
     diffEvidenceQuery.mockResolvedValue(executedEvidence())
     const { container } = render(<ChangeDiffEvidence changeId="add-search" />)
 
@@ -271,7 +272,7 @@ describe('ChangeDiffEvidence', () => {
     diffEvidenceQuery.mockRejectedValue(new Error('planning root unresolved'))
     rootActionStateMock.state = {
       ...rootActionStateMock.state,
-      context: { cli: { available: true, version: '2.4.2' } },
+      context: { cli: { available: true, version: '2.5.0' } },
     }
     rerender(<ChangeDiffEvidence changeId="add-search" onChip={onChip} />)
     await waitFor(() => expect(onChip).toHaveBeenLastCalledWith({ label: 'error', tone: 'error' }))

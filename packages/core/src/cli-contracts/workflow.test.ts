@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Lock OpenSpec 1.8/1.9 Status artifact status, dependency arrays, and planning completion.
  * 2. Lock Apply and Archive operation-instruction payloads at the CLI contract boundary.
  * 3. Lock the `schemas --json` success/failure sum type and archived Validate report decoding.
@@ -61,15 +61,19 @@
  * 2026-11-07 (update-openspec-cli-1161): in-window patch rotation of the pinned OpenSpec CLI to
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the capability-transport fixture set rotates to the
- *   admitted 1.17 line (admitted 1.17.0 as `capabilities24`; first below-window refusal
+ *   admitted 1.17 line (admitted 1.17.0 as `capabilities25`; first below-window refusal
  *   1.16.0); captured 1.14/1.15 decode payloads keep their own version literals because they
  *   are executable evidence, not admission facts.
  * 2026-12-07 (target/openspec-cli-2): the set rotates to OpenSpec 2.3 (admitted 2.3.0 as
- *   `capabilities24`; first below-window refusal is now the retained 1.17.0 as
+ *   `capabilities25`; first below-window refusal is now the retained 1.17.0 as
  *   `capabilities117`). Lifecycle is the one 2.3-only reader: its gated method is proven to
  *   refuse before any argv exists on a non-admitted session.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation to OpenSpec 2.4.2; current-line
  *   capability comments follow the admitted 2.4 window, gated behavior and fixtures unchanged.
+ * 2027-01-01 (update-openspec-cli-25): the capability set rotates to the admitted 2.5 window
+ *   (admitted 2.5.0 as `capabilities25`), and every hand-authored Apply success payload carries the
+ *   now-required `trackingFiles` member (captured 1.13/1.14 payloads predate it and record the
+ *   added fixture member in their comments).
  */
 import { beforeEach, describe, expect, it, vi, type Mock, type MockInstance } from 'vitest'
 import { CliExecutor, type CliResult } from '../cli-executor.js'
@@ -191,6 +195,7 @@ describe('OpenSpec 1.7 workflow CLI contracts', () => {
       contextFiles: {},
       progress: { total: 1, complete: 0, remaining: 1 },
       tasks: [{ id: '1', description: 'Implement auth.', done: false }],
+      trackingFiles: [],
       state: 'ready',
       instruction: 'Implement pending tasks.',
       context: 'Authentication changes require a threat model.',
@@ -340,11 +345,11 @@ describe('OpenSpec 1.8/1.9 workflow CLI contracts', () => {
   })
 })
 
-// Capabilities under the OpenSpecUI 24 single-series window: stable 2.4.x derives every
+// Capabilities under the OpenSpecUI 25 single-series window: stable 2.5.x derives every
 // command-surface capability, including the 2.3-introduced lifecycle reader; every retired
-// line (2.3/1.17/1.15/1.14/1.13/1.12/1.11/1.10) derives none and proves capability-boundary
+// line (2.4/2.3/1.17/1.15/1.14/1.13/1.12/1.11/1.10) derives none and proves capability-boundary
 // rejections only.
-const capabilities24 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.4.0'))
+const capabilities25 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('2.5.0'))
 const capabilities117 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.17.0'))
 const capabilities115 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.15.0'))
 const capabilities112 = deriveOpenSpecCliCapabilities(parseOpenSpecCliVersion('1.12.0'))
@@ -848,7 +853,7 @@ describe('OpenSpec 1.12 validate findings contract executor', () => {
   it('composes the findings argv only through the capability-gated findings method', async () => {
     const findings = await contracts.validateFindings({
       target: { kind: 'scope', scope: 'all' },
-      capabilities: capabilities24,
+      capabilities: capabilities25,
     })
 
     expect(findings.kind).toBe('executed')
@@ -916,6 +921,9 @@ const executedApplyBlocked113 = {
   contextFiles: {},
   progress: { total: 0, complete: 0, remaining: 0 },
   tasks: [],
+  // Captured 1.13.0 stdout predates OpenSpec 2.5's required trackingFiles member; the fixture
+  // adds it as `[]` so the document continues to decode under the admitted-2.5 contract.
+  trackingFiles: [],
   state: 'blocked',
   missingArtifacts: ['tasks'],
   missingPrerequisites: ['proposal', 'specs', 'design', 'tasks'],
@@ -940,6 +948,9 @@ const executedApplyReady113 = {
     { id: '1', description: 'First task done', done: true },
     { id: '2', description: 'Second task pending', done: false },
   ],
+  // Captured 1.13.0 stdout predates OpenSpec 2.5's required trackingFiles member; the fixture
+  // adds it as `[]` so the document continues to decode under the admitted-2.5 contract.
+  trackingFiles: [],
   state: 'ready',
   missingPrerequisites: ['specs', 'design'],
   warnings: [executedApplyReady113Warning],
@@ -984,6 +995,7 @@ describe('OpenSpec 1.13 apply instructions CLI contract', () => {
       contextFiles: {},
       progress: { total: 1, complete: 0, remaining: 1 },
       tasks: [{ id: '1', description: 'Implement auth.', done: false }],
+      trackingFiles: [],
       state: 'ready',
       instruction: 'Implement pending tasks.',
       root,
@@ -1067,6 +1079,63 @@ describe('OpenSpec 1.13.2 apply tracking evidence CLI contract', () => {
   })
 })
 
+describe('OpenSpec 2.5 apply tracking-file evidence CLI contract', () => {
+  const trackedTasksPath =
+    '/private/tmp/os113-slice2.SykHfF/openspec/changes/no-specs-but-tasks/tasks.md'
+
+  it('decodes required trackingFiles verbatim beside the deprecated tasks list', () => {
+    const parsed = CliApplyInstructionsSuccessSchema.parse({
+      ...executedApplyReady113,
+      trackingFiles: [trackedTasksPath],
+    })
+
+    // Typed-fact guard: the member exists on the decoded type as a string array.
+    const trackingFiles: string[] = parsed.trackingFiles
+    expect(trackingFiles).toEqual([trackedTasksPath])
+    // The deprecated `tasks` list stays required and readable under the 2.5 window.
+    expect(parsed.tasks).toHaveLength(2)
+    expect(parsed.tasks[0]?.id).toBe('1')
+    // Tracking-file evidence never rewrites state or progress facts.
+    expect(parsed.state).toBe('ready')
+    expect(parsed.progress).toEqual({ total: 2, complete: 1, remaining: 1 })
+  })
+
+  it('keeps trackingFiles: [] distinct from an absent member and rejects absence', () => {
+    const empty = CliApplyInstructionsSuccessSchema.parse({
+      ...executedApplyReady113,
+      trackingFiles: [],
+    })
+    expect(empty.trackingFiles).toEqual([])
+
+    const { trackingFiles: _dropped, ...withoutTrackingFiles } = executedApplyReady113
+    void _dropped
+    expect(() => CliApplyInstructionsSuccessSchema.parse(withoutTrackingFiles)).toThrow()
+  })
+
+  it('keeps an unreadable tracked file listed while unavailableTrackingFiles carries the reason', () => {
+    const unavailableTrackingFiles = [
+      {
+        path: trackedTasksPath,
+        reason: `EACCES: permission denied, open '${trackedTasksPath}'`,
+      },
+    ]
+    const parsed = CliApplyInstructionsSuccessSchema.parse({
+      ...executedApplyReady113,
+      tasks: [],
+      progress: { total: 0, complete: 0, remaining: 0 },
+      trackingFiles: [trackedTasksPath],
+      taskTrackingConfigured: true,
+      unavailableTrackingFiles,
+      state: 'blocked',
+    })
+
+    expect(parsed.trackingFiles).toEqual([trackedTasksPath])
+    expect(parsed.unavailableTrackingFiles).toEqual(unavailableTrackingFiles)
+    expect(parsed.progress).toEqual({ total: 0, complete: 0, remaining: 0 })
+    expect(parsed.state).toBe('blocked')
+  })
+})
+
 describe('capability-gated 1.11 command argv', () => {
   let execute: Mock<(args: string[]) => Promise<CliResult>>
   let contracts: OpenSpecCliContractExecutor
@@ -1083,7 +1152,7 @@ describe('capability-gated 1.11 command argv', () => {
 
   it('builds status --all --json argv only for the admitted batch capability', async () => {
     const admitted = await contracts.workflowStatusAll({
-      capabilities: capabilities24,
+      capabilities: capabilities25,
       schema: 'custom',
       store: 'shared',
     })
@@ -1118,7 +1187,7 @@ describe('capability-gated 1.11 command argv', () => {
 
   it('builds show <change> --json --diff argv only for the admitted diff capability', async () => {
     const admitted = await contracts.showChangeDiff('add-auth', {
-      capabilities: capabilities24,
+      capabilities: capabilities25,
       store: 'shared',
     })
 
@@ -1921,7 +1990,7 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     }))
     const contracts = new OpenSpecCliContractExecutor(execute)
 
-    const gated = await contracts.updatePlan({ capabilities: capabilities24 })
+    const gated = await contracts.updatePlan({ capabilities: capabilities25 })
     expect(gated.kind).toBe('executed')
     if (gated.kind !== 'executed') return
     expect(gated.result.exitCode).toBe(0)
@@ -1948,11 +2017,11 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     ).toEqual({ kind: 'unavailable', capability: 'updateDryRun' })
     expect(execute).not.toHaveBeenCalled()
 
-    const admitted = await contracts.updatePlan({ capabilities: capabilities24 })
+    const admitted = await contracts.updatePlan({ capabilities: capabilities25 })
     expect(admitted.kind).toBe('executed')
     expect(execute.mock.calls[0]?.[0]).toEqual(['update', '--dry-run', '--json'])
 
-    await contracts.updatePlan({ capabilities: capabilities24, force: true })
+    await contracts.updatePlan({ capabilities: capabilities25, force: true })
     expect(execute.mock.calls[1]?.[0]).toEqual(['update', '--dry-run', '--json', '--force'])
   })
 
@@ -1971,11 +2040,11 @@ describe('OpenSpec 1.15 update dry-run UpdatePlan CLI contract', () => {
     expect(refused.kind === 'unavailable' && refused.capability).not.toBe(undefined)
     expect(execute).not.toHaveBeenCalled()
 
-    const listed = await contracts.lifecycleActions({ capabilities: capabilities24 })
+    const listed = await contracts.lifecycleActions({ capabilities: capabilities25 })
     expect(listed.kind).toBe('executed')
     expect(execute.mock.calls[0]?.[0]).toEqual(['lifecycle', 'actions', '--json'])
 
-    await contracts.lifecycleActions({ capabilities: capabilities24, at: 'change.apply.before' })
+    await contracts.lifecycleActions({ capabilities: capabilities25, at: 'change.apply.before' })
     expect(execute.mock.calls[1]?.[0]).toEqual([
       'lifecycle',
       'actions',

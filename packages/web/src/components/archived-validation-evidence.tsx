@@ -1,9 +1,9 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Present OpenSpec `validate --archived --json` as typed CLI evidence.
  * 2. Preserve item issues, totals, root, and exit/failure evidence without repair actions.
  * 3. Identify the evidence as unavailable in static snapshots instead of fabricating it.
- * 4. Derive the capability from the detected admitted CLI; the admitted 2.4 line declares
+ * 4. Derive the capability from the detected admitted CLI; the admitted 2.5 line declares
  *    it, so the unavailable branch names the accepted range, not one series.
  * 5. Validate report payloads with the Core contract schema, never shallow shape guards.
  * 6. Mount directly inside the Evidence workspace detail pane: the Accordion shell is gone, the
@@ -17,6 +17,7 @@
  * Owner walkthrough correction (2026-09-04): every Evidence detail layer renders the shared EvidenceLayerHeader contract (title dominant over body, house-standard border padding); this replaces each layer's local weak header.
  * Original request (2026-09-12): "Openspec 1.13.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。"
  * 2026-12-23 (update-openspec-cli-242): current admitted-line comments rotate to 2.4; no behavior change.
+ * 2027-01-01 (update-openspec-cli-25): current-line comments cite the admitted 2.5 line; no behavior change.
  */
 import { EvidenceLayerHeader } from '@/components/evidence-layer-header'
 import { isStaticMode } from '@/lib/static-mode'
@@ -145,7 +146,7 @@ export function ArchivedValidationEvidence({
   const rootAction = useRootActionState()
   const cli = rootAction.context?.cli
   const staticMode = isStaticMode()
-  // `validate --archived` exists on OpenSpec 1.9+ and the admitted 2.4 line declares it.
+  // `validate --archived` exists on OpenSpec 1.9+ and the admitted 2.5 line declares it.
   // An available-but-out-of-range session (e.g. a bypassed 1.12 CLI) must see the
   // capability as unavailable here, never a button that spawns a failing command.
   const capabilities = deriveOpenSpecCliCapabilities(

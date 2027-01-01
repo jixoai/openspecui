@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-10-25 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Model camelCase workflow JSON independently from Store-family JSON.
  * 2. Preserve strict, archived, and bulk Validate plus Archive outcomes, including failure payloads.
  * 3. Preserve multiline requirement bodies from `show --json`.
@@ -37,6 +37,11 @@
  *    boolean from `list --archived`/`--all` (default list never emits it); and the new
  *    `openspec version --json` envelope (`schemaVersion: 1` literal, `version`,
  *    `install`, check-gated passthrough `update`).
+ * 12. Type the OpenSpec 2.5 Apply `trackingFiles: string[]` member as required on the admitted-2.5
+ *    success schema (always an array; `[]` when no tracking or no matching file exists; an
+ *    unreadable tracked file stays listed here and also appears in `unavailableTrackingFiles`).
+ *    `tasks` stays required and readable under the 2.5 deprecation window and is never removed
+ *    or reshaped here; both stay verbatim CLI evidence, never apply gating.
  *
  * Original request (2026-07-15): "为不同命令建立强类型适配器，不实现平行解析规则。"
  * Original request (2026-07-26): "展开全面的接口升级和内核升级和测试升级。"
@@ -49,6 +54,8 @@
  * Original request (2026-10-02): "Openspec v1.14.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。完成后关于 github 上的相关 issue" — typed contracts Slice 2 (target-openspec-cli-114-line).
  * Original request (2026-10-25): "开工" — install.scope gains 'standalone' (OpenSpec 1.15
  * standalone distribution) (target-openspec-cli-15-line Slice 1).
+ * 2027-01-01 (update-openspec-cli-25): add OpenSpec 2.5 apply tracking-file evidence and the
+ * `tasks` deprecation note; decode is admission-scoped, so `trackingFiles` is required here.
  */
 import { z } from 'zod'
 import {
@@ -380,7 +387,16 @@ export const CliApplyInstructionsSuccessSchema = z
     schemaName: z.string(),
     contextFiles: z.record(z.array(z.string())),
     progress: z.object({ total: z.number(), complete: z.number(), remaining: z.number() }),
+    // OpenSpec 2.5 deprecated the parsed `tasks` list (removal planned for the next major);
+    // it stays required and readable verbatim until then. Evidence only, never apply gating.
     tasks: z.array(CliApplyTaskSchema),
+    /**
+     * OpenSpec 2.5 required member: absolute path of every existing file holding this
+     * change's tracked tasks, each once; `[]` when no tracking is configured or no tracked
+     * file exists yet. An unreadable tracked file remains listed here (and also appears in
+     * `unavailableTrackingFiles`). Evidence only, never apply gating.
+     */
+    trackingFiles: z.array(z.string()),
     state: z.enum(['blocked', 'all_done', 'ready']),
     missingArtifacts: z.array(z.string()).optional(),
     // OpenSpec 1.13 additive members: conditionally spread upstream, so they are

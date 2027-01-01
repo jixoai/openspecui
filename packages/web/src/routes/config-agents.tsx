@@ -19,6 +19,7 @@
  * Original request (2026-10-29): "检查一下上游openspec是否发布新版本，如果我们按照规范跟进更新" — update plan preview evidence (target-openspec-cli-115-line).
  * Original request (2026-12-05): "我看到的上游已经到 v2.3.0" — 2.3 delivery model (target/openspec-cli-2).
  * 2026-12-23 (update-openspec-cli-242): current-line comments rotate to the admitted 2.4 line; no behavior change.
+ * 2027-01-01 (update-openspec-cli-25): current-line comments rotate to the admitted 2.5 line; no behavior change.
  */
 import {
   AgentIntegrationsCommandDialog,

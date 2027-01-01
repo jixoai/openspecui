@@ -1,7 +1,7 @@
 /**
  * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove the public `cli.validate` findings member runs the OpenSpec 1.12+
- *    `validate --report findings` transport (admitted 2.4 line) through the real Core
+ *    `validate --report findings` transport (admitted 2.5 line) through the real Core
  *    contract executor.
  * 2. Prove the typed findings document and the `invalid_validation_report_request`
  *    status envelope both pass through the route boundary without rewriting.
@@ -22,6 +22,7 @@
  * 2026-11-11 (update-openspec-cli-17): the samples rotate to the v17 window — admitted 1.17.0,
  *   refused 1.16.0, message `>=1.17.0 <1.18.0`.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import { OpenSpecCliContractExecutor, type RootContext } from '@openspecui/core'
 import { isCliValidateFindings } from '@openspecui/core/openspec-compat'
@@ -131,8 +132,8 @@ function createFindingsCallerFixture(
 }
 
 describe('cli.validate findings transport', () => {
-  it('runs the findings report through the real contract executor on an admitted 2.4 session', async () => {
-    const fixture = createFindingsCallerFixture('2.4.2', () => ({
+  it('runs the findings report through the real contract executor on an admitted 2.5 session', async () => {
+    const fixture = createFindingsCallerFixture('2.5.0', () => ({
       stdout: JSON.stringify(findingsPayload()),
       exitCode: 0,
     }))
@@ -167,7 +168,7 @@ describe('cli.validate findings transport', () => {
   })
 
   it('maps the archived findings scope onto the archived bulk flag', async () => {
-    const fixture = createFindingsCallerFixture('2.4.2', () => ({
+    const fixture = createFindingsCallerFixture('2.5.0', () => ({
       stdout: JSON.stringify(findingsPayload()),
       exitCode: 0,
     }))
@@ -180,7 +181,7 @@ describe('cli.validate findings transport', () => {
   })
 
   it('passes the typed request-error envelope through without rewriting it as a thrown error', async () => {
-    const fixture = createFindingsCallerFixture('2.4.2', () => ({
+    const fixture = createFindingsCallerFixture('2.5.0', () => ({
       stdout: JSON.stringify(requestErrorPayload()),
       exitCode: 1,
     }))
@@ -210,7 +211,7 @@ describe('cli.validate findings transport', () => {
       fixture.caller.cli.validate({ kind: 'findings', scope: 'changes' })
     ).rejects.toMatchObject({
       code: 'PRECONDITION_FAILED',
-      message: expect.stringContaining('>=2.4.0 <2.5.0'),
+      message: expect.stringContaining('>=2.5.0 <2.6.0'),
     })
     // The findings report flag never reaches a spawned CLI process on a retired session.
     expect(fixture.executedArgv).toEqual([])

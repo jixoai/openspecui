@@ -16,6 +16,7 @@
  * Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新的，然后更近更新。按照标准工作流推进上线。"
  *   — rotate the mirrored CLI target series to 1.16 (update-openspec-cli-16-line Slice 1).
  * 2026-11-11 (update-openspec-cli-17): rotate the mirrored CLI target series to 1.17
+ * 2027-01-01 (update-openspec-cli-25): rotate the mirrored CLI target series to 2.5 (OpenSpecUI 25).
  *   (update-openspec-cli-17 Slice 1).
  */
 
@@ -244,8 +245,8 @@ const SAMPLE_AGENTS_MD = `# AI Agent Instructions
 
 // Mirror of packages/core OPENSPEC_CLI_TARGET_SERIES: the example runner must resolve the
 // series this release line admits, never an unversioned @latest the gate can block.
-// Keep in sync with packages/core/src/openspec-compat.ts (OpenSpecUI 17 -> 1.17).
-const OPENSPEC_CLI_TARGET_SERIES = '2.4'
+// Keep in sync with packages/core/src/openspec-compat.ts (OpenSpecUI 25 -> 2.5).
+const OPENSPEC_CLI_TARGET_SERIES = '2.5'
 
 const CONFIG = {
   cli: {
