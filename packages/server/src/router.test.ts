@@ -701,6 +701,7 @@ const createMockContext = (
       schemaName: 'spec-driven',
       contextFiles: {},
       tasks: [],
+      trackingFiles: [],
       state: 'all_done',
       instruction: 'No pending tasks.',
       applyInstructionProgress: {
@@ -3865,6 +3866,7 @@ apply:
         schemaName: 'spec-driven',
         contextFiles: {},
         tasks: [],
+        trackingFiles: [],
         state: 'ready',
         missingPrerequisites: ['specs', 'design'],
         warnings: [warning],

@@ -128,6 +128,7 @@ function applyFixture(): CliApplyInstructions {
     },
     progress: { total: 1, complete: 0, remaining: 1 },
     tasks: [{ id: '1', description: 'Implement authentication.', done: false }],
+    trackingFiles: [],
     state: 'ready',
     instruction: 'Implement pending tasks.',
     context: 'Authentication changes require a threat model.',

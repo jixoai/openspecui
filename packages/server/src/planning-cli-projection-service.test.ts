@@ -294,6 +294,8 @@ describe('PlanningCliProjectionService', () => {
           schemaName: 'spec-driven',
           contextFiles: {},
           tasks: [],
+          // OpenSpec 2.5 required tracking-file evidence; empty for this fixture projection.
+          trackingFiles: [],
           state: 'ready' as const,
           missingPrerequisites: ['specs', 'design'],
           warnings: [warning],
