@@ -1,0 +1,62 @@
+<!--
+Orthogonal intents (created 2027-01-01 Asia/Shanghai):
+1. One falsifiable checkpoint per slice tied to mechanical commands.
+2. Record dual-channel review scores before production edits.
+3. Record delivery/release facts only after they occur.
+
+Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
+-->
+
+# Checkpoints — update-openspec-cli-25
+
+## CP1 — Detection and window
+
+- [ ] Detection uses submodule `git fetch origin --tags` + `git tag --list 'v1.*'`/npm latest; pinned
+      v2.4.2 `4f28a56a` vs latest stable v2.5.0 `7c853de7`; npm latest 2.5.0; remote main at `1e0d0d7b`
+      with no existing v2.5.0 follow-up; latest archive `2026-12-26-update-openspec-cli-242`.
+- [ ] Classification recorded: new minor line admitted as new major OpenSpecUI 25; `src/index.ts`
+      byte-identical; `docs/agent-contract.md` 1-line contract change (trackingFiles, tasks deprecated).
+- [ ] Window constants: major 25, series `'2.5'`, `>=2.5.0 <2.6.0`, floor/recommended 2.5.0, next
+      2.6.0, tag `v2.5.*`; mirror constants in scripts rotated; compat test updated.
+- [ ] Registry series `'2.5'`; `'2.4'` in provenance union; parseOpenSpecCliSeries admits 2.5.x and
+      rejects 2.4.x; generator baseline 2.5.0; cleanup fallback label rotated; tests updated.
+
+## CP2 — Apply contract and installer catalog
+
+- [ ] `CliApplyInstructionsSuccessSchema` requires `trackingFiles: string[]`; ApplyInstructions input
+      and projection schemas include it; kernel explicit rebuild preserves it; tests decode real 2.5.0
+      payloads including empty/unreadable cases; `tasks` remains required with deprecation note.
+- [ ] `scripts/capture-installer-catalog.mjs` reads `skills@1.11.0`; regenerated
+      `installer-catalog-tools.ts` carries goose/zencoder universal shared facts; tests assert the facts
+      and scope resolution; `tool-init-state`/registry behavior green.
+- [ ] `openspec validate update-openspec-cli-25 --strict` exits 0.
+
+## CP3 — Fixture matrix and executable proofs
+
+- [ ] `openspec-cli-25` (2.5.0) positive; `openspec-cli-24` (2.4.2) boundary suite; `openspec-cli-2` and
+      `openspec-cli-240` retired with readers; all 23 suites renamed/rotated to v25; lanes updated so
+      every new/changed fixture is typechecked; no `as any`/suppression/timeout inflation.
+- [ ] New proofs: trackingFiles branches, eight-skill reference delivery + update restore, preset_unreadable
+      vs change_error boundary, config placement above comments, goose/zencoder 2.5.0 vs 2.4.2.
+- [ ] Pin guards: `EXPECTED_COMMIT`, upstream-contract-regression, cold-start commit/version, W2 commit/
+      version all 2.5.0/`7c853de7...`; `node scripts/check-openspec-reference.mjs` exits 0.
+- [ ] Round-C dual-channel implementation review approval recorded.
+
+## CP4 — Truth surfaces and audit
+
+- [ ] Four spec deltas validate strict; AGENTS.md decision + live pin; CLAUDE.md report pointer; READMEs
+      (`README.md`, `README-zh.md`, `packages/cli/README.md`) state v25/2.5; major changeset.
+- [ ] Mechanical full-repo grep audit for old/new literals with positive control, every hit classified;
+      no live current-pin statement left on 2.4.2/4f28a56a; header obligation satisfied for every changed
+      TS/TSX file.
+
+## CP5 — Delivery and release
+
+- [ ] Full gates green (format:check, lint:ci, typecheck, test:ci, test:browser:ci) with environment
+      baseline recorded if macOS watcher tests fail identically on untouched main.
+- [ ] Implementation PR opened, CI green, merged with verified `mergedAt`; archive applied with pinned
+      CLI and validation passing; archive PR merged with verified `mergedAt`.
+- [ ] Release (Manager Mode per active request step 6): `changeversion` from main checkout; version PR
+      CI green/merged; release workflow success; four independent facts per package (main head, tags,
+      GitHub Release, npm per-package latest/version); gitlink stays `7c853de7...`; cleanup and residue
+      audit reported.
