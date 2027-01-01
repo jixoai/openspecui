@@ -1,5 +1,5 @@
 <!--
-Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
 1. Document the current OpenSpec compatibility and project workflow.
 2. Document serve, App-daemon, Direct Web, and static-export commands.
 3. Document project hooks without hiding OpenSpec CLI authority.
@@ -15,6 +15,7 @@ Original request (2026-11-04): "后每隔 3 天检查一下有没有需要更新
 Original request (2026-11-11): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" — the OpenSpecUI 17 line for OpenSpec CLI 1.17.x.
 Original request (2026-12-05): "我们不用做 18.0.0，直接一步到位，做 23.0.0+" / "18 是一个错误的版本号，你要理解我们版本映射关系" — OpenSpecUI 23 for OpenSpec CLI 2.3.x (the major encodes CLI major+minor).
 2026-12-23 (update-openspec-cli-242): OpenSpecUI 24 for OpenSpec CLI 2.4.x; upgrade command advances to `@2.4`, 2.4.0–2.4.2 carry-forward wording recorded.
+2027-01-01 (update-openspec-cli-25): OpenSpecUI 25 for OpenSpec CLI 2.5.x; upgrade command advances to `@2.5`, trackingFiles apply evidence and goose/zencoder shared delivery recorded.
 -->
 
 # OpenSpec UI
@@ -27,7 +28,8 @@ OpenSpecUI is a web interface for OpenSpec workflows (live mode + static export)
 
 | OpenSpecUI         | OpenSpec CLI line                                          |
 | ------------------ | ---------------------------------------------------------- |
-| `@latest` / `@^24` | current + supported: `>=2.4.0 <2.5.0`                      |
+| `@latest` / `@^25` | current + supported: `>=2.5.0 <2.6.0`                      |
+| `@^24` (legacy)    | current + supported: `>=2.4.0 <2.5.0`                      |
 | `@^23` (legacy)    | current + supported: `>=2.3.0 <2.4.0`                      |
 | `@^17` (legacy)    | current + supported: `>=1.17.0 <1.18.0`                    |
 | `@^16` (legacy)    | current + supported: `>=1.16.0 <1.17.0`                    |
@@ -46,9 +48,9 @@ OpenSpecUI is a web interface for OpenSpec workflows (live mode + static export)
 | `@^1`              | `>=1.0.0 <1.2.0`                                           |
 
 OpenSpecUI major versions encode OpenSpec CLI's major and minor: `1.7 -> 7`, `1.13 -> 13`,
-`1.17 -> 17`, `2.3 -> 23`, and now `2.4 -> 24`. OpenSpecUI 24 adapts OpenSpec CLI 2.4.x as a single-series
-line: stable 2.4.x is current and recommended, and `2.5` is not pre-claimed — when it ships, admission is
-a separately verified decision. OpenSpecUI 23 remains the historical 2.3.x product line, OpenSpecUI 17 the
+`1.17 -> 17`, `2.3 -> 23`, `2.4 -> 24`, and now `2.5 -> 25`. OpenSpecUI 25 adapts OpenSpec CLI 2.5.x as a single-series
+line: stable 2.5.x is current and recommended, and `2.6` is not pre-claimed — when it ships, admission is
+a separately verified decision. OpenSpecUI 24 remains the historical 2.4.x product line, OpenSpecUI 23 the historical 2.3.x line, OpenSpecUI 17 the
 historical 1.17.x line, OpenSpecUI 16 the historical 1.16.x line, OpenSpecUI 15 the historical 1.15.x line.
 
 Legacy docs:
@@ -82,31 +84,38 @@ Direct Project Web defaults to `http://localhost:3100` when that presentation is
 
 ## OpenSpec CLI Compatibility
 
-- OpenSpecUI 24 accepts stable OpenSpec CLI `>=2.4.0 <2.5.0` and recommends the 2.4 line.
-- Stable 2.4.x is identified as the current line; this is a single-series window.
-- OpenSpec CLI `<2.4.0` (including the whole 1.x history and the 2.0-2.3 lines below this floor),
-  CLI `>=2.5.0`, and every prerelease are unsupported by OpenSpecUI 24 and blocked by default.
+- OpenSpecUI 25 accepts stable OpenSpec CLI `>=2.5.0 <2.6.0` and recommends the 2.5 line.
+- Stable 2.5.x is identified as the current line; this is a single-series window.
+- OpenSpec CLI `<2.5.0` (including the whole 1.x history and the 2.0-2.4 lines below this floor),
+  CLI `>=2.6.0`, and every prerelease are unsupported by OpenSpecUI 25 and blocked by default.
 - The upstream npm package now requires Node.js `>=22.20.0`; the standalone binary does not use
   Node. The repository root declares the same floor for contributors and fixtures.
 - If an incompatible CLI executable is available, the mismatch Dialog offers **Skip version check**.
   This bypass is held only by the current page runtime, clears on refresh/reopen, and does not
   create a compatibility promise.
 
-OpenSpecUI 24 adapts OpenSpec CLI 2.4.x. This line adds presets: a linked preset collection supplies
-a change's schema, context, rules, operation guidance, and lifecycle actions, so a change may declare
-`preset:` instead of `schema:`. It also adds per-project store checkouts — `store:` accepts
-`{ id, checkout: dedicated }`, and `store bind|unbind` manage the checkout — plus a pinned `asks`
-fact on `update --dry-run --json` (whether an interactive update would prompt) and, from 2.4.1,
-machine-wide `globalSkills` rows with per-file edit classification. `preset *` (no `--json`) and the
-checkout lifecycle remain CLI-owned; OpenSpecUI reads and preserves the declarations without creating
-or binding checkouts. The 2.3 Agent model carries forward unchanged across 2.4.0–2.4.2. Agent skills come from one global
+OpenSpecUI 25 adapts OpenSpec CLI 2.5.x. This line adds one contract member: `instructions apply --json`
+now requires `trackingFiles` — the absolute path of every existing file holding the change's tracked
+tasks, each once (`[]` when no tracking is configured or no file exists yet; an unreadable tracked
+file stays listed and also appears in `unavailableTrackingFiles`). The parsed `tasks` list is
+deprecated and will be removed in the next major, but is still returned unchanged. The 2.5 line also
+splits skill guidance into `references/` for every workflow skill (default core installs 7 skills and
+19 reference files; a custom all-workflow profile installs 13 skills and 24 reference files), makes
+goose and zencoder universal shared-delivery tools, preserves CRLF/config comments on edits, and
+distinguishes unreadable preset metadata as `preset_unreadable`. Presets and store checkouts carry
+forward unchanged: a linked preset collection supplies a change's schema, context, rules, operation
+guidance, and lifecycle actions, so a change may declare `preset:` instead of `schema:`; `store:`
+accepts `{ id, checkout: dedicated }` and `store bind|unbind` manage the checkout; `update --dry-run
+--json` carries the pinned `asks` fact and machine-wide `globalSkills` rows with per-file edit
+classification. `preset *` (no `--json`) and the checkout lifecycle remain CLI-owned; OpenSpecUI reads
+and preserves the declarations without creating or binding checkouts. Agent skills come from one global
 install: a
 universal tool reads the shared `~/.agents/skills` tree, and every other tool reads its own global
 folder from the installer catalog (a project may still keep its own copy). Command files are no
 longer generated at all, so `delivery` is a retired key that older configs may still carry and
 OpenSpecUI presents as evidence rather than a lever. The admitted
 inventory is 87 tools — 49 registry-declared plus 38 supplied by the upstream installer catalog —
-with Amazon Q Developer retired in favour of Kiro; upstream added no tools in 2.4.0–2.4.2.
+with Amazon Q Developer retired in favour of Kiro; upstream added no tools in 2.4.0–2.5.0.
 Generator provenance moves from a `SKILL.md`
 stamp to the installer's `~/.agents/.skill-lock.json`, which OpenSpecUI reads so a fresh install is
 not misreported as stale. The 2.3 line adds one command group, `lifecycle`, whose resolved actions
@@ -118,7 +127,7 @@ instruction-file updater). Never switch an install to a different method on your
 Upgrade CLI:
 
 ```bash
-npm install -g @fission-ai/openspec@2.4
+npm install -g @fission-ai/openspec@2.5
 ```
 
 Standalone CLI installs instead follow the CLI's own distribution commands:

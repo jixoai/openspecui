@@ -139,7 +139,7 @@ describe('PlanningCliProjectionDataSchema opsx-apply-instructions passthrough', 
     })
 
     if (parsed.kind !== 'opsx-apply-instructions') throw new Error('expected apply projection')
-    const first: { sourcePath: string | undefined; line: number | undefined } =
+    const first: { sourcePath?: string | undefined; line?: number | undefined } =
       parsed.value.tasks[0]!
     expect(first.sourcePath).toBe(
       '/private/tmp/os113-slice2.SykHfF/openspec/changes/no-specs-but-tasks/tasks.md'
@@ -289,7 +289,21 @@ describe('PlanningCliProjectionDataSchema opsx-change-list namespace/warnings', 
       'openspec/changes/area is not a change; it wraps nested change directories area/alpha and area/beta.',
   }
 
-  function changeListPayload() {
+  function changeListPayload(): {
+    kind: 'opsx-change-list'
+    value: string[]
+    entries: Array<{
+      name: string
+      completedTasks: number
+      totalTasks: number
+      lastModified: string
+      status: 'in-progress' | 'complete' | 'no-tasks'
+      archived?: boolean
+    }>
+    namespaces: string[]
+    warnings: (typeof nestedWarning)[]
+    evidence: typeof changeListEvidence
+  } {
     return {
       kind: 'opsx-change-list' as const,
       // Kernel-filtered actionable-only members: the namespace entry never appears here.

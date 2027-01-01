@@ -1,11 +1,11 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Prove the OpenSpec 2.4.2 project-config failure as an executable fact: a broken
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Prove the OpenSpec 2.5.0 project-config failure as an executable fact: a broken
  *    `openspec/config.yaml` makes `validate` answer a bare `{ status: [...] }` envelope at a
  *    non-zero exit, for both codes and for the findings transport.
  * 2. Prove a healthy project keeps the ordinary report and findings document shapes, so the
  *    new envelope is a distinct decode branch rather than a reshaped report.
- * 3. Keep the fixture initialized first: without `openspec init` both the pinned 2.4.2 executable
+ * 3. Keep the fixture initialized first: without `openspec init` both the pinned 2.5.0 executable
  *    and the retained 1.16.1 carry-forward executable answer the identical
  *    `invalid_store_pointer`, so the uninitialized fixture would not discriminate between the two
  *    lines.
@@ -21,15 +21,17 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The bare
+ *   pinned 2.5.0 executable through the v23 helper (v17 identifiers retired). The bare
  *   `{ status: [...] }` config-failure envelope and both codes are unchanged on 2.3.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -37,15 +39,15 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV24Version,
-} from './__tests__/official-cli-v24-fixtures.js'
+  type PinnedOpenspecV25Version,
+} from './__tests__/official-cli-v25-fixtures.js'
 import { CliDiagnosticFailureSchema } from './cli-contracts/common.js'
 import { CliValidateFindingsSchema, CliValidateReportSchema } from './cli-contracts/workflow.js'
 
 const BROKEN_YAML = 'schema: [unclosed\n  bad: : :\n'
 
 async function initProject(
-  version: PinnedOpenspecV24Version,
+  version: PinnedOpenspecV25Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -58,7 +60,7 @@ async function initProject(
   expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
 }
 
-describe('pinned OpenSpec 2.4 project-config failure fixtures', () => {
+describe('pinned OpenSpec 2.5 project-config failure fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -66,7 +68,7 @@ describe('pinned OpenSpec 2.4 project-config failure fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`fails bulk validation with the diagnostic envelope on a broken config on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-config-broken`)
       const project = join(fixtureRoot, 'project')
@@ -182,4 +184,51 @@ describe('pinned OpenSpec 2.4 project-config failure fixtures', () => {
       expect(CliValidateFindingsSchema.parse(findingsPayload)).toBeTruthy()
     }, 60_000)
   }
+  it('keeps CRLF line endings and comments when editing an existing config on 2.5.0', async () => {
+    fixtureRoot = await createPinnedFixtureRoot('cli-25-config-crlf')
+    const project = join(fixtureRoot, 'project')
+    const env = pinnedFixtureEnv(fixtureRoot)
+    await mkdir(join(project, 'openspec'), { recursive: true })
+    // Minimal CRLF config: the pinned fixture shape. On this exact document 2.4.2 normalizes
+    // every line to LF while 2.5.0 edits in place and preserves CRLF.
+    await writeFile(
+      join(project, 'openspec', 'config.yaml'),
+      'schema: spec-driven\r\n# header comment\r\ncontext: |\r\n  keep me\r\n# tail\r\n'
+    )
+
+    const edited = await runPinnedOpenspec(
+      '2.5.0',
+      ['schema', 'init', 'my-workflow', '--artifacts', 'proposal,specs,tasks', '--default'],
+      project,
+      env
+    )
+    expect(edited.exitCode, edited.stdout + '\n' + edited.stderr).toBe(0)
+    const bytes = await readFile(join(project, 'openspec', 'config.yaml'))
+    const text = bytes.toString('utf8')
+    expect(text).toContain('schema: my-workflow\r\n')
+    expect(text).toContain('# header comment\r\n')
+    expect(text).toContain('# tail\r\n')
+    // Every newline in the file is CRLF: the edited line and every preserved line keep CRLF.
+    expect(text.replaceAll('\r\n', '')).not.toContain('\n')
+  }, 120_000)
+
+  it('writes skillsScope: project above the config comments on fresh 2.5.0 init', async () => {
+    fixtureRoot = await createPinnedFixtureRoot('cli-25-config-skillsscope')
+    const project = join(fixtureRoot, 'project')
+    const env = pinnedFixtureEnv(fixtureRoot)
+    await mkdir(project, { recursive: true })
+
+    const initialized = await runPinnedOpenspec(
+      '2.5.0',
+      ['init', project, '--tools=claude', '--scope=project', '--no-animation'],
+      project,
+      env
+    )
+    expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
+    const config = await readFile(join(project, 'openspec', 'config.yaml'), 'utf8')
+    expect(config).toMatch(/^skillsScope: project$/m)
+    // Placement fact (identical on 2.4.2): skillsScope is written above the example comments,
+    // so it is not a boundary difference.
+    expect(config.indexOf('skillsScope: project')).toBeLessThan(config.indexOf('# '))
+  }, 120_000)
 })

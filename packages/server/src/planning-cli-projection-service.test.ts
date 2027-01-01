@@ -29,6 +29,7 @@
  *   admitted 1.17.0 line (the warning payload keeps its 1.14.0 capture provenance).
  * 2026-12-23 (update-openspec-cli-242): the fake session version rotates to the admitted 2.4.2
  *   line; invocation logging proves the batch `status --all` path is the one actually executed.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import {
   CliExecutor,
@@ -947,7 +948,7 @@ function statusFields(changeName, batch) {
 }
 
 if (args.includes('--version')) {
-  console.log('2.4.2')
+  console.log('2.5.0')
   process.exit(0)
 }
 

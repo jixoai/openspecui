@@ -16,6 +16,7 @@
  * 2026-12-07 (target/openspec-cli-2): the two delivery-selection cases move their dirty/draft
  *   lever to the profile Select and assert the retired-delivery evidence block instead.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import type { AgentIntegrationsProjection } from '@/lib/use-agent-integrations'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
@@ -404,7 +405,7 @@ describe('ConfigAgents', () => {
     const codexState = inventoryReplacement.states.find((state) => state.toolId === 'codex')
     if (!codexState) throw new Error('Codex inventory fixture is unavailable.')
     inventoryReplacement.states = inventoryReplacement.states.map((state) =>
-      state === codexState ? { ...state, generatedByVersion: '2.4.2' } : state
+      state === codexState ? { ...state, generatedByVersion: '2.5.0' } : state
     )
     useAgentIntegrationsMock.mockReturnValue({
       data: inventoryReplacement,

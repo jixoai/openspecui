@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Register lease-scoped planning-root document, OPSX Status/Instructions, Dashboard, readonly refresh, and archive procedures.
  * 2. Register CLI, Root Context, Agent delivery, configuration, Store, and terminal-result projections.
  * 3. Register binding-safe Git, Dashboard Summary v2, terminal, system, notification, and recovery procedures.
@@ -49,6 +49,7 @@
  * Original request (2026-09-12): "Openspec 1.13.0 释放了，你更新一下，调查变更内容，然后开始规划适配工作，我们将用标准工作流worktree来推进。让 codex 参与。"
  * 2026-12-23 (update-openspec-cli-242): Agent update-plan preview comment cites the admitted 2.4 line; no behavior change.
 
+ * 2027-01-01 (update-openspec-cli-25): Agent update-plan preview comment cites the admitted 2.5 line; no behavior change.
  */
 import type {
   ChangeFile,
@@ -1766,7 +1767,7 @@ export const changeRouter = router({
   /**
    * CLI MODIFIED-delta diff evidence for the Change Evidence tab (live-only, gated on the
    * admitted line's `requirementDiff` capability, declared since 1.12 and carried by the admitted
-   * 2.4 line).
+   * 2.5 line).
    *
    * Separately fetched CLI evidence over `show <change> --json --diff`: the local delta parser
    * keeps owning the delta display and this projection never recomputes a diff. Sessions
@@ -2520,7 +2521,7 @@ export const agentIntegrationsRouter = router({
 
   /**
    * Preview what the real Agent update would change, without writing (OpenSpec 1.15+;
-   * the admitted 2.4 line carries it).
+   * the admitted 2.5 line carries it).
    *
    * The dry-run plan is CLI-owned evidence decoded through the typed UpdatePlan contract:
    * `changes`/`notes`/`failures` are always arrays, per-tool `failures` are plan data

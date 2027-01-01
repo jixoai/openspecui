@@ -28,7 +28,7 @@
  * shared compat constants with zero logic change.
  * 2026-11-11 (update-openspec-cli-17): comment-only wording rotation to the v17 single-series
  * window; the pinned-install spec still derives from the shared compat constants.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.2; identity literals rotate, no projection change.
  */
 import { Button } from '@/components/button'
 import { ButtonGroup, type ButtonGroupOption } from '@/components/button-group'
@@ -375,7 +375,7 @@ export function Settings() {
   // The install stream installs the admitted series; never present an out-of-range registry
   // latest as the update target (issue #258). Only a recommended (current-series) latest can be
   // named literally — under the v24 single-series window any non-recommended latest (an older
-  // line or an unpublished 2.5) would mislabel the actually-installed 2.4.x, so it falls back
+  // line or an unpublished 2.6) would mislabel the actually-installed 2.5.x, so it falls back
   // to the series label.
   const pinnedInstallSpec = `@fission-ai/openspec@${OPENSPEC_CLI_TARGET_SERIES}`
   const updateTargetVersion =

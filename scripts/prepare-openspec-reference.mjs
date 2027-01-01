@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Initialize the pinned OpenSpec reference submodule for clean CI checkouts.
  * 2. Build the ignored CLI distribution consumed by pinned integration fixtures.
  * 3. Reject submodule drift before any fixture can execute a different upstream revision.
@@ -48,6 +48,8 @@
  *   (579fcac5) and opens the `>=1.17.0 <1.18.0` window.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation moves the pin from
  *   v2.4.1 (28818247) to the released v2.4.2 tag (4f28a56a) inside the unchanged v24 window.
+ * 2027-01-01 (update-openspec-cli-25): the v25 admission line moves the pin from v2.4.2
+ *   (4f28a56a) to the released v2.5.0 tag (7c853de7) and opens the `>=2.5.0 <2.6.0` window.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -57,7 +59,7 @@ import { resolvePnpmInvocation } from './lib/pnpm-invocation.mjs'
 
 const REPOSITORY_ROOT = process.cwd()
 const REFERENCE_PATH = resolve(REPOSITORY_ROOT, 'references/openspec')
-const EXPECTED_COMMIT = '4f28a56a994ddbcdd647c1639036ab8c8b6d62a6'
+const EXPECTED_COMMIT = '7c853de78c51fc31a2728296f38eae754b9798d5'
 const CLI_DIST_PATH = resolve(REFERENCE_PATH, 'dist/cli/index.js')
 
 function run(command, args, options = {}) {

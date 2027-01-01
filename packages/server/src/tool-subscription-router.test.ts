@@ -39,6 +39,7 @@
  * 2026-11-11 (update-openspec-cli-17): the admitted-session and generator-version samples
  *   rotate to 1.17.0 per the v17 window.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import {
   clearCache,
@@ -204,7 +205,7 @@ async function createRouterFixture(
   const releaseLaunchObservation = await server.observationEnvironment.acquireRoot(launchRoot)
   vi.spyOn(server.cliExecutor, 'checkAvailability').mockResolvedValue({
     available: true,
-    version: '2.4.2',
+    version: '2.5.0',
   })
   const environment = {
     kind: 'environment-global',

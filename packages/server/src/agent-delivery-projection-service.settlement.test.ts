@@ -17,6 +17,7 @@
  * 2026-11-11 (update-openspec-cli-17): admitted-session identity literals rotate to the
  *   1.17.0 line; no projection change.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -249,7 +250,7 @@ describe('AgentDeliveryProjectionService settlement seam', () => {
     const cliExecutor = {
       async checkAvailability() {
         availabilityCalls += 1
-        return { available: true, version: '2.4.2' }
+        return { available: true, version: '2.5.0' }
       },
     }
     const service = new AgentDeliveryProjectionService({

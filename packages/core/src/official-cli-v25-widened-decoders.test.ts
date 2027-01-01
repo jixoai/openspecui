@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Prove the two decoders 2.3 widened accept real 2.4.2 payloads: `validate --all` gains a
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Prove the two decoders 2.3 widened accept real 2.5.0 payloads: `validate --all` gains a
  *    `config` item plus its summary bucket, and `update --dry-run` grows four skill-reconcile
  *    note codes.
  * 2. Prove both are silent-zero traps worth fixing: before the widening the same payloads fail
@@ -8,22 +8,24 @@
  * 3. Keep the capture honest — the `config` item is captured from a real invalid-lifecycle
  *    project, not hand-authored, so a future contract change shows up as a capture drift.
  *
- * Original request (2026-12-05): "我看到的上游已经到 v2.4.1"
+ * Original request (2026-12-05): "我看到的上游已经到 v2.5.0"
  * 2026-12-07 (update-openspec-cli-2): CP4b fixture for the widened validate/update-plan decoders.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import { execFile, type ExecFileException } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   parsePinnedJson,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v24-fixtures.js'
+} from './__tests__/official-cli-v25-fixtures.js'
 import {
   CliUpdatePlanNoteSchema,
   CliUpdatePlanSchema,
@@ -31,7 +33,7 @@ import {
 } from './cli-contracts/workflow.js'
 
 /** The retained historical carry-forward executable (1.17.0) for the negative controls.
- * Under the v24 gate the below-admitted boundary is `openspec-cli-2` (2.3.0); 1.17.0 remains
+ * Under the v25 gate the below-admitted boundary is `openspec-cli-24` (2.4.2); 1.17.0 remains
  * here only as a pre-2.0 writer control and never claims current-boundary status. */
 const RETIRED_V17_BIN = resolve(
   import.meta.dirname,
@@ -63,7 +65,7 @@ async function runBoundary(
   return { exitCode: result.code ?? 1, stdout: result.stdout, stderr: result.stderr }
 }
 
-describe('pinned OpenSpec 2.4 widened decoder fixtures', () => {
+describe('pinned OpenSpec 2.5 widened decoder fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -71,7 +73,7 @@ describe('pinned OpenSpec 2.4 widened decoder fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`decodes a config item from validate --all on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-config-item`)
       const root = rootOf(fixtureRoot)

@@ -21,6 +21,7 @@
  *   sample to the newly retired 1.16.0 (accepted range moves to `>=1.17.0 <1.18.0`); the
  *   contract assertions stay unchanged because 1.17 keeps the 1.15 updateDryRun surface.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import { OpenSpecCliContractExecutor, type RootContext } from '@openspecui/core'
 import { describe, expect, it } from 'vitest'
@@ -116,7 +117,7 @@ function createPreviewCallerFixture(
 
 describe('agentIntegrations.updatePlanPreview transport', () => {
   it('previews the typed plan through the real contract executor on an admitted 2.4 session', async () => {
-    const fixture = createPreviewCallerFixture('2.4.2', () => ({
+    const fixture = createPreviewCallerFixture('2.5.0', () => ({
       stdout: JSON.stringify(planPayload()),
       exitCode: 0,
     }))
@@ -133,7 +134,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
   })
 
   it('keeps non-empty failures plan data beside exit 0, never a route error', async () => {
-    const fixture = createPreviewCallerFixture('2.4.2', () => ({
+    const fixture = createPreviewCallerFixture('2.5.0', () => ({
       stdout: JSON.stringify(planPayload()),
       exitCode: 0,
     }))
@@ -143,7 +144,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
   })
 
   it('surfaces the failed-command envelope as executed evidence with diagnostics and a null plan', async () => {
-    const fixture = createPreviewCallerFixture('2.4.2', () => ({
+    const fixture = createPreviewCallerFixture('2.5.0', () => ({
       stdout: JSON.stringify(updateErrorEnvelope()),
       exitCode: 1,
     }))
@@ -172,7 +173,7 @@ describe('agentIntegrations.updatePlanPreview transport', () => {
     const result = await fixture.caller.agentIntegrations.updatePlanPreview(undefined)
     expect(result).toMatchObject({
       kind: 'unavailable',
-      reason: expect.stringContaining('>=2.4.0 <2.5.0'),
+      reason: expect.stringContaining('>=2.5.0 <2.6.0'),
     })
     expect(fixture.executedArgv).toEqual([])
   })

@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove the 2.3+ command-file reconcile as an executable fact over a real 1.17-era project:
  *    the CLI removes the five untouched generated command files, keeps the hand-edited one,
  *    and reports both the removal count and the kept path. 2.0 retired command generation,
@@ -22,25 +22,27 @@
  *   and changed the legacy-migration plan rows. Measured against the pinned binary on
  *   projects initialized by 1.17.0, so the fixture still proves the reconcile over the exact
  *   on-disk state a real upgrade meets.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import { execFile } from 'node:child_process'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedVersion,
   parsePinnedJson,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v24-fixtures.js'
+} from './__tests__/official-cli-v25-fixtures.js'
 import { CliUpdatePlanSchema } from './cli-contracts/workflow.js'
 
 /** The retained historical carry-forward executable (1.17.0), used as the pre-2.0 project writer.
- * Under the v24 gate the below-admitted boundary is `openspec-cli-2` (2.3.0); this control stays
+ * Under the v25 gate the below-admitted boundary is `openspec-cli-24` (2.4.2); this control stays
  * because 1.17.0 writes the legacy command files the 2.4 reconcile proof needs on disk. */
 const BOUNDARY_V17_BIN = resolve(
   import.meta.dirname,
@@ -80,7 +82,7 @@ const ALL_COMMAND_FILES = [
   'update.md',
 ]
 
-describe('pinned OpenSpec 2.4 update reconcile fixtures', () => {
+describe('pinned OpenSpec 2.5 update reconcile fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -88,7 +90,7 @@ describe('pinned OpenSpec 2.4 update reconcile fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`keeps a hand-edited command while removing the other five on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-update-reconcile-kept`
@@ -290,7 +292,7 @@ describe('pinned OpenSpec 2.4 update reconcile fixtures', () => {
 })
 
 async function updatedIsIdempotent(
-  version: (typeof PINNED_OPENSPEC_V24_VERSIONS)[number],
+  version: (typeof PINNED_OPENSPEC_V25_VERSIONS)[number],
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<boolean> {

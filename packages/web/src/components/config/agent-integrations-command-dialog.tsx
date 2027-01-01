@@ -16,6 +16,7 @@
  * 2026-12-13 (update-openspec-cli-24): the 2.4 plan gains `asks` and `globalSkills`; both render as
  *   evidence beside the existing project rows and neither gates the Run control.
  * 2026-12-23 (update-openspec-cli-242): current-line comment rotates to the admitted 2.4 line; no behavior change.
+ * 2027-01-01 (update-openspec-cli-25): current-line comment rotates to the admitted 2.5 line; no behavior change.
  */
 import { CliTerminal } from '@/components/cli-terminal'
 import { Dialog } from '@/components/dialog'

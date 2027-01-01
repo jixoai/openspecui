@@ -326,15 +326,9 @@ importers:
       openspec-cli-18:
         specifier: npm:@fission-ai/openspec@1.8.0
         version: '@fission-ai/openspec@1.8.0(@types/node@22.19.1)'
-      openspec-cli-2:
-        specifier: npm:@fission-ai/openspec@2.3.0
-        version: '@fission-ai/openspec@2.3.0(@types/node@22.19.1)'
       openspec-cli-24:
         specifier: npm:@fission-ai/openspec@2.4.2
         version: '@fission-ai/openspec@2.4.2(@types/node@22.19.1)'
-      openspec-cli-240:
-        specifier: npm:@fission-ai/openspec@2.4.0
-        version: '@fission-ai/openspec@2.4.0(@types/node@22.19.1)'
       openspec-cli-25:
         specifier: npm:@fission-ai/openspec@2.5.0
         version: '@fission-ai/openspec@2.5.0(@types/node@22.19.1)'
@@ -2218,22 +2212,6 @@ packages:
         integrity: sha512-xtKj5hI/kBgxJjIsCk1r3LnPbwqS41/xnDy8JTtz1B78S0Ydj276GBR4BxYkd6WUpspPA07T0BjcgmUBYgl3zA==,
       }
     engines: { node: '>=20.19.0' }
-    hasBin: true
-
-  '@fission-ai/openspec@2.3.0':
-    resolution:
-      {
-        integrity: sha512-WhV/S7DBDKW0ukNjfIXV8nNpmUCK6u/1xGvpudWBgztnBNbwMsBCjuwL56InmIwhXQI9iEC8IWo9wrfrcLs6VQ==,
-      }
-    engines: { node: '>=22.20.0' }
-    hasBin: true
-
-  '@fission-ai/openspec@2.4.0':
-    resolution:
-      {
-        integrity: sha512-FJTFweSS7fTSRQkK3wPkQk7j+QbBqHi4RX30uGQMJpJVtffaPyM/sIdTXOKwyiNAYFZVV6lOeqqWO8fQVT7eRQ==,
-      }
-    engines: { node: '>=22.20.0' }
     hasBin: true
 
   '@fission-ai/openspec@2.4.2':
@@ -13825,42 +13803,6 @@ snapshots:
       fast-glob: 3.3.3
       ora: 9.4.1
       yaml: 2.9.0
-      zod: 4.4.3
-    transitivePeerDependencies:
-      - '@types/node'
-
-  '@fission-ai/openspec@2.3.0(@types/node@22.19.1)':
-    dependencies:
-      '@inquirer/core': 12.0.1(@types/node@22.19.1)
-      '@inquirer/prompts': 8.7.0(@types/node@22.19.1)
-      brace-expansion: 5.0.12
-      chalk: 6.0.1
-      commander: 14.0.3
-      cross-spawn: 7.1.2
-      diff: 9.0.0
-      ora: 9.4.1
-      picomatch: 4.0.7
-      skills: 1.9.0
-      tinyglobby: 0.2.17
-      yaml: 2.9.0
-      zod: 4.4.3
-    transitivePeerDependencies:
-      - '@types/node'
-
-  '@fission-ai/openspec@2.4.0(@types/node@22.19.1)':
-    dependencies:
-      '@inquirer/core': 12.0.1(@types/node@22.19.1)
-      '@inquirer/prompts': 8.7.0(@types/node@22.19.1)
-      brace-expansion: 5.0.12
-      chalk: 6.0.1
-      commander: 14.0.3
-      cross-spawn: 7.1.2
-      diff: 9.0.0
-      ora: 9.4.1
-      picomatch: 4.0.7
-      skills: 1.9.0
-      tinyglobby: 0.2.17
-      yaml: 2.9.1
       zod: 4.4.3
     transitivePeerDependencies:
       - '@types/node'

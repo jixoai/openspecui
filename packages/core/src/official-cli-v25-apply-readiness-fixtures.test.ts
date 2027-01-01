@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.2 Apply readiness contract (`instructions apply
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.5.0 Apply readiness contract (`instructions apply
  *    --json`) against a real fixture repo: the blocked-state build-order closure and
  *    the ready-state no-delta-specs advisory.
  * 2. Prove `missingPrerequisites` is additive readiness evidence, never a new gate:
@@ -16,22 +16,24 @@
  * 5. Prove the 1.13.2 tracking-evidence members carried forward on the 1.14 executable:
  *    every standard-schema payload emits `taskTrackingConfigured: true` with
  *    `unavailableTrackingFiles` absent.
- * 6. Prove glob-tracked aggregation through a project-local custom schema
+ * 6. Prove `trackingFiles` (OpenSpec 2.5 required member) lists every existing tracked
+ *    file, each once, across the single/glob/untracked/missing/unreadable branches.
+ * 7. Prove glob-tracked aggregation through a project-local custom schema
  *    (`*`-class `apply.tracks` over two files): `tasks`/`progress` aggregate across every
  *    matched file; zero matches keep `taskTrackingConfigured: true` with empty `tasks`
  *    (configured-but-unmatched is not no-tracking) and the tracking-file-missing branch.
- * 7. Prove matched-but-unreadable tracking files (POSIX chmod 000, non-root only)
+ * 8. Prove matched-but-unreadable tracking files (POSIX chmod 000, non-root only)
  *    surface as `unavailableTrackingFiles` absolute-path + reason evidence, the
  *    readable file still contributes tasks, `state` stays `ready` while readable tasks
  *    remain (with the not-verified instruction suffix) and blocks with
  *    "No readable task descriptions are available." when none remain — evidence only,
  *    never a synthesized gate, per `references/openspec-1.13.2-report.md` P1.
- * 8. (2026-10-02, target-openspec-cli-114-line Slice 5) Prove the 1.14 LocatedTask
+ * 9. (2026-10-02, target-openspec-cli-114-line Slice 5) Prove the 1.14 LocatedTask
  *    members on the executed executable: every task carries an absolute `sourcePath`
  *    plus its 1-based `line`, including per-file locations across a glob-tracked
  *    aggregate — verbatim CLI evidence OpenSpecUI never re-derives, per
  *    `references/openspec-1.14.0-report.md` section 2.
- * 9. (2026-10-06, update-openspec-cli-1141) Prove the 1.14.1 completion/archive
+ * 10. (2026-10-06, update-openspec-cli-1141) Prove the 1.14.1 completion/archive
  *    separation on the `all_done` state: every tracked task done keeps the state
  *    value, while the instruction reports completion and asks for review or
  *    verification before archiving — the payload never claims the change
@@ -54,15 +56,17 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Every
+ *   pinned 2.5.0 executable through the v23 helper (v17 identifiers retired). Every
  *   assertion still holds on 2.3 as measured, so no expectation changed.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import { chmod, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -70,12 +74,12 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV24Version,
-} from './__tests__/official-cli-v24-fixtures.js'
+  type PinnedOpenspecV25Version,
+} from './__tests__/official-cli-v25-fixtures.js'
 import { CliApplyInstructionsSuccessSchema } from './cli-contracts/workflow.js'
 
 async function initProject(
-  version: PinnedOpenspecV24Version,
+  version: PinnedOpenspecV25Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -89,7 +93,7 @@ async function initProject(
 }
 
 async function newChange(
-  version: PinnedOpenspecV24Version,
+  version: PinnedOpenspecV25Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string
@@ -167,7 +171,7 @@ const RUNS_UNREADABLE_TRACKING_FIXTURE =
   typeof process.getuid === 'function' &&
   process.getuid() !== 0
 
-describe('pinned OpenSpec 2.4 apply readiness fixtures', () => {
+describe('pinned OpenSpec 2.5 apply readiness fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -175,7 +179,7 @@ describe('pinned OpenSpec 2.4 apply readiness fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`names the whole prerequisite chain on the blocked state and stays warning-free on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-apply-blocked`)
       const project = join(fixtureRoot, 'project')
@@ -315,6 +319,11 @@ describe('pinned OpenSpec 2.4 apply readiness fixtures', () => {
       // progress total, exactly what the local tracked-task projection must
       // agree with on the wildcard class.
       expect(apply.taskTrackingConfigured).toBe(true)
+      // OpenSpec 2.5 trackingFiles lists every matched existing file once, in order.
+      expect(apply.trackingFiles).toEqual([
+        join(apply.changeDir, 'docs', 'tasks-alpha.md'),
+        join(apply.changeDir, 'docs', 'tasks-beta.md'),
+      ])
       expect(apply.tasks.map((task) => task.description)).toEqual([
         'alpha done one',
         'alpha open two',
@@ -341,6 +350,43 @@ describe('pinned OpenSpec 2.4 apply readiness fixtures', () => {
       expect(apply.missingArtifacts).toBeUndefined()
       expect(apply.missingPrerequisites).toBeUndefined()
       expect(apply.warnings).toBeUndefined()
+    }, 60_000)
+
+    it(`lists the standard schema tracking file in trackingFiles on OpenSpec ${version}`, async () => {
+      fixtureRoot = await createPinnedFixtureRoot(
+        `cli-${version.replace(/\./g, '')}-apply-trackingfiles-standard`
+      )
+      const project = join(fixtureRoot, 'project')
+      const env = pinnedFixtureEnv(fixtureRoot)
+      await mkdir(project, { recursive: true })
+
+      await expectPinnedVersion(version, project, env)
+      await initProject(version, project, env)
+      await newChange(version, project, env, 'tracking-standard')
+      const changeDir = join(project, 'openspec', 'changes', 'tracking-standard')
+      await writeFile(join(changeDir, 'proposal.md'), '# Proposal\n\nTracking files single.\n')
+      await writeFile(
+        join(changeDir, 'tasks.md'),
+        ['# Tasks', '', '- [x] Done step', '- [ ] Open step', ''].join('\n')
+      )
+
+      const result = await runPinnedOpenspec(
+        version,
+        ['instructions', 'apply', '--change', 'tracking-standard', '--json'],
+        project,
+        env
+      )
+      expectPinnedJsonDiscipline(result)
+      const apply = parsePinnedSuccessJson(result, (payload) =>
+        CliApplyInstructionsSuccessSchema.parse(payload)
+      )
+
+      // OpenSpec 2.5 required member: the absolute path of the one existing tracked file.
+      expect(apply.trackingFiles).toEqual([join(apply.changeDir, 'tasks.md')])
+      // The deprecated tasks list stays required and readable under the 2.5 window.
+      expect(apply.tasks.map((task) => task.description)).toEqual(['Done step', 'Open step'])
+      expect(apply.progress).toEqual({ total: 2, complete: 1, remaining: 1 })
+      expect(apply.state).toBe('ready')
     }, 60_000)
 
     it(`keeps tracking configured with empty tasks when the apply.tracks glob matches zero files on OpenSpec ${version}`, async () => {
@@ -378,6 +424,7 @@ describe('pinned OpenSpec 2.4 apply readiness fixtures', () => {
       // fact from no-tracking, which is why the member is never a synthesized
       // `false` from empty results.
       expect(apply.taskTrackingConfigured).toBe(true)
+      expect(apply.trackingFiles).toEqual([])
       expect(apply.tasks).toEqual([])
       expect(apply.progress).toEqual({ total: 0, complete: 0, remaining: 0 })
       // Nothing matched, so nothing was unreadable: the member stays absent.
@@ -432,6 +479,12 @@ describe('pinned OpenSpec 2.4 apply readiness fixtures', () => {
           // The readable file still contributes its tasks; the unreadable one
           // becomes typed evidence instead of failing the run.
           expect(apply.taskTrackingConfigured).toBe(true)
+          // The unreadable tracked file remains listed in trackingFiles (and also appears in
+          // unavailableTrackingFiles below), while progress counts readable files only.
+          expect(apply.trackingFiles).toEqual([
+            join(apply.changeDir, 'docs', 'tasks-alpha.md'),
+            join(apply.changeDir, 'docs', 'tasks-beta.md'),
+          ])
           expect(apply.tasks.map((task) => task.description)).toEqual([
             'alpha done one',
             'alpha open two',
@@ -480,6 +533,9 @@ describe('pinned OpenSpec 2.4 apply readiness fixtures', () => {
           )
 
           expect(blockedApply.state).toBe('blocked')
+          expect(blockedApply.trackingFiles).toEqual([
+            join(blockedApply.changeDir, 'docs', 'tasks-beta.md'),
+          ])
           expect(blockedApply.tasks).toEqual([])
           expect(blockedApply.taskTrackingConfigured).toBe(true)
           expect(blockedApply.unavailableTrackingFiles).toHaveLength(1)
@@ -527,6 +583,7 @@ describe('pinned OpenSpec 2.4 apply readiness fixtures', () => {
       // done, the state value is unchanged, and the instruction asks for review or
       // verification before archiving instead of declaring archive readiness.
       expect(apply.state).toBe('all_done')
+      expect(apply.trackingFiles).toEqual([join(apply.changeDir, 'tasks.md')])
       expect(apply.progress).toEqual({ total: 2, complete: 2, remaining: 0 })
       expect(apply.instruction).toContain('All tracked tasks are complete.')
       expect(apply.instruction).toContain('before archiving')

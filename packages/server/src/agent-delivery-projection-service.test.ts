@@ -29,6 +29,7 @@
  * 2026-11-11 (update-openspec-cli-17): the admitted-session identity rotates to 1.17.0; every
  *   positive stamp, version, and selection expectation follows the v17 line.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 
 import {
@@ -54,7 +55,7 @@ import type { ProjectionWorkSubscription } from './projection-work/index.js'
 
 const REACTIVE_MISSING_PATH_FALLBACK_MS = 1_000
 const cliExecutor = {
-  checkAvailability: async () => ({ available: true, version: '2.4.2' }),
+  checkAvailability: async () => ({ available: true, version: '2.5.0' }),
 }
 const cliCommandAuthority = {
   getCliCommand: async () => ['not-an-importable-openspec-runner'],
@@ -397,7 +398,7 @@ describe('AgentDeliveryProjectionService', () => {
 
     try {
       const current = await service.getCurrent()
-      // No live CLI means no admitted inventory: the pinned 2.4.2 generator version must not
+      // No live CLI means no admitted inventory: the pinned 2.5.0 generator version must not
       // fabricate one.
       expect(current.registry).toEqual([])
       expect(current.states).toEqual([])
@@ -556,7 +557,7 @@ describe('AgentDeliveryProjectionService', () => {
       observationEnvironment,
       cliExecutor: {
         ...cliExecutor,
-        checkAvailability: async () => ({ available: true, version: '2.4.2' }),
+        checkAvailability: async () => ({ available: true, version: '2.5.0' }),
       },
       cliCommandAuthority,
     })
@@ -569,7 +570,7 @@ describe('AgentDeliveryProjectionService', () => {
       // 2.4 adds no upstream tools), and the service projection agrees exactly with the
       // Core series selector over the same detected version (the service strips the
       // selector's internal provenance fields before publishing).
-      const admitted = selectAgentDeliveryRegistry('2.4.2')
+      const admitted = selectAgentDeliveryRegistry('2.5.0')
       expect(admitted.length).toBeGreaterThan(0)
       expect(current.registry.map((tool) => tool.value)).toEqual(admitted.map((tool) => tool.value))
       expect(findToolState(current, 'claude')).toMatchObject({

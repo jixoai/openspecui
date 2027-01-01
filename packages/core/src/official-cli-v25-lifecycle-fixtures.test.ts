@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Prove the 2.3-introduced lifecycle surface end to end on the pinned 2.4.2 executable: the hook list, the
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Prove the 2.3-introduced lifecycle surface end to end on the pinned 2.5.0 executable: the hook list, the
  *    `--at` variant, and an authored `description` surviving the projection.
  * 2. Prove the two failure codes are distinct and typed — `invalid_lifecycle_config` for a broken
  *    block, `invalid_lifecycle_hook` for an unknown hook — and that neither is ever answered as a
@@ -8,22 +8,24 @@
  * 3. Prove the authored shape differs from the resolved one (mode lives on the trigger upstream),
  *    because writing the decode against the wrong one is the failure this fixture exists to catch.
  *
- * Original request (2026-12-05): "我看到的上游已经到 v2.4.1"
+ * Original request (2026-12-05): "我看到的上游已经到 v2.5.0"
  * 2026-12-07 (update-openspec-cli-2): CP4 lifecycle-contract fixture.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedVersion,
   parsePinnedJson,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v24-fixtures.js'
+} from './__tests__/official-cli-v25-fixtures.js'
 import {
   CliApplyInstructionsSuccessSchema,
   CliArchiveInstructionsSchema,
@@ -47,7 +49,7 @@ lifecycle:
       mode: suggest
 `
 
-describe('pinned OpenSpec 2.4 lifecycle contract fixtures', () => {
+describe('pinned OpenSpec 2.5 lifecycle contract fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -55,7 +57,7 @@ describe('pinned OpenSpec 2.4 lifecycle contract fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`projects the resolved hook list on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-lifecycle-list`

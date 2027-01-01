@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.2 CLI against machine `defaultStore` root
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.5.0 CLI against machine `defaultStore` root
  *    selection.
  * 2. Prove effective, absent, and stale fallback outcomes preserve upstream provenance
  *    and fixes on the admitted 2.4 single-series window.
@@ -32,15 +32,17 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Machine
+ *   pinned 2.5.0 executable through the v23 helper (v17 identifiers retired). Machine
  *   `defaultStore` root selection answers identically on 2.3, so no expectation changed.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   parsePinnedJson,
@@ -48,12 +50,12 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v24-fixtures.js'
+} from './__tests__/official-cli-v25-fixtures.js'
 import { CliDiagnosticFailureSchema } from './cli-contracts/common.js'
 import { CliContextSchema, CliDoctorSchema } from './cli-contracts/store.js'
 import { CliWorkflowStatusSuccessSchema } from './cli-contracts/workflow.js'
 
-describe('pinned OpenSpec 2.4 defaultStore fixtures', () => {
+describe('pinned OpenSpec 2.5 defaultStore fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -61,7 +63,7 @@ describe('pinned OpenSpec 2.4 defaultStore fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`reports global_default only when the configured Store is selected effectively on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-default-store`)
       const storeRoot = join(fixtureRoot, 'team-context')

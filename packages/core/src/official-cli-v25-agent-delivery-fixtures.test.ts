@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.2 delivery contract against an isolated machine
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.5.0 delivery contract against an isolated machine
  *    environment: the default init scope is **global**, so the default core profile writes
  *    seven skills (six workflows plus the `openspec` router) into `$HOME/.agents/skills/`
  *    and no project artifacts at all. Command generation is retired in 2.0, so no
@@ -34,7 +34,9 @@
  *   skills in `$HOME/.agents/skills/`, 0 project files), `--scope project` is the opt-out
  *   that writes `.agents/skills/` + `.openspec-target` + a link tree, no scope generates
  *   command files, and the restart hint surface is now `skills`.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import {
   access,
@@ -52,11 +54,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   createPinnedFixtureRoot,
   expectPinnedVersion,
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v24-fixtures.js'
+} from './__tests__/official-cli-v25-fixtures.js'
 
 /**
  * The default core profile's skill ids on 2.3, plus the router skill every profile
@@ -82,7 +84,7 @@ async function pathExists(path: string): Promise<boolean> {
   }
 }
 
-describe('pinned OpenSpec 2.4 Agent delivery fixtures', () => {
+describe('pinned OpenSpec 2.5 Agent delivery fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -90,7 +92,7 @@ describe('pinned OpenSpec 2.4 Agent delivery fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`delivers seven global skills for codeassistant and no project artifacts on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-codeassistant`)
       const project = join(fixtureRoot, 'project')
@@ -330,5 +332,33 @@ describe('pinned OpenSpec 2.4 Agent delivery fixtures', () => {
       // Command generation is retired in 2.0 on this scope too: no commands tree exists.
       expect(await pathExists(join(project, '.claude', 'commands'))).toBe(false)
     }, 60_000)
+
+    it(`delivers goose and zencoder only through the shared .agents tree on OpenSpec ${version}`, async () => {
+      fixtureRoot = await createPinnedFixtureRoot(
+        `cli-${version.replace(/\./g, '')}-goose-zencoder`
+      )
+      const project = join(fixtureRoot, 'project')
+      const env = pinnedFixtureEnv(fixtureRoot)
+      await mkdir(project, { recursive: true })
+
+      await expectPinnedVersion(version, project, env)
+      const initialized = await runPinnedOpenspec(
+        version,
+        ['init', project, '--tools', 'goose,zencoder', '--scope', 'project'],
+        project,
+        env
+      )
+      expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
+
+      // 2.5.0's installer catalog makes both tools universal: neither writes its own folder.
+      expect(await pathExists(join(project, '.goose'))).toBe(false)
+      expect(await pathExists(join(project, '.zencoder'))).toBe(false)
+      const skillRoot = join(project, '.agents', 'skills')
+      expect(await pathExists(join(skillRoot, 'openspec-explore', 'SKILL.md'))).toBe(true)
+      const target = await readFile(join(skillRoot, '.openspec-target'), 'utf8')
+      expect(target).toContain('goose')
+      expect(target).toContain('zencoder')
+      expect(target).not.toContain('own-files')
+    }, 120_000)
   }
 })

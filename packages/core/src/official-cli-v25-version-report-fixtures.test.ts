@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.2 `openspec version --json` command (new in
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.5.0 `openspec version --json` command (new in
  *    1.14) against the isolated fixture environment: the typed envelope decodes with
  *    `schemaVersion: 1`, the running `version`, and the resolved `install` facts.
  * 2. Prove the no-probe default: without `--check` the `update` member stays absent
@@ -21,15 +21,17 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). The
+ *   pinned 2.5.0 executable through the v23 helper (v17 identifiers retired). The
  *   schemaVersion-1 install envelope is unchanged on 2.3.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -37,10 +39,10 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-} from './__tests__/official-cli-v24-fixtures.js'
+} from './__tests__/official-cli-v25-fixtures.js'
 import { CliVersionSchema } from './cli-contracts/workflow.js'
 
-describe('pinned OpenSpec 2.4 version report fixtures', () => {
+describe('pinned OpenSpec 2.5 version report fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -48,7 +50,7 @@ describe('pinned OpenSpec 2.4 version report fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`reports the install envelope without the check-gated update member on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `cli-${version.replace(/\./g, '')}-version-report`

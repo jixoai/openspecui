@@ -20,6 +20,7 @@
  * 2026-11-11 (update-openspec-cli-17): the admitted fixture session and its registry selection
  *   rotate to the 1.17.0 line.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 
 import {
@@ -113,7 +114,7 @@ async function createFixture() {
   })
   vi.spyOn(server.cliExecutor, 'checkAvailability').mockResolvedValue({
     available: true,
-    version: '2.4.2',
+    version: '2.5.0',
   })
   disposals.push(async () => {
     vi.restoreAllMocks()
@@ -273,7 +274,7 @@ describe('agentIntegrationsRouter', () => {
     vi.spyOn(fixture.server.agentDeliveryProjectionService, 'getCurrent').mockResolvedValue({
       // The admitted 2.4 fixture must offer the requested tool: explicit Init tools are
       // validated against the projection registry before any CLI spawn.
-      registry: selectAgentDeliveryRegistry('2.4.2'),
+      registry: selectAgentDeliveryRegistry('2.5.0'),
       policy: { profile: 'custom', delivery: 'commands', workflows: ['verify'] },
       states: [],
     })

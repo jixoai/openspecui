@@ -1,6 +1,6 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Execute the pinned OpenSpec 2.4.2 full bulk `validate --json` report: schema
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Execute the pinned OpenSpec 2.5.0 full bulk `validate --json` report: schema
  *    compatibility with the 1.11-1.13 envelope plus the merge-conflict INFO issues.
  * 2. Prove `--report full` stays the explicit default and strict escalation plus the
  *    human next-steps footer behavior are unchanged.
@@ -30,15 +30,17 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): window rotation of the pinned OpenSpec CLI to 1.17.0; identity literals rotate, no projection change.
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
- *   pinned 2.4.1 executable through the v23 helper (v17 identifiers retired). Every full-report
+ *   pinned 2.5.0 executable through the v23 helper (v17 identifiers retired). Every full-report
  *   case is unchanged on 2.3; the widened `config` item type is owned by the v23 widened-decoders fixture.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
@@ -47,8 +49,8 @@ import {
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV24Version,
-} from './__tests__/official-cli-v24-fixtures.js'
+  type PinnedOpenspecV25Version,
+} from './__tests__/official-cli-v25-fixtures.js'
 import {
   CliSchemasFailureSchema,
   CliSchemasSuccessSchema,
@@ -61,7 +63,7 @@ import {
 } from './cli-contracts/workflow.js'
 
 async function initProject(
-  version: PinnedOpenspecV24Version,
+  version: PinnedOpenspecV25Version,
   project: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -76,7 +78,7 @@ async function initProject(
 
 /** A change whose delta MODIFIES requirements of a spec that does not exist. */
 async function createModifiedAgainstMissingSpecChange(
-  version: PinnedOpenspecV24Version,
+  version: PinnedOpenspecV25Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string
@@ -114,7 +116,7 @@ async function createModifiedAgainstMissingSpecChange(
 
 /** A loadable change that fails validation through an ERROR issue. */
 async function createFailingChange(
-  version: PinnedOpenspecV24Version,
+  version: PinnedOpenspecV25Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string
@@ -147,7 +149,7 @@ async function createFailingChange(
 }
 
 async function createChangeWithTasks(
-  version: PinnedOpenspecV24Version,
+  version: PinnedOpenspecV25Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string,
@@ -186,7 +188,7 @@ async function writePlaceholderSpec(project: string): Promise<void> {
  * 1.14.1 boundary where the advisory moved from informational hint to WARNING.
  */
 async function createOverlengthChange(
-  version: PinnedOpenspecV24Version,
+  version: PinnedOpenspecV25Version,
   project: string,
   env: NodeJS.ProcessEnv,
   changeId: string
@@ -220,7 +222,7 @@ async function createOverlengthChange(
   )
 }
 
-describe('pinned OpenSpec 2.4 full validation report fixtures', () => {
+describe('pinned OpenSpec 2.5 full validation report fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -228,7 +230,7 @@ describe('pinned OpenSpec 2.4 full validation report fixtures', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`keeps the full bulk report schema-compatible and carries the merge-conflict INFO beside real errors on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(`cli-${version.replace(/\./g, '')}-validate-full`)
       const project = join(fixtureRoot, 'project')

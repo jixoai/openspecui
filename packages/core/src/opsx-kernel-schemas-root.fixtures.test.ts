@@ -1,7 +1,7 @@
 /**
- * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Prove the Kernel forwards the selected Root's Store selector to schemas on the
- *    admitted OpenSpec line (the v24 single-series window: 2.4 resolves schemas
+ *    admitted OpenSpec line (the v25 single-series window: 2.5 resolves schemas
  *    through the selected Root).
  * 2. Drive the proof through the production OpsxKernel path with the pinned executable.
  *
@@ -49,18 +49,20 @@
  *   the 2.3 helper is retained only for the below-admitted boundary suite.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
  *   2.4.2; the local PINNED_BINS key rotates with the v24 helper, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): the local PINNED_BINS key rotates to the pinned 2.5.0
+ *   executable (openspec-cli-25) with the v25 helper; no projection change.
  */
 import { mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  PINNED_OPENSPEC_V24_VERSIONS,
+  PINNED_OPENSPEC_V25_VERSIONS,
   createPinnedFixtureRoot,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
   runPinnedOpenspec,
-  type PinnedOpenspecV24Version,
-} from './__tests__/official-cli-v24-fixtures.js'
+  type PinnedOpenspecV25Version,
+} from './__tests__/official-cli-v25-fixtures.js'
 import { cleanupTempDir } from './__tests__/test-utils.js'
 import { CliExecutor } from './cli-executor.js'
 import { CliProjectionCommandError } from './cli-projection.js'
@@ -69,8 +71,8 @@ import { OpsxKernel } from './opsx-kernel.js'
 import { RuntimeInvalidationIndex } from './runtime-invalidation.js'
 
 const PINNED_BINS = {
-  '2.4.2': resolve(import.meta.dirname, '../node_modules/openspec-cli-24/bin/openspec.js'),
-} satisfies Record<PinnedOpenspecV24Version, string>
+  '2.5.0': resolve(import.meta.dirname, '../node_modules/openspec-cli-25/bin/openspec.js'),
+} satisfies Record<PinnedOpenspecV25Version, string>
 
 const tempDirs: string[] = []
 
@@ -86,7 +88,7 @@ describe('OpsxKernel schemas selected-Root forwarding', () => {
     fixtureRoot = null
   })
 
-  for (const version of PINNED_OPENSPEC_V24_VERSIONS) {
+  for (const version of PINNED_OPENSPEC_V25_VERSIONS) {
     it(`forwards the Store selector to schemas on OpenSpec ${version}`, async () => {
       fixtureRoot = await createPinnedFixtureRoot(
         `kernel-schemas-root-${version.replace(/\./g, '')}`

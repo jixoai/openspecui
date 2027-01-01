@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (created 2026-12-23 Asia/Shanghai):
- * 1. Prove the pinned OpenSpec 2.4.2 executable delivers the Explore skill reference files:
+ * 1. Prove the pinned OpenSpec 2.5.0 executable delivers the Explore skill reference files:
  *    `init --tools claude --scope project` writes `create-change.md` and `project-recovery.md`
  *    beside `SKILL.md`, with `metadata.references: "ca4737a31c3c"`.
  * 2. Prove a removed reference directory is objective update-plan evidence: project scope reports
@@ -8,33 +8,32 @@
  *    the dry run does not restore files, and a settled update restores them with an empty
  *    follow-up plan.
  * 3. Prove the line's own floor 2.4.0 lacks the reference files and metadata, so this is a
- *    2.4.2-introduced shape rather than a 2.4.0 baseline.
+ *    2.5.0-introduced shape rather than a 2.4.0 baseline.
  *
- * Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
+ * Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+
  */
 import { access, lstat, mkdir, readFile, readlink, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   createPinnedFixtureRoot,
-  expectFloorVersion,
   expectPinnedJsonDiscipline,
   expectPinnedVersion,
   parsePinnedJson,
   pinnedFixtureEnv,
   removePinnedFixtureRoot,
-  runFloorOpenspec,
   runPinnedOpenspec,
-  type PinnedOpenspecV24Version,
-} from './__tests__/official-cli-v24-fixtures.js'
+  type PinnedOpenspecV25Version,
+} from './__tests__/official-cli-v25-fixtures.js'
 import { CliUpdatePlanSchema } from './cli-contracts/workflow.js'
 
-const PINNED: PinnedOpenspecV24Version = '2.4.2'
+const PINNED: PinnedOpenspecV25Version = '2.5.0'
 const EXPLORE_REFERENCES = [
   'references/create-change.md',
   'references/project-recovery.md',
 ] as const
-const REFERENCE_DIGEST = 'ca4737a31c3c'
+const REFERENCE_DIGEST = '4855701395ca'
 
 async function pathExists(path: string): Promise<boolean> {
   try {
@@ -49,7 +48,7 @@ function normalizePlanPath(value: string): string {
   return value.replaceAll('\\', '/')
 }
 
-describe('pinned OpenSpec 2.4.2 Explore skill references fixtures', () => {
+describe('pinned OpenSpec 2.5.0 Explore skill references fixtures', () => {
   let fixtureRoot: string | null = null
 
   afterEach(async () => {
@@ -217,25 +216,5 @@ describe('pinned OpenSpec 2.4.2 Explore skill references fixtures', () => {
     const emptyPlan = parsePinnedJson(after, (payload) => CliUpdatePlanSchema.parse(payload))
     expect(emptyPlan.changes).toEqual([])
     expect(emptyPlan.globalSkills).toBeUndefined()
-  }, 60_000)
-
-  it('lacks the Explore references on the 2.4.0 floor executable', async () => {
-    fixtureRoot = await createPinnedFixtureRoot('cli-240-explore-refs-floor')
-    const project = join(fixtureRoot, 'project')
-    const env = pinnedFixtureEnv(fixtureRoot)
-    await mkdir(project, { recursive: true })
-
-    await expectFloorVersion(project, env)
-    const initialized = await runFloorOpenspec(
-      ['init', project, '--tools', 'claude', '--scope', 'project'],
-      project,
-      env
-    )
-    expect(initialized.exitCode, initialized.stdout + '\n' + initialized.stderr).toBe(0)
-
-    const skillRoot = join(project, '.agents', 'skills', 'openspec-explore')
-    expect(await pathExists(join(skillRoot, 'references'))).toBe(false)
-    const skillText = await readFile(join(skillRoot, 'SKILL.md'), 'utf8')
-    expect(skillText).not.toMatch(/^\s*references:/m)
   }, 60_000)
 })

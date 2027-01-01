@@ -1,11 +1,10 @@
 /**
- * Orthogonal intents (updated 2026-11-11 Asia/Shanghai):
- * 1. Run the pinned OpenSpec 2.3.0 npm executable for the v23 fixture matrix (the
- *    just-retired 1.16.1 line stays available through the kept `openspec-cli-116`
- *    alias and serves as this line's below-admitted boundary executable).
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
+ * 1. Run the pinned OpenSpec 2.5.0 npm executable for the v25 fixture matrix; the line's own
+ *    floor is 2.5.0 (the only release so far), so no separate floor executable is carried.
  * 2. Share one isolated fixture environment and hidden-console runner across fixture files.
  * 3. Keep fixture identity explicit so a passing matrix always names its executable line.
- * 4. Assert the 2.3 JSON stream discipline.
+ * 4. Assert the 2.5 JSON stream discipline.
  *
  * Original request (2026-10-25): "开工"
  *   — window rotation moves the pinned positive-line executable from 1.14.3 (c794978f)
@@ -27,6 +26,14 @@
  *   `openspec-cli-117` (1.17.0) becomes the below-admitted boundary for the `>=2.3.0 <2.4.0`
  *   window. Upstream 2.0 is a breaking release (shared global skills, no command generation,
  *   delivery retired), so the matrix rotates identity and the model work lands separately.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to
+ *   v2.4.2 (4f28a56a) inside the unchanged `>=2.4.0 <2.5.0` window; identity literals rotate,
+ *   no projection change.
+ * 2027-01-01 (update-openspec-cli-25): window rotation moves the pinned positive-line executable
+ *   from 2.4.2 (4f28a56a) to the released v2.5.0 tag (7c853de7) inside the new
+ *   `>=2.5.0 <2.6.0` window. The 2.5.0 release is its own line's floor, so the v24 floor
+ *   executable and its runner retire; the kept `openspec-cli-24` (2.4.2) becomes the
+ *   below-admitted boundary service for the retired v24 line.
  */
 import { execFile } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
@@ -34,14 +41,14 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { expect } from 'vitest'
 
-/** OpenSpec CLI line admitted by the OpenSpecUI 23 compatibility law (single-series window). */
-export const PINNED_OPENSPEC_V23_VERSIONS = ['2.3.0'] as const
+/** OpenSpec CLI line admitted by the OpenSpecUI 25 compatibility law (single-series window). */
+export const PINNED_OPENSPEC_V25_VERSIONS = ['2.5.0'] as const
 
-export type PinnedOpenspecV23Version = (typeof PINNED_OPENSPEC_V23_VERSIONS)[number]
+export type PinnedOpenspecV25Version = (typeof PINNED_OPENSPEC_V25_VERSIONS)[number]
 
-const PINNED_V23_BINS = {
-  '2.3.0': resolve(import.meta.dirname, '../../node_modules/openspec-cli-2/bin/openspec.js'),
-} satisfies Record<PinnedOpenspecV23Version, string>
+const PINNED_V25_BINS = {
+  '2.5.0': resolve(import.meta.dirname, '../../node_modules/openspec-cli-25/bin/openspec.js'),
+} satisfies Record<PinnedOpenspecV25Version, string>
 
 export interface CliRunResult {
   exitCode: number
@@ -77,7 +84,7 @@ export function pinnedFixtureEnv(root: string): NodeJS.ProcessEnv {
 
 /** Execute one pinned OpenSpec executable with hidden console windows. */
 export function runPinnedOpenspec(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV25Version,
   args: readonly string[],
   cwd: string,
   env: NodeJS.ProcessEnv
@@ -85,7 +92,7 @@ export function runPinnedOpenspec(
   return new Promise((complete) => {
     execFile(
       process.execPath,
-      [PINNED_V23_BINS[version], ...args],
+      [PINNED_V25_BINS[version], ...args],
       { cwd, env, maxBuffer: 4 * 1024 * 1024, timeout: 30_000, windowsHide: true },
       (error, stdout, stderr) => {
         complete({
@@ -103,10 +110,10 @@ export function runPinnedOpenspec(
  *
  * This is the provenance guard: a bins-map entry accidentally pointing at another alias
  * (for example openspec-cli-116) prints a different `--version` string and fails here,
- * so a passing matrix always proves it ran the 1.17.0 line.
+ * so a passing matrix always proves it ran the 2.5.0 line.
  */
 export async function expectPinnedVersion(
-  version: PinnedOpenspecV23Version,
+  version: PinnedOpenspecV25Version,
   cwd: string,
   env: NodeJS.ProcessEnv
 ): Promise<void> {
@@ -116,9 +123,9 @@ export async function expectPinnedVersion(
 }
 
 /**
- * Assert the 1.17 JSON stream discipline on one `--json` run.
+ * Assert the 2.5 JSON stream discipline on one `--json` run.
  *
- * The 1.17 line keeps the discipline proven for admitted lines since the eager-JSON fast
+ * The 2.5 line keeps the discipline proven for admitted lines since the eager-JSON fast
  * path: a JSON invocation must leave stdout as exactly one complete JSON document and
  * stderr free of telemetry/tip noise. This remains fixture evidence for the eager-JSON
  * fast path, which must keep refusing early exit while stderr carries real diagnostics;
