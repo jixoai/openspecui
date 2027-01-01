@@ -335,6 +335,9 @@ importers:
       openspec-cli-240:
         specifier: npm:@fission-ai/openspec@2.4.0
         version: '@fission-ai/openspec@2.4.0(@types/node@22.19.1)'
+      openspec-cli-25:
+        specifier: npm:@fission-ai/openspec@2.5.0
+        version: '@fission-ai/openspec@2.5.0(@types/node@22.19.1)'
       tsdown:
         specifier: ^0.16.6
         version: 0.16.6(typescript@5.9.3)
@@ -2237,6 +2240,14 @@ packages:
     resolution:
       {
         integrity: sha512-Ys5uQAjCtEnMUw7PD3EfFNTd666hKZB3Rowby/a1/O4aZe3ACiO2rlYXH88XFn5QBRDbBebT3p5wfkejXYGRTQ==,
+      }
+    engines: { node: '>=22.20.0' }
+    hasBin: true
+
+  '@fission-ai/openspec@2.5.0':
+    resolution:
+      {
+        integrity: sha512-G+EOojbUrkOd9s/WSfsr2m+00TqixauUGxHa4EcZFpoj3OHYREt1mtDTHbc/Y5a/MHPfJfB6Q31pRrLqsLtjlg==,
       }
     engines: { node: '>=22.20.0' }
     hasBin: true
@@ -10176,6 +10187,13 @@ packages:
       }
     engines: { node: '>=20' }
 
+  ora@10.0.0:
+    resolution:
+      {
+        integrity: sha512-jlxvSlLi1aKgPUnRf8NMjwyor1CM4K+faxuycHYTvygjjtkM596tQBXGEp/PQAVqzftrCBMRJlw6+RAJS5nOtQ==,
+      }
+    engines: { node: '>=22' }
+
   outdent@0.5.0:
     resolution:
       {
@@ -11357,6 +11375,14 @@ packages:
     engines: { node: '>=22.20.0' }
     hasBin: true
 
+  skills@1.11.0:
+    resolution:
+      {
+        integrity: sha512-vR7f/MGsM35UERuDF+puDh/7I4YtJEouYMnw1VplAeyvPLu9+sec4Cph6xsZbP0kUpQUEzczb1J5k1SUMFrfrw==,
+      }
+    engines: { node: '>=22.20.0' }
+    hasBin: true
+
   slash@3.0.0:
     resolution:
       {
@@ -11506,6 +11532,13 @@ packages:
     resolution:
       {
         integrity: sha512-IIaP0g3iy9Cyy18w3M9YcaDudujEAVHKt3a3QJg1+sr/oX96TbaGUubG0hJyCjCBThFH+tFpcIyoUHUn1ogaLA==,
+      }
+    engines: { node: '>=20' }
+
+  string-width@8.3.0:
+    resolution:
+      {
+        integrity: sha512-ZbmZM0JCihQN91dWnxoipT2KOEyHqEyfRXUyjuRhW8b/xnqPDoq4gWEVApTVa9db2wN8mmoikgFBbjh71+cGeQ==,
       }
     engines: { node: '>=20' }
 
@@ -11704,6 +11737,13 @@ packages:
         integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==,
       }
     engines: { node: '>=18' }
+
+  tar@8.2.4:
+    resolution:
+      {
+        integrity: sha512-AuMVS/ogNu+hQOm99w0Xp5ploZmO7EbPxXEV7hwy3E5IWj5eRdoO8CaXRdHHhascsTVN7DcGrVTb/YWpOajjiw==,
+      }
+    engines: { node: '>=22' }
 
   term-size@2.2.1:
     resolution:
@@ -13837,6 +13877,24 @@ snapshots:
       ora: 9.4.1
       picomatch: 4.0.7
       skills: 1.10.1
+      tinyglobby: 0.2.17
+      yaml: 2.9.1
+      zod: 4.4.3
+    transitivePeerDependencies:
+      - '@types/node'
+
+  '@fission-ai/openspec@2.5.0(@types/node@22.19.1)':
+    dependencies:
+      '@inquirer/core': 12.0.1(@types/node@22.19.1)
+      '@inquirer/prompts': 8.7.0(@types/node@22.19.1)
+      brace-expansion: 5.0.12
+      chalk: 6.0.1
+      commander: 14.0.3
+      cross-spawn: 7.1.2
+      diff: 9.0.0
+      ora: 10.0.0
+      picomatch: 4.0.7
+      skills: 1.11.0
       tinyglobby: 0.2.17
       yaml: 2.9.1
       zod: 4.4.3
@@ -18773,6 +18831,17 @@ snapshots:
       stdin-discarder: 0.3.2
       string-width: 8.2.1
 
+  ora@10.0.0:
+    dependencies:
+      chalk: 6.0.1
+      cli-cursor: 5.0.0
+      cli-spinners: 3.4.0
+      is-interactive: 2.0.0
+      is-unicode-supported: 2.1.0
+      log-symbols: 7.0.1
+      stdin-discarder: 0.3.2
+      string-width: 8.3.0
+
   outdent@0.5.0: {}
 
   outvariant@1.4.3: {}
@@ -19613,6 +19682,12 @@ snapshots:
       tar: 7.5.24
       yaml: 2.9.1
 
+  skills@1.11.0:
+    dependencies:
+      nostics: 1.4.0
+      tar: 8.2.4
+      yaml: 2.9.1
+
   slash@3.0.0: {}
 
   sleep-promise@9.1.0: {}
@@ -19700,6 +19775,11 @@ snapshots:
       strip-ansi: 7.2.0
 
   string-width@8.2.1:
+    dependencies:
+      get-east-asian-width: 1.6.0
+      strip-ansi: 7.2.0
+
+  string-width@8.3.0:
     dependencies:
       get-east-asian-width: 1.6.0
       strip-ansi: 7.2.0
@@ -19837,6 +19917,8 @@ snapshots:
       minipass: 7.1.3
       minizlib: 3.1.0
       yallist: 5.0.0
+
+  tar@8.2.4: {}
 
   term-size@2.2.1: {}
 
