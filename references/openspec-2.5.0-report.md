@@ -50,7 +50,7 @@ The single contract change:
 | Other fixed surfaces | `src/cli/index.ts`, `src/core/config.ts`, `src/core/profiles.ts`, `src/core/command-generation/`, `src/core/shared/skill-generation.ts`, `src/core/templates/skill-templates.ts`, `src/core/update-plan.ts`, `src/core/skill-installer.ts`, `src/core/artifact-graph/outputs.ts` **all byte-identical** |
 | Upstream npm package | `@fission-ai/openspec@2.5.0`; integrity `sha512-G+EOojbUrkOd9s/WSfsr2m+00TqixauUGxHa4EcZFpoj3OHYREt1mtDTHbc/Y5a/MHPfJfB6Q31pRrLqsLtjlg==`; engines `>=22.20.0` |
 | Dependency bumps | direct `skills` `1.10.1` → `1.11.0`; direct `ora` `^9.4.1` → `^10.0.0`; skills 1.11.0 pulls `tar@8.2.4`, ora 10 pulls `string-width@8.3.0` |
-| Skill template/reference diff | `src/core/templates/workflows/`: 8 files, +517/−683; `skills/`: 19 added reference files, 9 modified SKILL.md (router `openspec` unchanged) |
+| Skill template/reference diff | `src/core/templates/workflows/`: 8 files, +517/−683; `skills/`: 19 added reference files, 8 modified SKILL.md plus 1 modified reference file (router `openspec` unchanged) |
 
 ## Measured 2.5.0 behavior (pinned binary, isolated HOME)
 
