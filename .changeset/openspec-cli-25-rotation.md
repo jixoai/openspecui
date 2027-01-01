@@ -1,6 +1,0 @@
----
-'@openspecui/core': major
-'openspecui': major
----
-
-Open OpenSpecUI 25 for OpenSpec CLI `>=2.5.0 <2.6.0` (single-series window). The 2.5 contract adds required `trackingFiles: string[]` on `instructions apply --json` and deprecates `tasks` (still returned unchanged until the next major); the CLI contract and Apply projection carry it as typed evidence while apply state/progress gating is unchanged. The Agent registry rotates to series `'2.5'` with `'2.4'` in the provenance union, generator staleness moves to `2.5.0`, and the installer catalog regenerates from `skills@1.11.0` (goose and zencoder become universal shared-delivery tools; 87-entry inventory unchanged). Skill templates split guidance into `references/` for all eight workflow skills: default core installs 7 skills / 19 reference files and a custom all-workflow profile installs 13 skills / 24. Pinned fixtures prove `preset_unreadable`, CRLF-preserving config edits, Explore's new `references` digest, custom-profile restore plans, and goose/zencoder shared delivery. Fixture roles rotate to `openspec-cli-25` (2.5.0) positive and `openspec-cli-24` (2.4.2) below-admitted boundary, retiring `openspec-cli-2`/`openspec-cli-240`; current-pin truth surfaces, typecheck lanes, server/web fixture samples, and READMEs rotate together.
