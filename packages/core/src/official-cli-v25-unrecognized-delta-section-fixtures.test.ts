@@ -5,7 +5,7 @@
  *    through the typed `archive_validation_failed` status envelope our transport decodes.
  * 2. Prove the escalation is scoped: the same block under prose stays a WARNING and the change stays valid.
  * 3. Prove the retained historical 1.16.1 carry-forward boundary carries the same ERROR and prose
- *    WARNING, so the admitted 2.4 line does not regress a verdict an earlier line already shipped.
+ *    WARNING, so the admitted 2.5 line does not regress a verdict an earlier line already shipped.
  *    This is carry-forward evidence, not a new-in-2.4 claim.
  *
  * Original request (2026-11-07): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"

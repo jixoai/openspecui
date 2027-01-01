@@ -2,7 +2,7 @@
  * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
  * 1. Prove the public `agentIntegrations.updatePlanPreview` read runs the OpenSpec 1.15+
  *    `update --dry-run --json` transport through the real Core contract executor on the
- *    admitted 2.4 line that still ships the capability.
+ *    admitted 2.5 line that still ships the capability.
  * 2. Prove the typed plan, the exit-0-with-failures data semantics, and the failed-command
  *    status envelope (`update_error`, exit 1) all cross the route boundary without
  *    rewriting; the preview never gates the real mutation streams.
@@ -116,7 +116,7 @@ function createPreviewCallerFixture(
 }
 
 describe('agentIntegrations.updatePlanPreview transport', () => {
-  it('previews the typed plan through the real contract executor on an admitted 2.4 session', async () => {
+  it('previews the typed plan through the real contract executor on an admitted 2.5 session', async () => {
     const fixture = createPreviewCallerFixture('2.5.0', () => ({
       stdout: JSON.stringify(planPayload()),
       exitCode: 0,

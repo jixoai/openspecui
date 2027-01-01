@@ -5,7 +5,7 @@
  * 3. Prove explicit refresh and dispose own deterministic replacement and retirement boundaries.
  * 4. Prove version-selected inventories including unavailable-CLI sessions.
  * 5. Keep the initial real-registry reactive wait ahead of shared CI runners.
- * 6. Lock the admitted 2.4 series snapshot: every earlier physical fact carries forward
+ * 6. Lock the admitted 2.5 series snapshot: every earlier physical fact carries forward
  *    (upstream adds no tools across the 2.4 line — pure series rotation), Zed stays
  *    skills-only, Antigravity keeps its `.agents` root plus `.agent` legacy-migration
  *    evidence, codeassistant joins with `.codeassistant`, the ten 1.14 entries join the
@@ -268,11 +268,11 @@ describe('AgentDeliveryProjectionService', () => {
         aliases: ['windsurf'],
         migrations: [{ from: '.windsurf', to: '.devin', needsConsent: true }],
       })
-      // The admitted 2.4 line projects Zed beside the shared root and Antigravity's
+      // The admitted 2.5 line projects Zed beside the shared root and Antigravity's
       // migrated `.agents` root with its legacy `.agent` evidence; codeassistant joins
       // as the SourceCraft Code Assistant target introduced on the 1.12 line, and the
       // shared-root readers amp and gsd join with the 1.14 entries (1.16.0/1.17.0 add none,
-      // and 2.4.0-2.4.2 add none either).
+      // and 2.4.0-2.5.0 add none either).
       expect(current.registry.find((tool) => tool.value === 'zed')).toMatchObject({
         skillsDir: '.agents',
         detectionPaths: ['.zed', '.agents/skills'],
@@ -287,7 +287,7 @@ describe('AgentDeliveryProjectionService', () => {
         command: { pathTemplate: '.agents/workflows/opsx-{workflow}.md' },
       })
       // codeassistant entered the inventory on the 1.12 line and carries forward on the
-      // admitted 2.4 line: SourceCraft roots, adapter-backed capability, and no
+      // admitted 2.5 line: SourceCraft roots, adapter-backed capability, and no
       // IDE-restart fact.
       expect(current.registry.find((tool) => tool.value === 'codeassistant')).toMatchObject({
         available: true,
@@ -544,7 +544,7 @@ describe('AgentDeliveryProjectionService', () => {
     }
   })
 
-  it('selects the full inventory for an admitted 2.4 session and matches the Core selector', async () => {
+  it('selects the full inventory for an admitted 2.5 session and matches the Core selector', async () => {
     clearCache()
     const projectDir = await mkdtemp(join(tmpdir(), 'openspecui-agent-delivery-116-'))
     const environment = new EnvironmentAuthorityFixture(
@@ -566,7 +566,7 @@ describe('AgentDeliveryProjectionService', () => {
       await writeGeneratedSkill(projectDir, 'update')
       const current = await service.getCurrent()
 
-      // The admitted 2.4 session projects the complete registry (a pure series rotation:
+      // The admitted 2.5 session projects the complete registry (a pure series rotation:
       // 2.4 adds no upstream tools), and the service projection agrees exactly with the
       // Core series selector over the same detected version (the service strips the
       // selector's internal provenance fields before publishing).

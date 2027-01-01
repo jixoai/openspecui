@@ -4,7 +4,7 @@
  *    spec and `## ADDED Requirements ##` in a delta — so the section is recognized and the delta
  *    actually applies to the main spec on archive.
  * 2. Prove the retained historical 1.16.1 carry-forward boundary executable carries the same
- *    acceptance, so the admitted 2.4 line does not regress a behavior an earlier line already
+ *    acceptance, so the admitted 2.5 line does not regress a behavior an earlier line already
  *    shipped. This is carry-forward evidence, not a new-in-2.4 claim.
  * 3. Prove the orphan scan masks HTML comments, so a commented-out draft is not reported as dropped —
  *    and prove the twin on the historical 1.16.1 boundary, so silence cannot pass for the wrong reason.

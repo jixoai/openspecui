@@ -59,7 +59,7 @@ describe('pinned OpenSpec 2.5.0 Explore skill references fixtures', () => {
   })
 
   it('writes the Explore references on project-scope init and proves missing-reference plan rows', async () => {
-    fixtureRoot = await createPinnedFixtureRoot('cli-242-explore-refs-project')
+    fixtureRoot = await createPinnedFixtureRoot('cli-25-explore-refs-project')
     const project = join(fixtureRoot, 'project')
     const env = pinnedFixtureEnv(fixtureRoot)
     await mkdir(project, { recursive: true })
@@ -145,7 +145,7 @@ describe('pinned OpenSpec 2.5.0 Explore skill references fixtures', () => {
   }, 60_000)
 
   it('writes the global Explore references and reports globalSkills add rows after removal', async () => {
-    fixtureRoot = await createPinnedFixtureRoot('cli-242-explore-refs-global')
+    fixtureRoot = await createPinnedFixtureRoot('cli-25-explore-refs-global')
     const project = join(fixtureRoot, 'project')
     const home = join(fixtureRoot, 'home')
     const env = pinnedFixtureEnv(fixtureRoot)

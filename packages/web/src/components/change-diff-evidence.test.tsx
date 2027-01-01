@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Lock the admitted 2.4-session rendering: MODIFIED diff body, line roles, exact upstream
+ * 1. Lock the admitted 2.5-session rendering: MODIFIED diff body, line roles, exact upstream
  *    warning, and CLI provenance are directly visible in the Evidence workspace detail pane.
  * 2. Lock the near-miss contract: a delta carrying both warning and diff renders both.
  * 3. Prove retired (1.10/1.11/1.12/1.13) and static sessions never issue the diff transport call and
@@ -128,7 +128,7 @@ describe('ChangeDiffEvidence', () => {
     }
   })
 
-  it('renders the MODIFIED delta diff with line roles, warning, and CLI provenance on an admitted 2.4 session', async () => {
+  it('renders the MODIFIED delta diff with line roles, warning, and CLI provenance on an admitted 2.5 session', async () => {
     diffEvidenceQuery.mockResolvedValue(executedEvidence())
     const { container } = render(<ChangeDiffEvidence changeId="add-search" />)
 

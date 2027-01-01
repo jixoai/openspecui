@@ -33,9 +33,9 @@
  *   admitted 1.17.0, retired 1.16.0, and the series gate narrows to `startsWith('1.17')`.
  * 2026-12-07 (target/openspec-cli-2): the admitted sample rotated to 2.3.0.
  * 2026-12-13 (update-openspec-cli-24): the admitted sample rotates to 2.4.1 and the non-admitted
- *   sample to the just-retired 2.3.0; the fake gates narrow to `startsWith('2.5')`.
+ *   sample to the just-retired 2.3.0; the fake gates narrow to `startsWith('2.4')`.
  * 2026-12-23 (update-openspec-cli-242): the admitted sample rotates to 2.4.2; 2.3.0 stays below-admitted.
- * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
+ * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0, the fake gates to `startsWith('2.5')`, and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */
 import { readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
@@ -997,7 +997,7 @@ describe('OpsxKernel capability-gated validate findings transport', () => {
    * Every invocation argv is appended to `cli-invocations.log`. `--version` selects the
    * fixture line: `2.4.2` models the admitted session (findings capability true) while
    * the retired `2.3.0` and an unparseable version string model non-admitted sessions
-   * deriving all-false capabilities. The fake rejects `--report` outside the 2.4 line
+   * deriving all-false capabilities. The fake rejects `--report` outside the 2.5 line
    * so any capability-gate leak fails loudly here; upstream fidelity of the retired-line
    * boundary is proven separately by the pinned official-cli fixture matrix. Marker
    * files switch the scenario:

@@ -103,7 +103,7 @@ function depsFixture(
 }
 
 describe('readChangeDiffEvidence', () => {
-  it('projects MODIFIED delta diff and warning with CLI provenance for an admitted 2.4 session', async () => {
+  it('projects MODIFIED delta diff and warning with CLI provenance for an admitted 2.5 session', async () => {
     const deps = depsFixture({
       kind: 'executed',
       result: commandResultFixture(successPayload()),

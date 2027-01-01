@@ -1,6 +1,6 @@
 /**
  * Orthogonal intents (updated 2026-12-23 Asia/Shanghai):
- * 1. Present the typed 1.12+ findings document (admitted 2.4 line): INFO as a distinct
+ * 1. Present the typed 1.12+ findings document (admitted 2.5 line): INFO as a distinct
  *    informational class, `returnedItems` beside preserved full-run totals, CLI provenance,
  *    filtered labeling.
  * 2. Attribute findings to their owning change: the current change's entries are the

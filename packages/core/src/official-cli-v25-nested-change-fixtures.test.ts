@@ -9,7 +9,7 @@
  *    delta-authoring error, while the flat change keeps its ordinary error and the
  *    buried change stays invisible to bulk enumeration.
  * 3. Carry over the 1.13.1 nested/warnings members as regression fixtures onto the
- *    admitted 2.4 single-series window (the 1.14 list member `archived` is owned by
+ *    admitted 2.5 single-series window (the 1.14 list member `archived` is owned by
  *    the change-list inventory suite).
  *
  * Original request (2026-10-25): "开工"

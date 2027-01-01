@@ -8,7 +8,7 @@
  * 6. Prove OpenSpec 1.13 Apply `warnings`/`missingPrerequisites` evidence survives the projection
  *    Work boundary verbatim without altering state or progress semantics.
  * 7. Prove OpenSpec 1.14 Status `warnings` reach the Server-visible projection output through
- *    the REAL OpsxKernel (fake admitted 2.4 executable carrying the 1.14 capture payload ->
+ *    the REAL OpsxKernel (fake admitted 2.5 executable carrying the 1.14 capture payload ->
  *    CliExecutor -> projectWorkflowStatus -> this service) on BOTH the single `opsx-status`
  *    and batch `opsx-status-list` selectors, with clean entries never synthesizing the member.
  *
@@ -27,7 +27,7 @@
  *   1.16.1; identity literals rotate, no projection change.
  * 2026-11-11 (update-openspec-cli-17): the transport-mirror fake session version rotates to the
  *   admitted 1.17.0 line (the warning payload keeps its 1.14.0 capture provenance).
- * 2026-12-23 (update-openspec-cli-242): the fake session version rotates to the admitted 2.4.2
+ * 2026-12-23 (update-openspec-cli-242): the fake session version rotates to the admitted 2.5.2
  *   line; invocation logging proves the batch `status --all` path is the one actually executed.
  * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
  */

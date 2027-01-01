@@ -162,7 +162,7 @@ describe('agentIntegrationsRouter', () => {
       available: true,
       capability: 'skills-invocable',
     })
-    // The admitted 2.4 line projects the SourceCraft Code Assistant inventory entry
+    // The admitted 2.5 line projects the SourceCraft Code Assistant inventory entry
     // (introduced on the 1.12 line) and the ten 1.14 entries (amp, atomcode, codestudio,
     // dsh, easycode, gigacode, grok, gsd, veai, warp).
     expect(projection.registry.find((tool) => tool.value === 'codeassistant')).toMatchObject({
@@ -272,7 +272,7 @@ describe('agentIntegrationsRouter', () => {
     const handle = { settled: terminal.promise, cancel } satisfies CliStreamHandle
     const initStream = vi.spyOn(fixture.server.cliExecutor, 'initStream').mockReturnValue(handle)
     vi.spyOn(fixture.server.agentDeliveryProjectionService, 'getCurrent').mockResolvedValue({
-      // The admitted 2.4 fixture must offer the requested tool: explicit Init tools are
+      // The admitted 2.5 fixture must offer the requested tool: explicit Init tools are
       // validated against the projection registry before any CLI spawn.
       registry: selectAgentDeliveryRegistry('2.5.0'),
       policy: { profile: 'custom', delivery: 'commands', workflows: ['verify'] },
