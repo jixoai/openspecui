@@ -34,7 +34,7 @@
  *   skills in `$HOME/.agents/skills/`, 0 project files), `--scope project` is the opt-out
  *   that writes `.agents/skills/` + `.openspec-target` + a link tree, no scope generates
  *   command files, and the restart hint surface is now `skills`.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
 
  */

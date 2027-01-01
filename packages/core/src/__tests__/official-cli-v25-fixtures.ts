@@ -62,7 +62,7 @@ export interface CliRunResult {
  * Both XDG_CONFIG_HOME and XDG_DATA_HOME must stay inside the fixture root: config owns
  * machine-global profile selection and data owns the Store registry/user schemas, so a
  * leaked machine profile would change Agent artifact counts (the isolated default
- * core profile generates 6 skills + 6 commands; wider custom profiles generate more).
+ * core profile installs 7 skills and 19 reference files right now; wider custom profiles install more).
  */
 export function pinnedFixtureEnv(root: string): NodeJS.ProcessEnv {
   const home = join(root, 'home')

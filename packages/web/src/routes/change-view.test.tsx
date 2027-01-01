@@ -30,7 +30,7 @@
  * 2026-11-11 (update-openspec-cli-17): the admitted-session fixture sample rotates to 1.17.0
  *   per the v17 window.
  * 2026-12-07 (target/openspec-cli-2): the admitted-session fixture sample rotates to 2.4.1 per
- *   the v24 window (>=2.5.0 <2.6.0).
+ *   the v24 window (>=2.4.0 <2.5.0).
  * 2026-12-15 (adopt-ui-sdk-behaviors): shared tab roles align the Tabs test double.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.
@@ -1056,7 +1056,7 @@ describe('ChangeView', () => {
         launchProject: { path: '/tmp/project' },
         planningRoot: { path: '/tmp/project', source: 'nearest', healthy: true, status: [] },
         storeId: null,
-        // Admitted-line CLI for the v24 window (>=2.5.0 <2.6.0): the diff-evidence
+        // Admitted-line CLI for the v25 window (>=2.5.0 <2.6.0): the diff-evidence
         // capability gate only fetches on the admitted series, so a retired 1.13 fixture
         // would leave the transport untouched and time out this test.
         cli: { available: true, version: '2.5.0' },

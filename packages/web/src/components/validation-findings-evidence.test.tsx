@@ -25,7 +25,7 @@
  * 2026-11-11 (update-openspec-cli-17): the admitted-session fixture sample rotates to 1.17.0
  *   per the v17 window.
  * 2026-12-07 (target/openspec-cli-2): the admitted-session fixture sample rotates to 2.4.1 per
- *   the v24 window (>=2.5.0 <2.6.0); the retired 1.13.0 samples that prove no command is offered
+ *   the v24 window (>=2.4.0 <2.5.0); the retired 1.13.0 samples that prove no command is offered
  *   keep their own series literals.
  * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  * 2027-01-01 (update-openspec-cli-25): rotate admitted OpenSpec CLI sample literals to 2.5.0 and the accepted range copy to `>=2.5.0 <2.6.0`; identity literals only, no projection change.

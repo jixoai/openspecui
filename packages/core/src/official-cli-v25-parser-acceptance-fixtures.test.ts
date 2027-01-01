@@ -19,7 +19,7 @@
  *   pinned 2.5.0 executable through the v23 helper, and the carry-forward boundary named in
  *   the intents above is the retained 1.16.1 executable. Closing-run headings, delta
  *   application, and HTML-comment masking all answer identically on 2.3.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
 
  */

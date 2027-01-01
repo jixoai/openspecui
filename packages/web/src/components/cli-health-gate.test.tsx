@@ -161,7 +161,7 @@ describe('CliHealthGate', () => {
     cleanup()
   })
 
-  it('does not render for the current recommended OpenSpec CLI 2.4.x line', async () => {
+  it('does not render for the current recommended OpenSpec CLI 2.5.x line', async () => {
     setAvailability({ available: true, version: '2.5.0' })
     renderGate()
 
@@ -203,7 +203,7 @@ describe('CliHealthGate', () => {
     expect(await screen.findByText(/OpenSpec CLI >=2\.5\.0 <2\.6\.0 Required/)).toBeInTheDocument()
     expect(screen.getByText(/Detected OpenSpec CLI 1\.9\.0/)).toBeInTheDocument()
     // The legacy 1.9 line is below the admitted floor, so the copy can only point at the
-    // recommended 2.3 range — never at the retired 1.9 line it just rejected.
+    // recommended 2.5 range — never at the retired 1.9 line it just rejected.
     expect(screen.getByText(/recommends >=2\.5\.0 <2\.6\.0/)).toBeInTheDocument()
   })
 

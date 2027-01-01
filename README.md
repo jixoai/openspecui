@@ -99,7 +99,7 @@ now requires `trackingFiles` — the absolute path of every existing file holdin
 tasks, each once (`[]` when no tracking is configured or no file exists yet; an unreadable tracked
 file stays listed and also appears in `unavailableTrackingFiles`). The parsed `tasks` list is
 deprecated and will be removed in the next major, but is still returned unchanged. The 2.5 line also
-splits skill guidance into `references/` for every workflow skill (default core installs 7 skills and
+splits skill guidance into `references/` for eight workflow skills plus the router (default core installs 7 skills and
 19 reference files; a custom all-workflow profile installs 13 skills and 24 reference files), makes
 goose and zencoder universal shared-delivery tools, preserves CRLF/config comments on edits, and
 distinguishes unreadable preset metadata as `preset_unreadable`. Presets and store checkouts carry

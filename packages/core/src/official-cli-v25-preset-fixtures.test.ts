@@ -6,8 +6,8 @@
  * 2. Prove a preset-linked change is created with preset-only metadata, and that `status --json` /
  *    `instructions apply --json` report the preset's schema name beside the preset.
  *
- * Original request (2026-12-13): "官方都已经升级到 2.5.0 了"
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * Original request (2026-12-13): "官方都已经升级到 2.4.1 了"
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
 
  */
@@ -216,7 +216,8 @@ describe('pinned OpenSpec 2.5 preset fixtures', () => {
     expect(planned.exitCode, planned.stdout + '\n' + planned.stderr).toBe(0)
     expectPinnedJsonDiscipline(planned)
     const plan = CliUpdatePlanSchema.parse(JSON.parse(planned.stdout))
-    // Introduced in the 2.5.0 patch; the pinned 2.5.0 executable detects edits while 2.4.0 cannot.
+    // Global-skill edit detection was introduced in 2.4.1; the pinned 2.5.0 executable keeps
+    // reporting edited globalSkills rows (the 2.4.0 floor could not look for them, retired).
     expect(plan.asks).toBe(true)
     expect(plan.globalSkills?.changes.length).toBeGreaterThan(0)
     expect(plan.globalSkills?.changes.some((change) => change.edit === 'edited')).toBe(true)

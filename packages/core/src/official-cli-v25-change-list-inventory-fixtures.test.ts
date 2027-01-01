@@ -27,7 +27,7 @@
  * 2026-12-07 (target/openspec-cli-2): matrix rotation only — the file now runs the
  *   pinned 2.5.0 executable through the v23 helper (v17 identifiers retired). The
  *   `archived` inventory member is unchanged on 2.3, so no expectation changed.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change.
  * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
 
  */

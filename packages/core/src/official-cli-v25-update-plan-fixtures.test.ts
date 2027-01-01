@@ -31,7 +31,8 @@
  *   shared-skill installer takes a dedicated file-copy branch on that platform —
  *   command files are never planned because command generation was retired in 2.0, and a real
  *   settled `update` still converges the next plan to empty.
- * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.5.0; identity literals rotate, no projection change. The win32 copy plan now carries the two Explore reference files beside SKILL.md (upstream `shared-skill-install.ts` writes each file of the skill folder on win32), so the fixture asserts the complete per-platform add-row set instead of one path. * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
+ * 2026-12-23 (update-openspec-cli-242): in-window patch rotation of the pinned OpenSpec CLI to 2.4.2; identity literals rotate, no projection change. The win32 copy plan now carries the two Explore reference files beside SKILL.md (upstream `shared-skill-install.ts` writes each file of the skill folder on win32), so the fixture asserts the complete per-platform add-row set instead of one path.
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
 
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'

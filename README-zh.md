@@ -91,7 +91,7 @@ openspecui
 OpenSpecUI 25 适配 OpenSpec CLI 2.5.x。本线新增一个契约成员：`instructions apply --json` 现在要求
 `trackingFiles`——change 涉及的每个已存在跟踪任务文件的绝对路径（各一次；未配置跟踪或尚无文件时为 `[]`；
 不可读的跟踪文件仍会列出，并同时出现在 `unavailableTrackingFiles`）。解析后的 `tasks` 列表被弃用并将在下一个
-major 移除，但目前仍原样返回。2.5 还把每个工作流技能的指引拆分为 `references/`（默认 core 安装 7 个技能、
+major 移除，但目前仍原样返回。2.5 还把八个工作流技能与 router 的指引拆分为 `references/`（默认 core 安装 7 个技能、
 19 个 reference 文件；自定义全 workflow profile 安装 13 个技能、24 个 reference 文件），让 goose 与 zencoder
 成为 universal 共享交付工具，编辑配置时保留 CRLF/注释，并把不可读的 preset 元数据区分为 `preset_unreadable`。
 preset 与 store checkout 原样沿用：链接的预设提供 change 的 schema、context、rules、operation guidance 与

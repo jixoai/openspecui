@@ -1,17 +1,19 @@
 /**
- * Orthogonal intents (created 2026-12-23 Asia/Shanghai):
+ * Orthogonal intents (created 2026-12-23 Asia/Shanghai; updated 2027-01-01):
  * 1. Prove the pinned OpenSpec 2.5.0 executable delivers the Explore skill reference files:
  *    `init --tools claude --scope project` writes `create-change.md` and `project-recovery.md`
- *    beside `SKILL.md`, with `metadata.references: "ca4737a31c3c"`.
+ *    beside `SKILL.md`, with `metadata.references: "4855701395ca"` (2.4.2 wrote `ca4737a31c3c`).
  * 2. Prove a removed reference directory is objective update-plan evidence: project scope reports
  *    `add` rows with `tool: "openspec"`, global scope reports `globalSkills` `add`/`clean` rows,
  *    the dry run does not restore files, and a settled update restores them with an empty
  *    follow-up plan.
- * 3. Prove the line's own floor 2.4.0 lacks the reference files and metadata, so this is a
- *    2.5.0-introduced shape rather than a 2.4.0 baseline.
+ * 3. Prove the 2.4.2 below-admitted boundary keeps the old Explore digest and lacks the
+ *    2.5-introduced reference file set (covered by the v24 boundary suite).
  *
- * Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。" * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable inside the `>=2.5.0 <2.6.0` window; identity literals rotate, no projection change.
-
+ * Original request (2026-12-23): "检查 OpenSpec CLI 上游是否有新版本，并按仓库标准工作流跟进上线。"
+ * 2027-01-01 (update-openspec-cli-25): matrix rotation to the pinned OpenSpec 2.5.0 executable
+ *   inside the `>=2.5.0 <2.6.0` window; Explore digest rotates to 4855701395ca and floor cases
+ *   retire with the 2.4.0 alias.
  */
 import { access, lstat, mkdir, readFile, readlink, rm } from 'node:fs/promises'
 import { join } from 'node:path'

@@ -83,5 +83,18 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
   README-zh.md / packages/cli/README.md v25 (25 / 2.5 window, `@2.5` install), major changeset
   `.changeset/openspec-cli-25-rotation.md`; dated 2027-01-01 headers added to every changed
   TS/TSX; production comments citing the admitted line rotate to 2.5.
-- Pending at log time: full typecheck/test/browser gates, Round-C implementation review,
-  PR/archive/release.
+- Round-C (`/tmp/round-c-review-25.md`): **7.5/10**, REJECT until P1 header/doc fixes. All
+  production logic and pinned fixture runtime evidence passed; the P1 set is mechanical
+  truthfulness repairs (settings.tsx fake 2.5.2 history + missing 2027 line,
+  workflow-invocation-service.test.ts missing 2027 line, 22 v25 suites whose 2026-12-23 history
+  line was bulk-rewritten to 2.5.0, mangled web v24 window comments, Explore/preset header
+  facts). Follow-up commit restores every historical line, corrects the Explore digest/preset
+  narrative, adds the missing headers, and fixes the README references wording + gate test
+  titles. `router.test.ts` was tried in `tsconfig.transport-tests.json` and reverted: it carries
+  pre-existing errors (`Promise.withResolvers` lib target, broad mock types, missing Context
+  fields), so the documented typecheck-lane exception stands (runtime Vitest gate covers it).
+- Gate status at log time: `pnpm format:check` green, `pnpm lint:ci` green (0 errors),
+  `pnpm typecheck` green after the server fixture fix, `pnpm test:root` green once a temporary
+  `/tmp/v25-bin/npm` shim was added (this machine lacks a global npm binary; main baseline fails
+  identically without it), `pnpm test:browser:ci` green. `pnpm test:ci` re-running after the
+  core fake-version/status-warnings fixes.

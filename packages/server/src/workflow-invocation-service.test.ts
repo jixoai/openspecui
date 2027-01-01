@@ -1,5 +1,5 @@
 /**
- * Orthogonal intents (updated 2026-08-01 Asia/Shanghai):
+ * Orthogonal intents (updated 2027-01-01 Asia/Shanghai):
  * 1. Lock workflow mode resolution and generated invocation payloads.
  * 2. Prove Root Context, Manager generation, and explicit Store selectors survive every action boundary.
  * 3. Preserve typed Status/Instructions paths, References, and process diagnostics.
@@ -7,6 +7,8 @@
  * 5. Lock the breaking workflow hook context to protocol v2 and Archive instruction ownership.
  *
  * Original request (2026-07-15): "Change actions preserve CLI-owned evidence end to end."
+ * 2027-01-01 (update-openspec-cli-25): carry required trackingFiles: [] in the hand-authored
+ *   apply fixture; no production change.
  */
 import type {
   CliApplyInstructions,
