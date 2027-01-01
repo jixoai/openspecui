@@ -13,7 +13,7 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
 Generator staleness evidence SHALL follow the admitted OpenSpec CLI line and that line's own provenance
 format: a 2.5 skill set is current when the skills installer's lock records an admitted 2.5 release, a
 retired line's artifacts SHALL carry their historical evidence, and the pinned constant SHALL state the
-2.4.2 baseline. A session running a retired CLI line SHALL NOT receive the v24 registry's interpretations.
+2.5.0 baseline. A session running a retired CLI line SHALL NOT receive the v25 registry's interpretations.
 
 #### Scenario: Live version is never fabricated
 

@@ -254,3 +254,26 @@ command files, so the check now reads as reconcile-by-fingerprint with no comman
 - **THEN** the value SHALL appear as retired evidence explaining that 2.0 ignores it
 - **AND** it SHALL NOT be presented as a control that changes what gets written
 - **AND** saving the policy SHALL still preserve the key so older configs keep parsing
+
+### Requirement: Config Agents Update Plan Evidence
+
+The Config Agents owner SHALL present the CLI's own update-plan evidence without inventing gates or
+authority: `asks` is a direct-plane fact about whether an interactive update would prompt, and
+`globalSkills` rows describe machine-wide skill writes that sit outside the project plan. Neither fact
+SHALL enable, disable, or replace the real update or repair commands, and neither SHALL be inferred
+locally from filesystem state.
+
+#### Scenario: A plan that would prompt says so
+
+- **GIVEN** a decoded 2.5 update plan whose `asks` is true
+- **WHEN** the Config Agents preview renders
+- **THEN** the preview SHALL state that an interactive update would prompt
+- **AND** it SHALL keep the update command available, because `--force` is the CLI-owned override
+
+#### Scenario: Machine-wide skill rows stay outside the project plan
+
+- **GIVEN** a decoded plan whose `globalSkills.changes` lists edited or removed skills
+- **WHEN** the preview renders
+- **THEN** those rows SHALL appear in their own section named by the plan's `write` classification
+- **AND** `toolSelectionPending` SHALL be stated when present rather than presented as a complete list
+- **AND** an absent `globalSkills` member SHALL NOT render an empty section
