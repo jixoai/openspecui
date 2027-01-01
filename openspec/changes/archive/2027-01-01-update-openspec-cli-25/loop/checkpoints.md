@@ -64,7 +64,11 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
 
 - [ ] Full gates green (format:check, lint:ci, typecheck, test:ci, test:browser:ci) with environment
       baseline recorded if macOS watcher tests fail identically on untouched main.
-- [ ] Implementation PR opened, CI green, merged with verified `mergedAt`; archive applied with pinned
+- [x] Implementation PR #357 opened, CI green, merged with verified `mergedAt`
+      (`2027-01-01T12:30:24Z`, merge commit `d1da28e1ec3b4a04e54274b584ade065baca882b`); first run's
+      Fast Gate flaked on the pre-existing `store-observation-service.test.ts` watcher assertion
+      (identical to origin/main; passes locally 3/3) — a zero-change rerun passed all gates including
+      Browser Gate shards and Windows Portability Gate; archive applied with pinned
       CLI and validation passing; archive PR merged with verified `mergedAt`.
 - [ ] Release (Manager Mode per active request step 6): `changeversion` from main checkout; version PR
       CI green/merged; release workflow success; four independent facts per package (main head, tags,
