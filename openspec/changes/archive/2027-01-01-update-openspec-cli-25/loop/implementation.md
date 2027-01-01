@@ -142,3 +142,34 @@ Original request (2027-01-01): "检查 OpenSpec CLI 上游是否有新版本，�
   1 renamed across four specs). Post-archive `openspec validate --specs`: 20 passed / 0 failed
   (pre-existing placeholder-Purpose warnings baseline). `references/openspec` gitlink stays
   `7c853de78c51fc31a2728296f38eae754b9798d5`.
+
+### 2027-01-01 — Delivery and release evidence
+
+- **Rotation PR #357** merged `2027-01-01T12:30:24Z` as `d1da28e1ec3b4a04e54274b584ade065baca882b`
+  (head `a47c21b6`). First run `53135156786` failed Fast Gate on `store-observation-service.test.ts:127`
+  (Git worktree watcher assertion; file identical to `origin/main`, 3/3 local passes), which cascaded
+  to skipped Browser Gate shards; a zero-change `gh run rerun --failed` passed Fast Gate, both Browser
+  Gate shards, Windows Portability Gate, CI Scope, and Changeset Gate.
+- **Archive PR #358** merged `2027-01-01T12:34:04Z` as `3a31e6aae399413d30c11b030ad28f04b772211e`;
+  post-archive `openspec validate --specs` = 20 passed / 0 failed (pre-existing placeholder-Purpose
+  warnings remain baseline).
+- **Release PR #359** merged `2027-01-01T12:35:44Z` as `7d8b1b871a65e90ce12cc3889e0f3781144425f1`
+  (release commit `5311af8b`); release workflow `53139328301` completed success (Publish Packages
+  4m44s; npm reported "package is being processed" for `@openspecui/web` and `openspecui`, both
+  appeared minutes later).
+- Environment facts: main checkout had no global `npm` binary (temporary `/tmp/v25-bin/npm` shim for
+  local `test:root`); `pnpm changeversion` ran from the main checkout after `git pull --ff-only` and
+  `git submodule update --init references/openspec`; the worktree's `better-sqlite3` native binding
+  was copied from the main checkout's ignored `node_modules` for the local `test:ci` run.
+
+Four independent release facts, each verified separately:
+
+| Fact           | Value                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Main head      | `7d8b1b87` (version PR #359 merge; version commit `5311af8b`, package version `25.0.0`)      |
+| Remote tags    | `openspecui@25.0.0`, `@openspecui/{core,server,web,search}@25.0.0`, all peeled to `7d8b1b87` |
+| GitHub Release | `openspecui@25.0.0`, not draft, not prerelease, published `2027-01-01T12:40:53Z`             |
+| npm            | `latest` = `25.0.0` for all five packages; each `@25.0.0` manifest resolves                  |
+
+The submodule gitlink is unchanged at `7c853de7...` (v2.5.0) in the version commit `5311af8b` and on
+`main` at `7d8b1b87`.
